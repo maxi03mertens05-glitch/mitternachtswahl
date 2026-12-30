@@ -1,34 +1,35 @@
-# Mitternachtswahl 🎉
+# Mitternachtswahl – Version 1.4 🎉
 
-Ein Browserspiel für 2–10 Personen, mit Raumcode, anonymen Fragen, Abstimmungen, Auswertungen und Stein–Schere–Papier bei Gleichstand.
+Ein Browserspiel für 2–10 Spieler, gemeinsam über einen Link und Raumcode.
 
-## Version mit Raum-Menü
+## Neu: Einstellbarer Countdown für Stein, Schere, Papier
 
-- **Raum verlassen:** Jeder Spieler kann jederzeit über „☰ Menü“ wieder auf den Startbildschirm zurückkehren. Die Teilnahme wird aus der Spielerliste entfernt.
-- **Raum für alle schließen:** Nur der Gastgeber sieht diesen Button. Nach Bestätigung gelangen alle zum Startbildschirm.
-- **Gastgeberwechsel:** Verlässt der Gastgeber den Raum, bekommt automatisch eine andere verbundene Person die Gastgeberrolle.
-- **Laufende Runden:** Beim Austritt werden ausstehende Stimmen und Fragen angepasst. Bei weniger als zwei verbleibenden aktiven Spielern kehrt das Spiel in die Lobby zurück.
-- **Wiederverbinden:** Bei einem kurzzeitigen Verbindungsabbruch kann der Spieler mit dem bisherigen Sitzungscode zurückkommen.
-- **Sicherheit:** Serverdateien werden nicht als öffentliche Webdateien ausgeliefert.
+- Der Gastgeber stellt die Duellzeit unabhängig von der Abstimmungszeit auf **10, 15, 20 oder 30 Sekunden** ein.
+- Standard für Stein, Schere, Papier: **20 Sekunden**.
+- Die Auswahl ist sowohl vor dem Spiel in der Lobby als auch später über **☰ Menü** verfügbar.
+- Änderungen wirken erst beim nächsten Duell. Eine bereits laufende Runde wird nicht unterbrochen.
+- Haben alle Duellteilnehmer vorzeitig gewählt, wird wie bisher sofort aufgedeckt. Fehlende Zeichen werden nach Zeitablauf automatisch zugelost.
+- Verlierer und Gewinner bleiben in Rot beziehungsweise Grün hervorgehoben.
 
-## Render / GitHub
+## Weiterhin: Endlos weiterlaufende Spielrunden
 
-`index.html`, `server.js` und `package.json` liegen **im Hauptverzeichnis** des GitHub-Repositories. `README.md` ist optional.
+- **Nur einmal den Raum starten.** Nach der letzten Auswertung einer Runde wird mit „Neue Fragen – Runde 2“ direkt die anonyme Frageneingabe für die nächste Runde geöffnet – nicht die Lobby.
+- Die Rundennummer zählt hoch (Runde 1, 2, 3 …).
+- Alle aktuell verbundenen Spieler spielen in der nächsten Runde mit; später beigetretene Zuschauer rücken dann automatisch nach.
+- Ist nur noch eine Person online, erscheint ein Wartebildschirm. Sobald mindestens zwei wieder verbunden sind, beginnt die neue Frageneingabe automatisch.
+- Der Gastgeber kann die Abstimmungszeit weiterhin jederzeit **im Menü** ändern, auch während laufender Runden. Sie gilt ab der nächsten Abstimmung.
+- Spieler können jederzeit über das Menü den Raum verlassen; der Gastgeber kann den Raum vollständig schließen.
 
-Render Web Service:
-- Language: Node
-- Build Command: `npm install`
-- Start Command: `npm start`
-- Root directory: leer
-- Free-Plan auswählen, soweit angeboten
+## Bestehende Funktionen
 
-Nach Änderungen auf GitHub übernimmt Render den neuen Code, wenn Auto-Deploy aktiviert ist. Bereits bestehende Spielräume gehen bei einem Neustart des Servers verloren; neue Räume funktionieren mit dem aktualisierten Code.
+- Anonyme Fragen, eine pro aktivem Spieler und Runde.
+- Geheime Abstimmung, zeitgesteuerte Auswertung unmittelbar nach jeder Frage.
+- Stein, Schere, Papier als Stichentscheid mit Live-Countdown. **Verlierer rot, Gewinner grün.**
+- QR-Code zum Beitreten, Wiederverbinden nach Unterbrechung und Gastgeberwechsel.
+- Die Trinkaufgabe bleibt freiwillig; alkoholfreie Alternativen sind möglich.
 
-## Lokal starten
+## Online stellen (GitHub + Render)
 
-`npm install`
-`npm start`
+Die vier Dateien `index.html`, `server.js`, `package.json` und `README.md` auf GitHub im Hauptverzeichnis der bestehenden Repository ersetzen. Es ist **kein neuer Render-Service** notwendig. Render stellt nach dem Commit die neue Version bereit.
 
-Dann `http://localhost:3000` öffnen.
-
-**Hinweis:** Die Dateien wurden auf JavaScript-Syntax geprüft und die zentralen Raum-Abläufe mit einem simulierten Mehrspieler-Test überprüft. Ein echter Mehrgeräte-Test ist zusätzlich nötig.
+**Hinweis:** Die Räume werden derzeit nur im Arbeitsspeicher gespeichert. Nach einem Neustart des Servers sind sie weg. Vor dem Spielen bitte mit zwei Browsern kurz testen.

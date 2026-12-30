@@ -3,11 +3,29 @@ import { createServer } from 'node:http';
 import { join as pathJoin } from 'node:path';
 import { Server } from 'socket.io';
 import { randomInt, randomUUID } from 'node:crypto';
+import QRCode from 'qrcode';
 
 const app = express();
+app.set('trust proxy', 1);
+// QR-Code enthält denselben Beitrittslink wie der Kopieren-Button.
+app.get('/qr/:code.svg', async (req, res) => {
+  const code = String(req.params.code || '');
+  if (!/^\d{6}$/.test(code)) return res.status(400).send('Ungültiger Raumcode');
+  if (!rooms.has(code)) return res.status(404).send('Raum nicht vorhanden');
+  const url = `${req.protocol}://${req.get('host')}/?room=${code}`;
+  try {
+    const svg = await QRCode.toString(url, {
+      type: 'svg', margin: 2, width: 256,
+      color: { dark: '#1b1b35', light: '#ffffff' }
+    });
+    res.set('Cache-Control', 'no-store').type('image/svg+xml').send(svg);
+  } catch (e) {
+    res.status(500).send('QR-Code nicht verfügbar');
+  }
+});
 // Nur die Startseite freigeben: server.js und package.json bleiben privat.
 app.get('/', (_req, res) => res.sendFile(pathJoin(process.cwd(), 'index.html')));
-app.use(express.static('public'));
+// Keine Serverdateien öffentlich ausliefern.
 const http = createServer(app);
 const io = new Server(http);
 const rooms = new Map();
@@ -24,6 +42,7 @@ function state(room, id) {
     })),
     active: room.active.length,
     settings: room.settings,
+    rpsDuration: room.rpsDuration,
     submitted: room.questions.size,
     question: room.current?.text || null,
     number: room.index + 1,
@@ -32,13 +51,23 @@ function state(room, id) {
     voted: room.votes.size,
     hasVoted: room.votes.has(id),
     hasSubmitted: room.questions.has(id),
+    canSkipOffline: room.phase === 'submit' && id === room.host &&
+      room.active.some(pid => !room.players.get(pid)?.online && !room.questions.has(pid)),
+    offlineActive: room.active.filter(pid => !room.players.get(pid)?.online).length,
+    waitingCount: room.active.filter(pid => !room.questions.has(pid)).length,
     results: room.phase === 'result' ? room.results : null,
     tie: room.tie,
     choice: room.rpsChoices.has(id),
+    rpsReady: room.phase === 'rps' ? [...room.rpsChoices.keys()] : [],
     rpsPlayers: room.rpsPlayers,
     roundNumber: room.rpsRound,
     rpsReveal: room.phase === 'rpsresult' ? room.rpsReveal : [],
-    rpsWinners: room.phase === 'rpsresult' ? room.rpsWinners : []
+    rpsWinners: room.phase === 'rpsresult' ? room.rpsWinners : [],
+    rpsLosers: room.phase === 'rpsresult' ? room.rpsLosers : [],
+    rpsTarget: ['rpsresult', 'resolved'].includes(room.phase) ? room.rpsTarget : null,
+    rpsOriginal: room.rpsOriginal,
+    resolution: room.phase === 'resolved' ? room.resolution : null,
+    rpsLot: room.phase === 'rpsresult' ? Boolean(room.rpsLot) : false
   };
 }
 function broadcast(room) {
@@ -69,7 +98,7 @@ function finishVote(room) {
   for (const target of room.votes.values()) {
     if (counts.has(target)) counts.set(target, counts.get(target) + 1);
   }
-  if (!counts.size) { resetToLobby(room); broadcast(room); return; }
+  if (!counts.size) { prepareRound(room); return; }
   const highest = Math.max(...counts.values());
   room.results = [...counts].map(([id, votes]) => ({
     id, name: room.players.get(id)?.name || 'Spieler', votes
@@ -83,11 +112,15 @@ function beginTie(room) {
   if (room.tie.length <= 1) return;
   if (room.tie.length <= 3) {
     room.rpsPlayers = [...room.tie];
+    room.rpsOriginal = [...room.tie];
+    room.resolution = 'rps';
     room.rpsRound = 1;
     startRps(room);
   } else if (room.tieVotes >= 2) {
     // Keine Endlosschleife bei vier oder mehr gleichen Stimmen.
+    room.rpsOriginal = [...room.tie];
     room.tie = [room.tie[randomInt(0, room.tie.length)]];
+    room.resolution = 'lot';
     room.phase = 'resolved';
     broadcast(room);
   } else {
@@ -101,42 +134,85 @@ function beginTie(room) {
 }
 function startRps(room) {
   room.phase = 'rps';
+  room.rpsDuration = room.settings.rpsSeconds;
   room.rpsChoices.clear();
-  schedule(room, 10, () => finishRps(room));
+  room.rpsReveal = [];
+  room.rpsWinners = [];
+  room.rpsLosers = [];
+  room.rpsTarget = null;
+  room.rpsLot = false;
+  schedule(room, room.rpsDuration, () => finishRps(room));
   broadcast(room);
 }
 function finishRps(room) {
   if (room.phase !== 'rps') return;
   stop(room);
+  // Nach Ablauf der eingestellten Duellzeit erhalten fehlende Eingaben ein zufälliges Zeichen.
+  // Das wird in der Aufdeckung sichtbar gekennzeichnet.
+  const signs = ['stein', 'schere', 'papier'];
   const entries = room.rpsPlayers.map(id => ({
-    id, name: room.players.get(id)?.name || 'Spieler', move: room.rpsChoices.get(id) || null
+    id, name: room.players.get(id)?.name || 'Spieler',
+    move: room.rpsChoices.get(id) || signs[randomInt(0, 3)],
+    automatic: !room.rpsChoices.has(id)
   }));
-  const moves = [...new Set(entries.map(x => x.move).filter(Boolean))];
-  let winners = [];
+  const moves = [...new Set(entries.map(x => x.move))];
+  let safe = [], defeated = [];
   if (moves.length === 2) {
     const beats = { stein: 'schere', schere: 'papier', papier: 'stein' };
-    const winning = moves.find(m => beats[m] === moves.find(n => n !== m));
-    winners = entries.filter(x => x.move === winning).map(x => x.id);
+    const winningSign = moves.find(m => beats[m] === moves.find(n => n !== m));
+    safe = entries.filter(x => x.move === winningSign).map(x => x.id);
+    defeated = entries.filter(x => x.move !== winningSign).map(x => x.id);
   }
   room.rpsReveal = entries;
-  room.rpsWinners = winners;
+  room.rpsWinners = safe;
+  room.rpsLosers = defeated;
+  // Entscheidend ist ausdrücklich der VERLIERER, nicht der Gewinner.
+  room.rpsTarget = defeated.length === 1 ? defeated[0] : null;
+  // Keine Endlosschleife: nach vier Durchgängen trifft das Los die
+  // verbleibenden Kandidaten (bei zwei Verlierern nur diese beiden).
+  if (!room.rpsTarget && room.rpsRound >= 4) {
+    const pool = defeated.length ? defeated : room.rpsPlayers;
+    room.rpsTarget = pool[randomInt(0, pool.length)];
+    room.rpsLot = true;
+  }
   room.phase = 'rpsresult';
   broadcast(room);
 }
-function resetToLobby(room) {
+// Nach der letzten Frage direkt zur neuen anonymen Frageneingabe –
+// der Raum bleibt bestehen und niemand muss "Runde starten" drücken.
+function prepareRound(room, increment = true) {
   stop(room);
-  room.phase = 'lobby';
-  room.round++;
+  if (increment) room.round++;
   room.questions.clear();
   room.queue = [];
   room.current = null;
-  room.active = [];
   room.index = 0;
   room.votes.clear();
+  room.candidates = [];
   room.tie = [];
+  room.tieVotes = 0;
   room.results = null;
   room.rpsPlayers = [];
   room.rpsChoices.clear();
+  room.rpsReveal = [];
+  room.rpsWinners = [];
+  room.rpsLosers = [];
+  room.rpsOriginal = [];
+  room.rpsTarget = null;
+  room.resolution = null;
+  room.rpsLot = false;
+  room.rpsRound = 0;
+  // Wer während der letzten Runde beigetreten ist, spielt jetzt mit.
+  // Offline-Personen bleiben für den Wiedereinstieg gespeichert,
+  // blockieren aber nicht die neue Runde.
+  room.active = [...room.players.values()].filter(p => p.online).map(p => p.id);
+  if (room.active.length < 2) {
+    room.active = [];
+    room.phase = 'waiting';
+  } else {
+    room.phase = 'submit';
+  }
+  broadcast(room);
 }
 function nextQuestion(room) {
   room.index++;
@@ -148,8 +224,7 @@ function nextQuestion(room) {
     room.current = room.queue[room.index];
     startVote(room);
   } else {
-    resetToLobby(room);
-    broadcast(room);
+    prepareRound(room);
   }
 }
 function startQuestions(room) {
@@ -162,6 +237,25 @@ function startQuestions(room) {
   room.candidates = [...room.active];
   startVote(room);
 }
+function promoteHostIfNeeded(room) {
+  const host = room.players.get(room.host);
+  if (host?.online) return;
+  if (!room.hostOfflineAt) room.hostOfflineAt = Date.now();
+  if (Date.now() - room.hostOfflineAt < 15000) return;
+  const candidate = [...room.players.values()].find(p => p.online);
+  if (candidate) {
+    room.host = candidate.id;
+    room.hostOfflineAt = null;
+  }
+}
+function recoverHostLater(room) {
+  clearTimeout(room.hostRecoveryTimer);
+  room.hostRecoveryTimer = setTimeout(() => {
+    if (!rooms.has(room.code)) return;
+    promoteHostIfNeeded(room);
+    broadcast(room);
+  }, 15100);
+}
 function attach(socket, room, player) {
   // Bei erneutem Verbinden nur die jüngste Verbindung akzeptieren.
   if (player.socket && player.socket !== socket.id) {
@@ -172,6 +266,10 @@ function attach(socket, room, player) {
   player.online = true;
   socket.join(room.code);
   socket.data = { room: room.code, id: player.id };
+  if (room.host === player.id) {
+    room.hostOfflineAt = null;
+    clearTimeout(room.hostRecoveryTimer);
+  } else promoteHostIfNeeded(room);
 }
 function removePlayer(socket, room, id) {
   const player = room.players.get(id);
@@ -188,19 +286,24 @@ function removePlayer(socket, room, id) {
   room.rpsPlayers = room.rpsPlayers.filter(x => x !== id);
   room.rpsWinners = room.rpsWinners.filter(x => x !== id);
   room.rpsChoices.delete(id);
+  room.rpsOriginal = room.rpsOriginal.filter(x => x !== id);
+  if (room.rpsTarget === id) room.rpsTarget = null;
   if (room.host === id) {
     room.host = [...room.players.values()].find(x => x.online)?.id
       || room.players.keys().next().value || null;
   }
-  socket.leave(room.code);
-  socket.data = {};
+  if (socket) {
+    socket.leave(room.code);
+    socket.data = {};
+  }
   if (room.players.size === 0) {
     stop(room);
+    clearTimeout(room.hostRecoveryTimer);
     rooms.delete(room.code);
     return;
   }
   if (!wasActive) { broadcast(room); return; }
-  if (room.active.length < 2) { resetToLobby(room); broadcast(room); return; }
+  if (room.active.length < 2) { prepareRound(room); return; }
   if (room.phase === 'submit') {
     if (room.questions.size === room.active.length) startQuestions(room);
     else broadcast(room);
@@ -216,10 +319,16 @@ function removePlayer(socket, room, id) {
     if (room.rpsPlayers.length === 1) {
       stop(room);
       room.tie = [...room.rpsPlayers];
+      room.rpsTarget = room.rpsPlayers[0];
+      room.resolution = 'rps';
       room.phase = 'resolved';
       broadcast(room);
     } else if (room.phase === 'rps' && room.rpsChoices.size === room.rpsPlayers.length) finishRps(room);
-    else broadcast(room);
+    else if (room.phase === 'rpsresult' && room.rpsTarget && !room.players.has(room.rpsTarget)) {
+      room.rpsTarget = null;
+      room.rpsLosers = room.rpsLosers.filter(x => room.players.has(x));
+      broadcast(room);
+    } else broadcast(room);
   } else broadcast(room);
 }
 
@@ -235,9 +344,11 @@ io.on('connection', socket => {
         code, host: null, players: new Map(), phase: 'lobby', round: 1,
         active: [], questions: new Map(), queue: [], current: null, index: 0,
         votes: new Map(), candidates: [], results: null, tie: [], tieVotes: 0,
-        rpsPlayers: [], rpsChoices: new Map(), rpsRound: 0,
-        rpsReveal: [], rpsWinners: [], deadline: null, timer: null,
-        settings: { seconds: 30 }
+        rpsPlayers: [], rpsOriginal: [], rpsChoices: new Map(), rpsRound: 0, rpsLot: false, rpsDuration: 20,
+        rpsReveal: [], rpsWinners: [], rpsLosers: [], rpsTarget: null,
+        resolution: null, deadline: null, timer: null,
+        hostOfflineAt: null, hostRecoveryTimer: null,
+        settings: { seconds: 30, rpsSeconds: 20 }
       };
       rooms.set(code, room);
     } else room = rooms.get(code);
@@ -251,7 +362,9 @@ io.on('connection', socket => {
     if (data.create) room.host = player.id;
     attach(socket, room, player);
     callback?.({ ok: true, code, token: player.id, name: player.name });
-    broadcast(room);
+    if (room.phase === 'waiting' && [...room.players.values()].filter(p => p.online).length >= 2)
+      prepareRound(room, false);
+    else broadcast(room);
   });
   function action(event, callback) {
     socket.on(event, (data = {}, ack) => {
@@ -265,8 +378,15 @@ io.on('connection', socket => {
   }
   action('settings', (room, id, data) => {
     if (id !== room.host) throw Error('Nur der Gastgeber kann Einstellungen ändern.');
-    if (![15, 30, 45, 60, 90].includes(Number(data.seconds))) throw Error('Ungültige Zeit.');
-    room.settings.seconds = Number(data.seconds);
+    if (Object.hasOwn(data, 'rpsSeconds')) {
+      if (![10, 15, 20, 30].includes(Number(data.rpsSeconds)))
+        throw Error('Ungültige Zeit für Stein, Schere, Papier.');
+      room.settings.rpsSeconds = Number(data.rpsSeconds);
+    } else if (Object.hasOwn(data, 'seconds')) {
+      if (![15, 30, 45, 60, 90].includes(Number(data.seconds)))
+        throw Error('Ungültige Abstimmungszeit.');
+      room.settings.seconds = Number(data.seconds);
+    } else throw Error('Keine gültige Einstellung angegeben.');
   });
   action('start', (room, id) => {
     if (id !== room.host) throw Error('Nur der Gastgeber kann starten.');
@@ -275,6 +395,17 @@ io.on('connection', socket => {
     if (room.active.length < 2) throw Error('Mindestens zwei verbundene Spieler nötig.');
     room.questions.clear();
     room.phase = 'submit';
+  });
+  action('skipOffline', (room, id) => {
+    if (room.host !== id) throw Error('Nur der Gastgeber kann fehlende Spieler überspringen.');
+    if (room.phase !== 'submit') throw Error('Nur während der Frageneingabe möglich.');
+    // Bereits eingereichte Fragen dürfen bei einem Abbruch nicht verschwinden.
+    const missingOffline = room.active.filter(pid =>
+      !room.players.get(pid)?.online && !room.questions.has(pid));
+    if (!missingOffline.length) throw Error('Keine fehlende Offline-Frage.');
+    room.active = room.active.filter(pid => !missingOffline.includes(pid));
+    if (room.active.length < 2) { prepareRound(room); return; }
+    if (room.questions.size === room.active.length) startQuestions(room);
   });
   action('submit', (room, id, data) => {
     if (room.phase !== 'submit' || !room.active.includes(id))
@@ -292,6 +423,18 @@ io.on('connection', socket => {
     room.votes.set(id, data.target);
     if (room.votes.size === room.active.length) finishVote(room);
   });
+  // Der Gastgeber kann abwesende Personen im Warteraum entfernen,
+  // damit Plätze für Nachzügler frei werden (maximal zehn Personen).
+  action('removeOffline', (room, id) => {
+    if (room.host !== id) throw Error('Nur der Gastgeber.');
+    if (!['lobby', 'waiting', 'submit'].includes(room.phase))
+      throw Error('Nur während der Vorbereitung oder Frageneingabe möglich.');
+    for (const p of [...room.players.values()]) {
+      // In der Frageneingabe aktive Offline-Spieler erst gezielt überspringen,
+      // damit bereits abgegebene Fragen nicht versehentlich verloren gehen.
+      if (!p.online && !room.active.includes(p.id)) removePlayer(null, room, p.id);
+    }
+  });
   action('finish', (room, id) => {
     if (id !== room.host) throw Error('Nur Gastgeber.');
     if (['vote', 'tievote'].includes(room.phase)) finishVote(room);
@@ -302,11 +445,12 @@ io.on('connection', socket => {
       if (room.tie.length > 1) beginTie(room);
       else nextQuestion(room);
     } else if (room.phase === 'rpsresult') {
-      if (room.rpsWinners.length === 1) {
-        room.tie = room.rpsWinners;
+      if (room.rpsTarget) {
+        room.tie = [room.rpsTarget];
         room.phase = 'resolved';
       } else {
-        room.rpsPlayers = room.rpsWinners.length ? room.rpsWinners : room.rpsPlayers;
+        // Bei mehreren Verlierern treten nur diese erneut gegeneinander an.
+        room.rpsPlayers = room.rpsLosers.length > 1 ? [...room.rpsLosers] : [...room.rpsPlayers];
         room.rpsRound++;
         startRps(room);
       }
@@ -334,6 +478,7 @@ io.on('connection', socket => {
     if (!room || room.host !== socket.data.id)
       return fail(ack, 'Nur der Gastgeber darf den Raum schließen.');
     stop(room);
+    clearTimeout(room.hostRecoveryTimer);
     rooms.delete(room.code);
     for (const player of room.players.values()) {
       const client = player.socket && io.sockets.sockets.get(player.socket);
@@ -347,6 +492,10 @@ io.on('connection', socket => {
     if (player && player.socket === socket.id) {
       player.online = false;
       player.socket = null;
+      if (room.host === player.id) {
+        room.hostOfflineAt = Date.now();
+        recoverHostLater(room);
+      }
       broadcast(room);
     }
   });

@@ -37,6 +37,8 @@ function state(room, id) {
     host: room.host === id,
     phase: room.phase,
     round: room.round,
+    mode: room.mode,
+    nextMode: room.nextMode,
     players: [...room.players.values()].map(p => ({
       id: p.id, name: p.name, online: p.online, active: room.active.includes(p.id)
     })),
@@ -45,6 +47,8 @@ function state(room, id) {
     rpsDuration: room.rpsDuration,
     submitted: room.questions.size,
     question: room.current?.text || null,
+    options: room.mode === 'majority' ? room.current?.options || null : null,
+    majorityResults: room.phase === 'result' && room.mode === 'majority' ? room.majorityResults : null,
     number: room.index + 1,
     total: room.queue.length,
     deadline: room.deadline,
@@ -67,7 +71,29 @@ function state(room, id) {
     rpsTarget: ['rpsresult', 'resolved'].includes(room.phase) ? room.rpsTarget : null,
     rpsOriginal: room.rpsOriginal,
     resolution: room.phase === 'resolved' ? room.resolution : null,
-    rpsLot: room.phase === 'rpsresult' ? Boolean(room.rpsLot) : false
+    rpsLot: room.phase === 'rpsresult' ? Boolean(room.rpsLot) : false,
+    // Countdown-Chaos: serverseitige Zeit, Zugbesitzer und Challenge-Pool.
+    chaosHolder: room.chaosHolder,
+    chaosHolderName: room.players.get(room.chaosHolder)?.name || null,
+    chaosLoserName: room.chaosLoserName,
+    chaosRound: room.chaosRound,
+    chaosTotal: room.chaosTotal,
+    chaosRemaining: room.chaosPool.length,
+    chaosPasses: room.chaosPasses,
+    chaosDuration: room.chaosDuration,
+    chaosWheelItems: ['chaosWheel','chaosPrize'].includes(room.phase) ? room.chaosWheelItems : [],
+    chaosWheelIndex: ['chaosWheel','chaosPrize'].includes(room.phase) ? room.chaosWheelIndex : -1,
+    chaosWheelAt: room.chaosWheelAt,
+    chaosTask: room.phase === 'chaosPrize' ? room.chaosTask : null,
+    chaosCanPass: room.phase === 'chaosPlay' && room.chaosHolder === id,
+    // Risiko-Roulette: Nur sichere Felder werden vor dem Treffer aufgedeckt.
+    rouletteBoard: room.rouletteBoard,
+    rouletteOpened: room.rouletteOpened,
+    rouletteLast: room.rouletteLast,
+    roulettePicker: room.roulettePicker,
+    roulettePickerName: room.players.get(room.roulettePicker)?.name || null,
+    rouletteCanPick: room.phase === 'roulettePick' && room.roulettePicker === id,
+    rouletteRemaining: 6 - room.rouletteOpened.length
   };
 }
 function broadcast(room) {
@@ -79,6 +105,8 @@ function fail(callback, message) { callback?.({ error: message }); }
 function stop(room) {
   clearTimeout(room.timer);
   room.timer = null;
+  clearTimeout(room.chaosPassTimer);
+  room.chaosPassTimer = null;
   room.deadline = null;
 }
 function schedule(room, seconds, callback) {
@@ -94,6 +122,28 @@ function startVote(room) {
 }
 function finishVote(room) {
   if (!['vote', 'tievote'].includes(room.phase)) return;
+  if (room.mode === 'majority') {
+    // Erst bei Ende der Abstimmung Namen und Entscheidungen offenlegen.
+    const sides = { A: [], B: [] };
+    for (const [voter, selection] of room.votes) {
+      if (room.active.includes(voter) && sides[selection]) {
+        sides[selection].push({ id: voter, name: room.players.get(voter)?.name || 'Spieler' });
+      }
+    }
+    const a = sides.A.length, b = sides.B.length;
+    room.majorityResults = {
+      A: { votes: a, players: sides.A },
+      B: { votes: b, players: sides.B },
+      winner: a === b ? null : a > b ? 'A' : 'B',
+      abstained: room.active.filter(id => !room.votes.has(id)).map(id => room.players.get(id)?.name || 'Spieler')
+    };
+    room.results = null;
+    room.tie = [];
+    room.phase = 'result';
+    stop(room);
+    broadcast(room);
+    return;
+  }
   const counts = new Map(room.candidates.map(id => [id, 0]));
   for (const target of room.votes.values()) {
     if (counts.has(target)) counts.set(target, counts.get(target) + 1);
@@ -178,11 +228,163 @@ function finishRps(room) {
   room.phase = 'rpsresult';
   broadcast(room);
 }
+// Countdown-Chaos: Der Server bestimmt den Verlierer und das ausgewählte Glücksrad-Feld.
+// Die Handys animieren lediglich den bereits festgelegten Spin.
+function pickChaosHolder(room, except = null) {
+  const online = room.active.filter(id => room.players.get(id)?.online && id !== except);
+  if (!online.length) return null;
+  return online[randomInt(0, online.length)];
+}
+function scheduleChaosPass(room) {
+  clearTimeout(room.chaosPassTimer);
+  room.chaosPassTimer = null;
+  if (room.phase !== 'chaosPlay') return;
+  room.chaosPassTimer = setTimeout(() => {
+    if (room.phase !== 'chaosPlay') return;
+    passChaos(room, true);
+  }, 4500); // Kein Spieler kann die Runde durch Nichtstun anhalten.
+}
+function passChaos(room, automatic = false) {
+  if (room.phase !== 'chaosPlay') return;
+  const next = pickChaosHolder(room, room.chaosHolder);
+  if (!next) {
+    scheduleChaosPass(room); // Warten, bis mindestens eine andere Person wieder online ist.
+    return;
+  }
+  room.chaosHolder = next;
+  room.chaosPasses++;
+  room.chaosLastPassAt = Date.now();
+  room.chaosAutoPass = automatic;
+  scheduleChaosPass(room);
+  broadcast(room);
+}
+function beginChaos(room) {
+  if (!room.chaosPool.length) { prepareRound(room); return; }
+  stop(room);
+  room.chaosRound++;
+  room.chaosHolder = pickChaosHolder(room);
+  if (!room.chaosHolder) { prepareRound(room); return; }
+  room.chaosPasses = 0;
+  room.chaosAutoPass = false;
+  room.chaosDuration = room.settings.chaosSeconds;
+  room.chaosLoserName = null;
+  room.chaosTask = null;
+  room.chaosWheelItems = [];
+  room.chaosWheelIndex = -1;
+  room.chaosWheelAt = null;
+  room.phase = 'chaosAnnounce';
+  schedule(room, 3, () => {
+    if (room.phase !== 'chaosAnnounce') return;
+    room.phase = 'chaosPlay';
+    room.chaosLastPassAt = Date.now();
+    schedule(room, room.chaosDuration, () => finishChaos(room));
+    scheduleChaosPass(room);
+    broadcast(room);
+  });
+  broadcast(room);
+}
+function finishChaos(room) {
+  if (room.phase !== 'chaosPlay') return;
+  const holder = room.players.get(room.chaosHolder);
+  // Bei Offline-Ausfall nicht versehentlich einen abwesenden Spieler bestrafen.
+  if (!holder?.online) room.chaosHolder = pickChaosHolder(room) || room.chaosHolder;
+  room.chaosLoserName = room.players.get(room.chaosHolder)?.name || 'Spieler';
+  room.phase = 'chaosReveal';
+  schedule(room, 2000 / 1000, () => startChaosWheel(room));
+  broadcast(room);
+}
+function startChaosWheel(room) {
+  if (room.phase !== 'chaosReveal') return;
+  room.phase = 'chaosWheel';
+  room.chaosWheelItems = [...room.chaosPool];
+  room.chaosWheelIndex = randomInt(0, room.chaosWheelItems.length);
+  room.chaosTask = room.chaosWheelItems[room.chaosWheelIndex];
+  room.chaosWheelAt = Date.now();
+  schedule(room, 5.2, () => {
+    if (room.phase !== 'chaosWheel') return;
+    room.phase = 'chaosPrize';
+    room.chaosPool.splice(room.chaosWheelIndex, 1);
+    stop(room);
+    broadcast(room);
+  });
+  broadcast(room);
+}
+// Risiko-Roulette: Sechs verdeckte Felder, genau eine zufällige Niete.
+// Die Nietenposition bleibt ausschließlich auf dem Server.
+function nextRoulettePlayer(room) {
+  for (let n = 0; n < room.active.length; n++) {
+    const index = room.rouletteNextIndex % room.active.length;
+    room.rouletteNextIndex = (index + 1) % room.active.length;
+    const id = room.active[index];
+    if (room.players.get(id)?.online) return id;
+  }
+  return null;
+}
+function startRouletteTurn(room) {
+  if (!['rouletteSafe','roulettePick'].includes(room.phase)) return;
+  if (!room.roulettePicker || !room.players.get(room.roulettePicker)?.online)
+    room.roulettePicker = nextRoulettePlayer(room);
+  room.phase = 'roulettePick';
+  // 15 Sekunden pro Wahl; wenn jemand nicht reagiert, wählt der Server zufällig.
+  schedule(room, 15, () => {
+    if (room.phase !== 'roulettePick') return;
+    if (!room.roulettePicker || !room.players.get(room.roulettePicker)?.online) {
+      room.roulettePicker = nextRoulettePlayer(room);
+      if (!room.roulettePicker) {
+        schedule(room, 3, () => startRouletteTurn(room));
+        broadcast(room);
+        return;
+      }
+    }
+    const available = Array.from({length:6}, (_, i) => i)
+      .filter(i => !room.rouletteOpened.includes(i));
+    if (available.length) chooseRoulette(room, room.roulettePicker, available[randomInt(0, available.length)], true);
+  });
+  broadcast(room);
+}
+function beginRouletteBoard(room) {
+  if (!room.chaosPool.length) { prepareRound(room); return; }
+  stop(room);
+  room.rouletteBoard++;
+  room.rouletteNiete = randomInt(0, 6);
+  room.rouletteOpened = [];
+  room.rouletteLast = null;
+  room.roulettePicker = nextRoulettePlayer(room);
+  room.chaosLoserName = null;
+  room.chaosTask = null;
+  room.chaosWheelItems = [];
+  room.chaosWheelAt = null;
+  room.chaosWheelIndex = -1;
+  room.phase = 'roulettePick';
+  startRouletteTurn(room);
+}
+function chooseRoulette(room, id, index, automatic = false) {
+  if (room.phase !== 'roulettePick') throw Error('Gerade kann kein Feld gewählt werden.');
+  if (room.roulettePicker !== id) throw Error('Du bist nicht an der Reihe.');
+  if (!Number.isInteger(index) || index < 0 || index >= 6 || room.rouletteOpened.includes(index))
+    throw Error('Dieses Feld kann nicht gewählt werden.');
+  const name = room.players.get(id)?.name || 'Spieler';
+  stop(room);
+  room.rouletteLast = { index, name, automatic };
+  if (index === room.rouletteNiete) {
+    room.chaosLoserName = name;
+    room.phase = 'chaosReveal';
+    schedule(room, 2, () => startChaosWheel(room));
+  } else {
+    room.rouletteOpened.push(index);
+    room.roulettePicker = nextRoulettePlayer(room);
+    room.phase = 'rouletteSafe';
+    schedule(room, 1.5, () => startRouletteTurn(room));
+  }
+  broadcast(room);
+}
 // Nach der letzten Frage direkt zur neuen anonymen Frageneingabe –
 // der Raum bleibt bestehen und niemand muss "Runde starten" drücken.
 function prepareRound(room, increment = true) {
   stop(room);
   if (increment) room.round++;
+  // Moduswechsel gelten immer zum nächsten abgeschlossenen Rundenwechsel.
+  room.mode = room.nextMode;
   room.questions.clear();
   room.queue = [];
   room.current = null;
@@ -192,6 +394,7 @@ function prepareRound(room, increment = true) {
   room.tie = [];
   room.tieVotes = 0;
   room.results = null;
+  room.majorityResults = null;
   room.rpsPlayers = [];
   room.rpsChoices.clear();
   room.rpsReveal = [];
@@ -202,6 +405,22 @@ function prepareRound(room, increment = true) {
   room.resolution = null;
   room.rpsLot = false;
   room.rpsRound = 0;
+  room.chaosPool = [];
+  room.chaosTotal = 0;
+  room.chaosRound = 0;
+  room.chaosHolder = null;
+  room.chaosLoserName = null;
+  room.chaosWheelItems = [];
+  room.chaosWheelIndex = -1;
+  room.chaosWheelAt = null;
+  room.chaosTask = null;
+  room.chaosPasses = 0;
+  room.rouletteBoard = 0;
+  room.rouletteNextIndex = 0;
+  room.rouletteNiete = -1;
+  room.rouletteOpened = [];
+  room.rouletteLast = null;
+  room.roulettePicker = null;
   // Wer während der letzten Runde beigetreten ist, spielt jetzt mit.
   // Offline-Personen bleiben für den Wiedereinstieg gespeichert,
   // blockieren aber nicht die neue Runde.
@@ -218,6 +437,7 @@ function nextQuestion(room) {
   room.index++;
   room.tie = [];
   room.results = null;
+  room.majorityResults = null;
   room.tieVotes = 0;
   room.candidates = [...room.active];
   if (room.index < room.queue.length) {
@@ -228,8 +448,20 @@ function nextQuestion(room) {
   }
 }
 function startQuestions(room) {
+  if (['chaos','roulette'].includes(room.mode)) {
+    room.chaosPool = [...room.questions.values()].sort(() => Math.random() - .5);
+    room.chaosTotal = room.chaosPool.length;
+    room.chaosRound = 0;
+    if (room.mode === 'roulette') {
+      room.rouletteNextIndex = randomInt(0, room.active.length);
+      beginRouletteBoard(room);
+    } else beginChaos(room);
+    return;
+  }
   room.queue = [...room.questions.values()]
-    .map(text => ({ text, order: Math.random() }))
+    .map(value => room.mode === 'majority'
+      ? { text: 'Wofür würdest du dich eher entscheiden?', options: value, order: Math.random() }
+      : { text: value, order: Math.random() })
     .sort((a, b) => a.order - b.order);
   room.index = 0;
   room.tieVotes = 0;
@@ -288,6 +520,7 @@ function removePlayer(socket, room, id) {
   room.rpsChoices.delete(id);
   room.rpsOriginal = room.rpsOriginal.filter(x => x !== id);
   if (room.rpsTarget === id) room.rpsTarget = null;
+  if (room.roulettePicker === id) room.roulettePicker = nextRoulettePlayer(room);
   if (room.host === id) {
     room.host = [...room.players.values()].find(x => x.online)?.id
       || room.players.keys().next().value || null;
@@ -315,6 +548,18 @@ function removePlayer(socket, room, id) {
       broadcast(room);
     } else if (room.votes.size === room.active.length) finishVote(room);
     else broadcast(room);
+  } else if (room.phase === 'roulettePick') {
+    if (room.roulettePicker === id || !room.players.get(room.roulettePicker)?.online)
+      room.roulettePicker = nextRoulettePlayer(room);
+    startRouletteTurn(room);
+  } else if (room.phase === 'chaosPlay') {
+    if (room.chaosHolder === id || !room.players.get(room.chaosHolder)?.online) {
+      room.chaosHolder = pickChaosHolder(room);
+      room.chaosPasses++;
+      room.chaosLastPassAt = Date.now();
+      scheduleChaosPass(room);
+    }
+    broadcast(room);
   } else if (['rps', 'rpsresult'].includes(room.phase)) {
     if (room.rpsPlayers.length === 1) {
       stop(room);
@@ -342,13 +587,20 @@ io.on('connection', socket => {
       do { code = String(randomInt(100000, 1000000)); } while (rooms.has(code));
       room = {
         code, host: null, players: new Map(), phase: 'lobby', round: 1,
+        mode: 'who', nextMode: 'who', majorityResults: null,
+        chaosPool: [], chaosTotal: 0, chaosRound: 0, chaosHolder: null,
+        chaosLoserName: null, chaosTask: null, chaosWheelAt: null,
+        chaosWheelIndex: -1, chaosWheelItems: [], chaosPasses: 0,
+        chaosDuration: 45, chaosLastPassAt: 0, chaosPassTimer: null,
+        rouletteBoard: 0, rouletteNextIndex: 0, rouletteNiete: -1,
+        rouletteOpened: [], rouletteLast: null, roulettePicker: null,
         active: [], questions: new Map(), queue: [], current: null, index: 0,
         votes: new Map(), candidates: [], results: null, tie: [], tieVotes: 0,
         rpsPlayers: [], rpsOriginal: [], rpsChoices: new Map(), rpsRound: 0, rpsLot: false, rpsDuration: 20,
         rpsReveal: [], rpsWinners: [], rpsLosers: [], rpsTarget: null,
         resolution: null, deadline: null, timer: null,
         hostOfflineAt: null, hostRecoveryTimer: null,
-        settings: { seconds: 30, rpsSeconds: 20 }
+        settings: { seconds: 30, rpsSeconds: 20, chaosSeconds: 45 }
       };
       rooms.set(code, room);
     } else room = rooms.get(code);
@@ -376,9 +628,24 @@ io.on('connection', socket => {
       catch (error) { fail(ack, error.message); }
     });
   }
+  action('mode', (room, id, data) => {
+    if (room.host !== id) throw Error('Nur der Gastgeber kann den Spielmodus wechseln.');
+    if (!['who', 'majority', 'chaos', 'roulette'].includes(data.mode)) throw Error('Ungültiger Spielmodus.');
+    room.nextMode = data.mode;
+    // Vor Spielbeginn oder vor der ersten Frage der Runde direkt umschalten.
+    // Sobald jemand etwas eingereicht hat, bleibt diese Runde unverändert.
+    if (room.phase === 'lobby' || room.phase === 'waiting' ||
+        (room.phase === 'submit' && room.questions.size === 0)) {
+      room.mode = room.nextMode;
+    }
+  });
   action('settings', (room, id, data) => {
     if (id !== room.host) throw Error('Nur der Gastgeber kann Einstellungen ändern.');
-    if (Object.hasOwn(data, 'rpsSeconds')) {
+    if (Object.hasOwn(data, 'chaosSeconds')) {
+      if (![20, 30, 45, 60, 90].includes(Number(data.chaosSeconds)))
+        throw Error('Ungültige Countdown-Zeit.');
+      room.settings.chaosSeconds = Number(data.chaosSeconds);
+    } else if (Object.hasOwn(data, 'rpsSeconds')) {
       if (![10, 15, 20, 30].includes(Number(data.rpsSeconds)))
         throw Error('Ungültige Zeit für Stein, Schere, Papier.');
       room.settings.rpsSeconds = Number(data.rpsSeconds);
@@ -410,16 +677,31 @@ io.on('connection', socket => {
   action('submit', (room, id, data) => {
     if (room.phase !== 'submit' || !room.active.includes(id))
       throw Error('Fragenabgabe nicht möglich.');
-    const question = clamp(data.text, 180);
-    if (question.length < 5) throw Error('Bitte mindestens fünf Zeichen eingeben.');
-    room.questions.set(id, question);
+    if (room.questions.has(id)) throw Error('Du hast schon etwas eingereicht.');
+    if (room.mode === 'chaos' || room.mode === 'roulette') {
+      const challenge = clamp(data.text, 150);
+      if (challenge.length < 5) throw Error('Bitte eine Challenge mit mindestens fünf Zeichen eingeben.');
+      room.questions.set(id, challenge);
+    } else if (room.mode === 'majority') {
+      const a = clamp(data.a, 140), b = clamp(data.b, 140);
+      if (a.length < 3 || b.length < 3) throw Error('Bitte beide Möglichkeiten eingeben (je mindestens drei Zeichen).');
+      if (a.toLocaleLowerCase('de-DE') === b.toLocaleLowerCase('de-DE'))
+        throw Error('A und B müssen verschieden sein.');
+      room.questions.set(id, { a, b });
+    } else {
+      const question = clamp(data.text, 180);
+      if (question.length < 5) throw Error('Bitte mindestens fünf Zeichen eingeben.');
+      room.questions.set(id, question);
+    }
     if (room.questions.size === room.active.length) startQuestions(room);
   });
   action('vote', (room, id, data) => {
     if (!['vote', 'tievote'].includes(room.phase) || !room.active.includes(id))
       throw Error('Abstimmung nicht offen.');
     if (room.votes.has(id)) throw Error('Du hast schon abgestimmt.');
-    if (!room.candidates.includes(data.target)) throw Error('Ungültige Auswahl.');
+    if (room.mode === 'majority') {
+      if (!['A', 'B'].includes(data.target)) throw Error('Bitte A oder B wählen.');
+    } else if (!room.candidates.includes(data.target)) throw Error('Ungültige Auswahl.');
     room.votes.set(id, data.target);
     if (room.votes.size === room.active.length) finishVote(room);
   });
@@ -441,8 +723,12 @@ io.on('connection', socket => {
   });
   action('next', (room, id) => {
     if (id !== room.host) throw Error('Nur Gastgeber.');
-    if (room.phase === 'result') {
-      if (room.tie.length > 1) beginTie(room);
+    if (room.phase === 'chaosPrize') {
+      if (room.nextMode !== room.mode || room.chaosPool.length === 0) prepareRound(room);
+      else if (room.mode === 'roulette') beginRouletteBoard(room);
+      else beginChaos(room);
+    } else if (room.phase === 'result') {
+      if (room.mode === 'who' && room.tie.length > 1) beginTie(room);
       else nextQuestion(room);
     } else if (room.phase === 'rpsresult') {
       if (room.rpsTarget) {
@@ -456,6 +742,15 @@ io.on('connection', socket => {
       }
     } else if (room.phase === 'resolved') nextQuestion(room);
     else throw Error('Gerade nicht möglich.');
+  });
+  action('roulettePick', (room, id, data) => {
+    if (!room.active.includes(id)) throw Error('Du spielst erst ab der nächsten Runde mit.');
+    chooseRoulette(room, id, data.index);
+  });
+  action('chaosPass', (room, id) => {
+    if (room.phase !== 'chaosPlay' || room.chaosHolder !== id) throw Error('Du bist gerade nicht an der Reihe.');
+    if (Date.now() - room.chaosLastPassAt < 650) throw Error('Einen Moment, bevor du weitergibst.');
+    passChaos(room);
   });
   action('rps', (room, id, data) => {
     if (room.phase !== 'rps' || !room.rpsPlayers.includes(id))
@@ -492,6 +787,16 @@ io.on('connection', socket => {
     if (player && player.socket === socket.id) {
       player.online = false;
       player.socket = null;
+      if (room.phase === 'roulettePick' && room.roulettePicker === player.id) {
+        room.roulettePicker = nextRoulettePlayer(room);
+        startRouletteTurn(room);
+      }
+      if (room.phase === 'chaosPlay' && room.chaosHolder === player.id) {
+        room.chaosHolder = pickChaosHolder(room) || room.chaosHolder;
+        room.chaosPasses++;
+        room.chaosLastPassAt = Date.now();
+        scheduleChaosPass(room);
+      }
       if (room.host === player.id) {
         room.hostOfflineAt = Date.now();
         recoverHostLater(room);

@@ -1,35 +1,35 @@
-# Mitternachtswahl – Version 1.4 🎉
+# Mitternachtswahl – Version 1.8
 
-Ein Browserspiel für 2–10 Spieler, gemeinsam über einen Link und Raumcode.
+Silvester-Partyspiel für **2 bis 10 Handys** im selben Raum. Die Webseite wird auf einem Node.js-Server mit Socket.IO betrieben. Es gibt vier Spielmodi:
 
-## Neu: Einstellbarer Countdown für Stein, Schere, Papier
+1. **Wer würde eher?** – Jeder schreibt eine anonyme Frage. Alle stimmen für eine Person ab, danach folgen die Ergebnisplatzierungen. Bei Gleichstand gibt es Stichwahl bzw. Stein-Schere-Papier.
+2. **Mehrheit oder Minderheit** – Jeder reicht zwei Auswahlmöglichkeiten A/B ein; anonyme Abstimmung, danach namentliche Auswertung: Mehrheit grün, Minderheit rot, bei Gleichstand niemand verloren.
+3. **Countdown-Chaos** – Jeder reicht eine freiwillige Challenge ein. Die Dauer wird vorher angekündigt, danach läuft ein unsichtbarer Countdown. Der aktuelle Spieler gibt den Zug weiter; nach dem Ende dreht sich für alle dasselbe animierte Glücksrad.
+4. **Risiko-Roulette** – Sechs verdeckte Felder mit genau einer zufälligen Niete. Die Spieler decken reihum ein Feld auf. Wer die Niete erwischt, wird rot angezeigt und erhält eine zufällige Challenge über das synchron laufende Glücksrad. Sichere Felder bleiben sichtbar; eine fehlende Eingabe wird nach 15 Sekunden automatisch ersetzt. Verbrauchte Challenges werden nicht wiederverwendet.
 
-- Der Gastgeber stellt die Duellzeit unabhängig von der Abstimmungszeit auf **10, 15, 20 oder 30 Sekunden** ein.
-- Standard für Stein, Schere, Papier: **20 Sekunden**.
-- Die Auswahl ist sowohl vor dem Spiel in der Lobby als auch später über **☰ Menü** verfügbar.
-- Änderungen wirken erst beim nächsten Duell. Eine bereits laufende Runde wird nicht unterbrochen.
-- Haben alle Duellteilnehmer vorzeitig gewählt, wird wie bisher sofort aufgedeckt. Fehlende Zeichen werden nach Zeitablauf automatisch zugelost.
-- Verlierer und Gewinner bleiben in Rot beziehungsweise Grün hervorgehoben.
+## Neu in Version 1.8: Sounds überall
 
-## Weiterhin: Endlos weiterlaufende Spielrunden
+- **Kurzer Tastenton für jede Schaltfläche** (auch im Menü).
+- Eigene Effekte für Raumbeitritt, neue Spieler, Fragen-/Challenge-Eingabe, Stimmen, Rundenstart, Ergebnisse, Gleichstände und Stein-Schere-Papier.
+- Weitere Effekte für Countdown, Weitergeben, Roulette-Felder, Niete, Glücksrad und ausgewählte Challenge.
+- **Alle Sounds an/aus** ist auf der Startseite, auf jeder Spielseite und im Raum-Menü verfügbar. Die Stummschaltung schaltet **auch Klicks und Timer-Töne** aus. Die Auswahl gilt **nur für das jeweilige Handy**.
+- **iPhone-Hinweis:** Jeder muss den Sound einmal per Tap einschalten; Browser erlauben Hintergrundton nicht ohne diese Interaktion. Auch bei aktiven Sounds sind kleine Timing-Unterschiede zwischen Handys möglich.
 
-- **Nur einmal den Raum starten.** Nach der letzten Auswertung einer Runde wird mit „Neue Fragen – Runde 2“ direkt die anonyme Frageneingabe für die nächste Runde geöffnet – nicht die Lobby.
-- Die Rundennummer zählt hoch (Runde 1, 2, 3 …).
-- Alle aktuell verbundenen Spieler spielen in der nächsten Runde mit; später beigetretene Zuschauer rücken dann automatisch nach.
-- Ist nur noch eine Person online, erscheint ein Wartebildschirm. Sobald mindestens zwei wieder verbunden sind, beginnt die neue Frageneingabe automatisch.
-- Der Gastgeber kann die Abstimmungszeit weiterhin jederzeit **im Menü** ändern, auch während laufender Runden. Sie gilt ab der nächsten Abstimmung.
-- Spieler können jederzeit über das Menü den Raum verlassen; der Gastgeber kann den Raum vollständig schließen.
+## Spielprinzip
 
-## Bestehende Funktionen
+Nach jeder Frage folgt sofort eine Auswertung, und der Gastgeber startet die nächste Frage. Am Rundenende reicht jede Person wieder eine neue Frage oder Challenge ein; niemand muss den Raum neu erstellen. Moduswechsel gelten ab der nächsten Runde. Raumcodes, QR-Beitritt, Wiederverbindung und Raum verlassen/schließen bleiben erhalten. Alle Aufgaben sind freiwillig; eine alkoholfreie Alternative ist möglich.
 
-- Anonyme Fragen, eine pro aktivem Spieler und Runde.
-- Geheime Abstimmung, zeitgesteuerte Auswertung unmittelbar nach jeder Frage.
-- Stein, Schere, Papier als Stichentscheid mit Live-Countdown. **Verlierer rot, Gewinner grün.**
-- QR-Code zum Beitreten, Wiederverbinden nach Unterbrechung und Gastgeberwechsel.
-- Die Trinkaufgabe bleibt freiwillig; alkoholfreie Alternativen sind möglich.
+## Update am iPhone über GitHub
 
-## Online stellen (GitHub + Render)
+1. `mitternachtswahl-update-1-8.zip` entpacken.
+2. Im **bestehenden** GitHub-Repository **mitternachtswahl** diese Dateien im **Hauptordner** ersetzen: `index.html`, `server.js`, `package.json`, `README.md`.
+3. Mit **Commit changes** bestätigen. Die automatische Veröffentlichung auf Render prüfen.
+4. Vorhandener Spiellink: https://mitternachtswahl.onrender.com
 
-Die vier Dateien `index.html`, `server.js`, `package.json` und `README.md` auf GitHub im Hauptverzeichnis der bestehenden Repository ersetzen. Es ist **kein neuer Render-Service** notwendig. Render stellt nach dem Commit die neue Version bereit.
+Das ZIP enthält keine zusätzliche `public`-Ebene. Das Repository **nicht löschen**. `server.js` muss HTML aus dem Repository-Hauptordner bereitstellen.
 
-**Hinweis:** Die Räume werden derzeit nur im Arbeitsspeicher gespeichert. Nach einem Neustart des Servers sind sie weg. Vor dem Spielen bitte mit zwei Browsern kurz testen.
+## Lokal ausführen / Tests
+
+Node.js 18+, `npm install`, `npm start`; danach `http://localhost:3000` öffnen.
+
+Die Serverlogik und HTML-Funktionen wurden automatisiert in simulierten Spielsituationen getestet (Spielmodi, Roulette-Auswahl, Niete, Challenge-Rad, Audio-/Mute-Schalter). Vor der Party mindestens zwei reale Handys inklusive Browser-Sound testen. Ein Serverneustart entfernt laufende Räume, da diese derzeit nur im Arbeitsspeicher gespeichert sind.

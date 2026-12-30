@@ -1,45 +1,49 @@
-# Mitternachtswahl – Version 1.9
+# Mitternachtswahl – Version 2.0
 
-Silvester-Partyspiel für **2 bis 10 Handys** im selben Raum. Die Webseite wird auf einem Node.js-Server mit Socket.IO betrieben. Es gibt fünf Spielmodi:
+Partyspiel mit **zwei Spielwegen**:
 
-1. **Wer würde eher?** – Jeder schreibt eine anonyme Frage. Alle stimmen für eine Person ab, danach folgen die Ergebnisplatzierungen. Bei Gleichstand gibt es Stichwahl bzw. Stein-Schere-Papier.
-2. **Mehrheit oder Minderheit** – Jeder reicht zwei Auswahlmöglichkeiten A/B ein; anonyme Abstimmung, danach namentliche Auswertung: Mehrheit grün, Minderheit rot, bei Gleichstand niemand verloren.
-3. **Countdown-Chaos** – Jeder reicht eine freiwillige Challenge ein. Die Dauer wird vorher angekündigt, danach läuft ein unsichtbarer Countdown. Der aktuelle Spieler gibt den Zug weiter; nach dem Ende dreht sich für alle dasselbe animierte Glücksrad.
-4. **Risiko-Roulette** – Sechs verdeckte Felder mit genau einer zufälligen Niete. Die Spieler decken reihum ein Feld auf. Wer die Niete erwischt, wird rot angezeigt und erhält eine zufällige Challenge über das synchron laufende Glücksrad. Sichere Felder bleiben sichtbar; eine fehlende Eingabe wird nach 15 Sekunden automatisch ersetzt. Verbrauchte Challenges werden nicht wiederverwendet.
+## 🌐 Online – jeder mit eigenem Handy
 
-5. **Schicksalsrad (NEU)** – Ein eigenständiges, animiertes Glücksrad ohne Frage oder Challenge-Eingabe. Sechs Felder: „Du bist dran“, „Alle außer dir“, „Freilos“, „Wähle einen Mitspieler“, „Mini-Challenge“ und „Noch mal drehen“. Der Gastgeber startet jeden Dreh; der Server wählt das Feld und alle Handys sehen dieselbe Animation (5,2 Sekunden). Bei „Wähle einen Mitspieler“ darf die drehende Person oder der Gastgeber einen anderen aktiven Spieler bestimmen. Mini-Challenges kommen aus einem kleinen integrierten Pool und sind freiwillig. Nach jedem Ergebnis geht es auf Knopfdruck zur nächsten Person; nach jedem Spieler eine neue Runde, ohne Lobby.
+Die bisherige Mehrspieler-Version bleibt erhalten: Raumcode/QR-Code, zwei bis zehn Personen, anonyme Fragen, A/B-Abstimmungen, Countdown-Chaos, Risiko-Roulette und Schicksalsrad. Benötigt einen laufenden Node.js-Server (Render).
 
-## Neu in Version 1.9: Schicksalsrad pur
+## 📱 Ein Handy – Offline-Edition (neu)
 
-- **Direkter Start:** Der Gastgeber wählt in der Lobby „Schicksalsrad“ und startet den Raum. Es sind keine Fragen oder Aufgaben nötig.
-- **Alle sehen dasselbe Rad:** Der Server bestimmt das Feld. Browser zeigen denselben Dreh; kleine Verzögerungen durch Netzverbindungen sind möglich.
-- **Sechs feste Felder:** Bei „Noch mal drehen“ darf dieselbe Person erneut drehen; bei „Wähle einen Mitspieler“ wird ein Name ausgewählt.
-- **Bestehende Sounds:** Sounds für die Drehung, das Ergebnis und alle Buttons. Auf jedem Handy vollständig stummschaltbar.
-- **Freiwilligkeit:** Spielaktionen, auch Trinkaktionen, sind freiwillig und können alkoholfrei oder mit einer harmlosen Aufgabe ersetzt werden.
+- **Eine bis zehn Personen auf einem einzigen Handy.** Jeder gibt seinen Spielernamen ein. Bei anonymen Fragen oder Abstimmungen erscheint ein neutraler „Handy weiterreichen“-Bildschirm; erst die betreffende Person öffnet ihren Eingabebildschirm.
+- **Alle fünf Spielmodi lokal:** „Wer würde eher?“ mit Auswertung und Stein-Schere-Papier bei Gleichstand, „Mehrheit oder Minderheit“ mit namentlicher A/B-Auswertung, „Countdown-Chaos“ mit verborgenem Countdown und Challenge-Rad, „Risiko-Roulette“ mit sechs Feldern und Niete sowie „Schicksalsrad“ mit animiertem Rad.
+- **Auch allein möglich:** Ein Name reicht aus, um z. B. das Schicksalsrad oder Risiko-Roulette zu nutzen. Gruppenmodi sind besonders ab zwei Personen sinnvoll.
+- **Keine Verbindung zum Spielserver:** Fragen, Stimmen, Namen und Spielstand werden ausschließlich auf diesem Handy gespeichert (`localStorage`). Ein Serverabsturz unterbricht diese Offline-Partie nicht.
+- **Frei wählbare Zeiten:** Abstimmung 15/30/45/60/90 Sekunden **pro Person**, Stein-Schere-Papier 10/15/20/30 Sekunden **pro Person**, verdeckter Countdown 20/30/45/60/90 Sekunden. Anders als beim Online-Modus bekommt beim Weiterreichen jede Person ihre eigene Abstimmungszeit.
+- **Runden ohne Lobby-Rückkehr:** Nach jeder Frage kommt sofort die Auswertung; „Nächste Frage“ bzw. „Nächste Runde“ setzt die Partie fort.
+- **Sounds:** Ein/Aus auf dem Handy, mit synthetisch erzeugten Klängen ohne externe Audiodateien.
 
-## Seit Version 1.8: Sounds überall
+### Offline einrichten (iPhone)
 
-- **Kurzer Tastenton für jede Schaltfläche** (auch im Menü).
-- Eigene Effekte für Raumbeitritt, neue Spieler, Fragen-/Challenge-Eingabe, Stimmen, Rundenstart, Ergebnisse, Gleichstände und Stein-Schere-Papier.
-- Weitere Effekte für Countdown, Weitergeben, Roulette-Felder, Niete, Glücksrad und ausgewählte Challenge.
-- **Alle Sounds an/aus** ist auf der Startseite, auf jeder Spielseite und im Raum-Menü verfügbar. Die Stummschaltung schaltet **auch Klicks und Timer-Töne** aus. Die Auswahl gilt **nur für das jeweilige Handy**.
-- **iPhone-Hinweis:** Jeder muss den Sound einmal per Tap einschalten; Browser erlauben Hintergrundton nicht ohne diese Interaktion. Auch bei aktiven Sounds sind kleine Timing-Unterschiede zwischen Handys möglich.
+1. Die aktualisierte Webseite **einmal mit Internet öffnen**: `https://mitternachtswahl.onrender.com/offline.html` oder auf der Startseite **„Ein Handy / Offline“** wählen.
+2. Nach dem Laden die Seite nochmals öffnen, damit der Service Worker vollständig aktiv ist. Optional über Safari → Teilen → **Zum Home-Bildschirm** hinzufügen.
+3. **Test:** Flugmodus anschalten, Seite erneut öffnen und ein Ein-Handy-Spiel starten. Der Offline-Spielstand bleibt auf demselben Gerät gespeichert, solange die Websitedaten nicht gelöscht werden.
 
-## Spielprinzip
+**Einschränkungen:** Der Offline-Modus ist eine **eigene Partie**; er übernimmt einen laufenden Online-Raum nicht automatisch. Bei erstmaligem Öffnen, leerem Browsercache oder gelöschten Websitedaten ist Internet zum Laden nötig. Geräusche und Timer im Hintergrund können je nach Browser eingeschränkt sein. Speicherdaten gehen beim Löschen der Browserdaten verloren; die Offline-Seite ist keine dauerhafte Datenbanksicherung. Nur der Ein-Handy-Modus funktioniert ohne Server, **nicht** das Mehrspieler-Synchronisieren.
 
-Nach jeder Frage folgt sofort eine Auswertung, und der Gastgeber startet die nächste Frage. Am Rundenende reicht jede Person wieder eine neue Frage oder Challenge ein; niemand muss den Raum neu erstellen. Moduswechsel gelten ab der nächsten Runde. Raumcodes, QR-Beitritt, Wiederverbindung und Raum verlassen/schließen bleiben erhalten. Alle Aufgaben sind freiwillig; eine alkoholfreie Alternative ist möglich.
+## Deployment (GitHub und Render)
 
-## Update am iPhone über GitHub
+Das ZIP enthält **sechs Dateien direkt im Hauptverzeichnis**:
 
-1. `mitternachtswahl-update-1-9.zip` entpacken.
-2. Im **bestehenden** GitHub-Repository **mitternachtswahl** diese Dateien im **Hauptordner** ersetzen: `index.html`, `server.js`, `package.json`, `README.md`.
-3. Mit **Commit changes** bestätigen. Die automatische Veröffentlichung auf Render prüfen.
-4. Vorhandener Spiellink: https://mitternachtswahl.onrender.com
+- `index.html` – ursprüngliche Online-Oberfläche mit Offline-Modus-Link
+- `offline.html` – vollständige unabhängige Ein-Handy-Spieloberfläche
+- `sw.js` – Offline-Zwischenspeicher für die HTML-Seiten
+- `server.js` – bisheriger Online-Server plus Routen für Offline-Seite und Service Worker
+- `package.json` – Version 2.0, gleiche Node-Abhängigkeiten
+- `README.md` – Dokumentation
 
-Das ZIP enthält keine zusätzliche `public`-Ebene. Das Repository **nicht löschen**. `server.js` muss HTML aus dem Repository-Hauptordner bereitstellen.
+Ersetze `index.html`, `server.js`, `package.json`, `README.md` im bestehenden GitHub-Repository und lade **zusätzlich** `offline.html` und `sw.js` hoch. Nach dem **Commit** auf Render **Manual Deploy → Deploy latest commit** ausführen, falls Auto-Deploy deaktiviert ist. Niemals „Rollback“ auswählen, wenn die neue Version veröffentlicht werden soll.
 
-## Lokal ausführen / Tests
+Bestehende URL: `https://mitternachtswahl.onrender.com`
 
-Node.js 18+, `npm install`, `npm start`; danach `http://localhost:3000` öffnen.
+## Tests
 
-Die Serverlogik und HTML-Funktionen wurden automatisiert in simulierten Spielsituationen getestet (Spielmodi, Roulette-Auswahl, Niete, Challenge-Rad, Audio-/Mute-Schalter). Vor der Party mindestens zwei reale Handys inklusive Browser-Sound testen. Ein Serverneustart entfernt laufende Räume, da diese derzeit nur im Arbeitsspeicher gespeichert sind.
+- `node --check server.js` und JavaScript-Syntaxprüfung der HTML-Skripte.
+- Node.js-Simulation für Offline-Spielabläufe: Wer/Mehrheit, Stein-Schere-Papier, Countdown-Chaos, Roulette, Glücksrad, Solomodus, lokaler Spielstand.
+- Service-Worker-Simulation für das Zwischenspeichern und Offline-Ausliefern der Seite.
+- **Noch offen:** End-to-End-Test in Safari/iOS, Browser-Cache-Verhalten unter echten Flugmodusbedingungen, Online/Offline-Wechsel unter realen Netzproblemen. Der Server konnte in dieser Umgebung nicht mit `npm install` ausgeführt werden, da die Node-Abhängigkeiten hier nicht aus dem Internet installiert werden konnten.
+
+Alle Challenge- oder Trinkaktionen sind freiwillig; eine alkoholfreie Alternative oder Überspringen ist jederzeit möglich.

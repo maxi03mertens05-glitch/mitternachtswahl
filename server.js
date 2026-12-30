@@ -25,6 +25,9 @@ app.get('/qr/:code.svg', async (req, res) => {
 });
 // Nur die Startseite freigeben: server.js und package.json bleiben privat.
 app.get('/', (_req, res) => res.sendFile(pathJoin(process.cwd(), 'index.html')));
+// Pass-and-play: eigenständige Offline-Seite, ohne Socket.IO oder Serverzustand.
+app.get('/offline.html', (_req, res) => res.sendFile(pathJoin(process.cwd(), 'offline.html')));
+app.get('/sw.js', (_req, res) => res.type('application/javascript').set('Cache-Control','no-store').sendFile(pathJoin(process.cwd(), 'sw.js')));
 // Keine Serverdateien öffentlich ausliefern.
 const http = createServer(app);
 const io = new Server(http);

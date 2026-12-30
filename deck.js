@@ -1288,6 +1288,128 @@ function build({party,flirt,hot,group,group18}){
 const shared=build(cards.tasks)
 const decks={who:build(cards.who),majority:build(cards.majority),chaos:shared,roulette:shared,fate:{mix:cards.fate}}
 const pools=Object.fromEntries(Object.entries(decks).map(([m,d])=>[m,d.mix.concat(d.hot||[])]))
+// Reuse public card identities so one star works in every compatible game.
+const timed=new Map()
+function selectGroup(list,numbers){return numbers.map(i=>list[i-1])}
+function timedTask(seconds,text){timed.set(text,seconds);return text}
+const truth16=selectGroup(shared.group,[1,3,6,7,8,10,12,13,14,15,17,21,23,24,26,27,28,29,35,36,38,40,43,48,50,62,66,69,72,73,74,77,78,79,91,94,98,100]).concat([
+ 'Hast du schon einmal gehofft, dass aus einem Treffen mit der ganzen Gruppe am Ende ein Abend zu zweit wird?',
+ 'Welchen Moment mit jemandem hier würdest du gern noch einmal erleben, weil du dich heute mehr trauen würdest?'
+])
+const dare16=selectGroup(shared.group,[2,4,5,9,11,16,18,19,20,22,25,30,32,34,39,41,42,44,45,47,51,52,53,54,55,56,57,58,59,60,64,68,85,92,95]).concat([
+ timedTask(30,'Frag jemanden hier, ob ihr 30 Sekunden Händchen halten möchtet. Startet erst, wenn ihr beide Ja gesagt habt.'),
+ 'Frag eine Person aus der Runde, ob sie einen Kuss auf die Stirn möchte. Nur wenn ihr beide ausdrücklich Ja sagt.',
+ 'Wenn ihr beide mögt, schickt euch gleichzeitig einen Luftkuss durch den Raum.',
+ timedTask(30,'Tanze mit einer freiwilligen Person 30 Sekunden zu einem Lied eurer Wahl. Legt vorher gemeinsam fest, wie nah ihr euch sein möchtet.'),
+ 'Mach jemandem aus der Gruppe eine Liebeserklärung in genau fünf Wörtern. Die Person darf mit fünf Wörtern antworten.'
+])
+const truth18=selectGroup(shared.group18,[1,4,6,8,10,11,13,15,16,18,20,21,24,25,27,29,30,32,33,35,37,39,41,44,45,47,48,50,52,54,57,81,87,91,94,96]).concat([
+ 'Hast du schon einmal beim Abschied von jemandem hier absichtlich gezögert, weil du auf einen Kuss gehofft hast?',
+ 'Was wäre dir nach einem Kuss in dieser Runde am nächsten Morgen am schwersten zu erklären?',
+ 'Wenn du jemanden hier auf ein Date einladen würdest, bei wem wärst du am unsichersten, wie die Antwort ausfällt?',
+ 'Was wäre für dich ein Zeichen, dass aus einer unverbindlichen Nacht mit jemandem hier mehr werden könnte?'
+])
+const dare18=selectGroup(shared.group18,[2,3,5,7,9,12,14,17,19,22,23,26,28,31,34,36,38,40,43,46,51,55,58,59,60,61,62,63,64,65,66,67,69,70,90]).concat([
+ 'Frag jemanden hier, ob ihr euch zum Abschluss eines gespielten Dates küssen möchtet. Nur bei zwei klaren Ja entscheidet ihr gemeinsam, wie.',
+ timedTask(30,'Haltet 30 Sekunden Händchen und sagt euch, was euch aneinander anzieht. Macht nur mit, wenn ihr beide ausdrücklich zustimmt.'),
+ 'Frag eine freiwillige Person nach einem Kuss auf den Handrücken. Einigt euch vorher, wer wen küsst. Nur mit beiderseitigem Ja.',
+ timedTask(20,'Flirte 20 Sekunden lang mit einer freiwilligen Person, nur mit Blicken. Sagt euch danach, was bei euch angekommen ist.'),
+ 'Biete einer Person hier einen Abschiedskuss auf die Wange an. Wenn ihr beide ausdrücklich Ja sagt, dürft ihr den Kuss austauschen.'
+])
+for(const text of [...dare16,...dare18]){
+ const match=text.match(/(10|15|20|30|zehn)(?:-| )sek/i)
+ if(match)timed.set(text,match[1]==='zehn'?10:Number(match[1]))
+}
+truth16.push(...[
+  "Welche Nachricht von jemandem hier würdest du auch nach einem Handywechsel unbedingt behalten wollen?",
+  "Hast du schon mal vor einem Treffen mit dieser Runde heimlich gefragt, ob eine bestimmte Person auch kommt?",
+  "Welches Gerücht über dein Liebesleben hatte mehr Wahrheit in sich, als du damals zugegeben hast?",
+  "Wann hast du das letzte Mal „Ist mir egal“ gesagt, obwohl du dir insgeheim eine ganz bestimmte Antwort gewünscht hast?",
+  "Bei wem hier könntest du dir vorstellen, dass ihr euch auf einer Dating-App gegenseitig nach rechts wischen würdet?",
+  "Hast du schon mal eine Story nur gepostet, damit eine bestimmte Person sie sieht? Hat es funktioniert?",
+  "Welche Seite von dir kennt diese Runde noch kaum, obwohl sie auf einem Date schnell zum Vorschein kommt?",
+  "Was war das Mutigste, das du je getan hast, um jemandem zu zeigen, dass du verliebt bist?",
+  "Welche harmlose Bemerkung von jemandem hier hast du im Kopf noch tagelang analysiert?",
+  "Hast du schon mal so getan, als würdest du einen Song mögen, weil dein Schwarm ihn geliebt hat? Welcher war es?",
+  "Wem hier würdest du dein Handy anvertrauen, um auf eine Nachricht deines Schwarms zu antworten? Was dürfte die Person auf keinen Fall schreiben?",
+  "Was war der schlechteste Rat in Liebesdingen, den du tatsächlich befolgt hast?",
+  "Woran hast du bei deinem letzten Schwarm gemerkt, dass dir Freundschaft allein nicht mehr gereicht hat?",
+  "Was ist dir vor jemandem, den du beeindrucken wolltest, schon mal richtig peinlich gewesen?",
+  "Hast du schon einmal einen Korb gegeben und es später bereut? Was hat deine Meinung geändert?",
+  "Was würdest du jemanden aus der Runde gern fragen, wenn du eine garantiert ehrliche Antwort bekommen könntest?",
+  "Wessen Familienfeier aus der Runde würdest du gern als Begleitung erleben und warum?",
+  "Wann hast du zum letzten Mal einen Chat geöffnet, nur um alte Nachrichten noch einmal zu lesen?",
+  "Hast du schon mal jemanden in der Gruppe verteidigt, ohne dass die Person davon erfahren hat? Worum ging es?",
+  "Wenn du jemandem hier einen falschen Eindruck von dir nehmen könntest, welcher wäre das?",
+  "Bei welcher Gelegenheit hättest du gern die Hand von jemandem hier genommen, hast dich aber nicht getraut?",
+  "Hast du schon einmal aus Angst vor einem Korb behauptet, ein Flirt sei nur Spaß gewesen?",
+  "Was müsste passieren, damit du jemandem nach einem richtig schlechten ersten Date noch eine Chance gibst?",
+  "Welche kleine Aufmerksamkeit von jemandem hier hat dir mehr bedeutet, als du damals gezeigt hast?",
+  "Was wäre dir unangenehmer, wenn dein Schwarm es erfährt, dein Spitzname für ihn oder wie oft du von ihm erzählst?",
+  "Wann warst du zuletzt froh, dass aus einem Flirt doch nur Freundschaft geworden ist?",
+  "Hast du schon mal bei einer Sitzplatzwahl getrickst, um neben jemandem aus der Gruppe zu sitzen?",
+  "Was war der ehrlichste Satz, den du je bei einer Trennung gehört oder selbst gesagt hast?",
+  "Mit welcher Person hier würdest du dich auch nach einem Jahr Funkstille sofort wieder vertraut fühlen?",
+  "Welches Versprechen würdest du in einer Beziehung erst geben, wenn du dir ganz sicher bist?",
+  "Hast du schon einmal ein Treffen mit Freunden abgesagt, um spontan deinen Schwarm zu sehen? War es das wert?",
+  "Welche Eigenschaft hat dich anfangs an jemandem hier genervt und ist dir inzwischen ans Herz gewachsen?",
+  "Wer aus der Runde könnte dich bei einem Date am besten aus einer unangenehmen Situation retten? Wie?",
+  "Was verrät bei dir als Erstes, dass du auf eine Nachricht hoffst?",
+  "Welche Frage über deine Vergangenheit würdest du bei einem ersten Date lieber erst später beantworten?",
+  "Hast du schon mal einen Flirt mit jemandem hier vor deinen Freunden abgestritten, obwohl da etwas war?",
+  "Welchen Ort verbindest du so stark mit einer Person, dass du dort immer an sie denken musst?",
+  "Was hast du von einer Person aus dieser Runde über dich selbst gelernt?",
+  "Bei welchem gemeinsamen Erlebnis hättest du gern gewusst, was die andere Person gerade denkt?",
+  "Wenn du morgen mit jemandem hier ein ehrliches Gespräch nachholen könntest, worüber würdest du reden?"
+])
+truth18.push(...[
+  "Hast du schon einmal auf einer Party einen heimlichen Kuss so gut versteckt, dass bis heute niemand davon weiß?",
+  "Welche deiner Vorlieben im Bett würdest du dir heute viel früher anzusprechen trauen als noch vor ein paar Jahren?",
+  "Mit wem aus der Runde würdest du dich am ehesten auf ein Wochenende ohne Beziehungsstatus einlassen? Was müsste vorher geklärt sein?",
+  "Hast du schon mal eine unverbindliche Nacht abgesagt, weil dir die Person plötzlich zu viel bedeutet hat?",
+  "Was müsste jemand hier über dich wissen, bevor ihr zum ersten Mal zusammen im Bett landet?",
+  "Wann hast du zuletzt eine zweideutige Nachricht absichtlich ganz unschuldig beantwortet? Warum?",
+  "Welches Kompliment über deine Art zu küssen ist dir besonders im Gedächtnis geblieben?",
+  "Wie hat sich bei dir schon einmal nach dem ersten Sex die Meinung über eine Person verändert?",
+  "Hast du schon mal gehofft, dass bei einem Besuch die letzte Bahn ausfällt? Was hast du dir davon versprochen?",
+  "Was ist das Ungewöhnlichste, das du vor einem Sexdate noch schnell aus deiner Wohnung geräumt hast?",
+  "Wäre es für dich schwieriger, mit jemandem hier über deine heimlichen Wünsche zu reden oder nach einem Kuss ehrlich über deine Gefühle?",
+  "Hast du schon einmal einen One-Night-Stand am nächsten Morgen spontan um einen ganzen Tag verlängert? Was habt ihr gemacht?",
+  "Welche Frage würdest du deiner letzten Affäre stellen, wenn du keine Rücksicht auf dein Ego nehmen müsstest?",
+  "Wann hast du bei einer Verabredung gemerkt, dass du mehr Lust auf Nähe als auf Sex hattest?",
+  "Wenn du dich mit jemandem aus der Runde auf eine heimliche Affäre einlassen würdest, woran würde man es dir zuerst anmerken?",
+  "Hast du schon einmal ein Date vorzeitig beendet, obwohl die körperliche Anziehung stark war? Was war der Grund?",
+  "Was findest du bei einer intimen Nachricht aufregender, eine eindeutige Ansage oder eine Andeutung, die nur ihr beide versteht?",
+  "Welchen Wunsch hast du im Bett erst ausgesprochen, nachdem dein Gegenüber den ersten Schritt gemacht hatte?",
+  "Hast du schon mal ausgerechnet nach gutem Sex beschlossen, jemanden nicht wiederzusehen? Warum?",
+  "Welche deiner Regeln für lockere Dates hast du selbst als Erstes gebrochen?",
+  "Welche Person aus dieser Runde könnte dich am ehesten dazu bringen, deine übliche Rolle beim Flirten zu wechseln?",
+  "Was hast du schon einmal aus einem Schlafzimmer mitgenommen, das du später als Vorwand für ein Wiedersehen nutzen konntest?",
+  "Hast du schon mal eine Nachricht von einer früheren Bettgeschichte vor einem Date bewusst stummgeschaltet? Was war noch offen?",
+  "Welcher Moment zwischen dem ersten Kuss und dem nächsten Morgen sagt dir am meisten darüber, ob du jemanden wiedersehen willst?",
+  "Wie viel würdest du jemandem hier über eine frühere gemeinsame Nacht erzählen, wenn die andere beteiligte Person ebenfalls im Raum wäre?",
+  "Wann hat dich zuletzt eine ehrlich ausgesprochene Grenze besonders beeindruckt?",
+  "Welche vermeintlich romantische Geste würde bei dir die Stimmung im Bett sofort kippen lassen?",
+  "Hast du schon einmal vor Freunden heruntergespielt, wie wichtig dir der Sex in einer Beziehung ist?",
+  "Welches Detail an einem Menschen hat dich schon mal völlig unerwartet angemacht?",
+  "Hast du schon einmal den Kontakt zu einer Affäre beendet, weil du gemerkt hast, dass du nur die Bestätigung gesucht hast?",
+  "Was würdest du lieber von einer Person hier erfahren, wie sie sich ein Date mit dir vorstellt oder was sie an dir körperlich anziehend findet?",
+  "Woran merkst du nach einer intimen Nacht, dass du gerade dabei bist, dich zu verlieben?",
+  "Welches Missverständnis beim Sexting hat dich am meisten Überwindung gekostet, um es wieder aufzuklären?",
+  "Würdest du mit einem Ex noch einmal schlafen, wenn ihr euch am nächsten Morgen garantiert nicht wieder versöhnen würdet?",
+  "Was hat dir schon mal mehr Herzklopfen gemacht als der Sex selbst?",
+  "Hättest du lieber eine Nacht mit jemandem aus dieser Runde, der dich sehr gut kennt, oder mit jemandem, der dich ganz neu entdeckt? Warum?",
+  "Was würdest du tun, wenn dir nach einem Kuss mit jemandem hier klar würde, dass du lieber befreundet bleiben möchtest?",
+  "Welche unausgesprochene Erwartung hat dir schon einmal eine gemeinsame Nacht verdorben?",
+  "Was hast du beim letzten Mal, als dich jemand verführen wollte, sofort durchschaut und trotzdem genossen?",
+  "Welche ehrliche Rückmeldung über dich als Liebespartner würdest du dich heute trauen einzuholen?"
+])
+const tod={truth16,dare16,truth18,dare18}
+function todPick(age,kind,bag,pref){
+ const cat=kind+(age==='hot'?'18':'16')
+ const [text]=draw('tod',cat,1,bag,pref)
+ return {kind,text,seconds:timed.get(text)||0,until:0}
+}
 const catalog=[],byCard=new Map(),known=new Set()
 for(const mode of ['who','majority','chaos','fate']){
  const d=decks[mode]
@@ -1302,6 +1424,21 @@ for(const mode of ['who','majority','chaos','fate']){
   const tags=['party','flirt','group','hot','group18'].filter(k=>d[k]?.includes(value)).map(k=>mode==='chaos'&&k==='party'?'locker':k)
   catalog.push({mode,id,text,tags,age:mode==='fate'?'all':tags.includes('hot')?'18':'16'})
  }
+}
+decks.tod=tod
+for(const [cat,values] of Object.entries(tod)){
+ values.forEach((value,i)=>{
+   const age=cat.slice(-2),tag=cat.slice(0,-2)
+   let entry=catalog.find(e=>e.id===byCard.get(value))
+   if(!entry){
+     const id='tod-'+cat+'-'+i
+     entry={mode:'tod',id,text:value,age,tags:[]}
+     known.add(id);byCard.set(value,id);catalog.push(entry)
+   }
+   if(entry.age!==age)throw Error('Altersgruppe prüfen')
+   entry.tags.push(tag)
+   entry.tod=true
+ })
 }
 function preferences(raw){
  const ids=new Set(Array.isArray(raw?.ids)?raw.ids.slice(0,catalog.length).filter(x=>known.has(x)):[])
@@ -1327,7 +1464,7 @@ function draw(m,cat,n,bag,pref=localPrefs()){
    return picks
   }
  }
- const key='v212-'+m+'-'+cat, left=bag[key]??=[], result=[]
+ const key=(m==='tod'&&cat.startsWith('truth')?'v216-':'v212-')+m+'-'+cat, left=bag[key]??=[], result=[]
  const seen=new Set()
  while(result.length<n){
    if(!left.length)left.push(...subset.map((_,i)=>i))
@@ -1358,5 +1495,5 @@ function wheel(items,mode,settings={},used=[],bag={},pref=localPrefs()){
 function fateSet(items,pref=localPrefs()){
  return items.length>=10?items:wheel(items,'fate',{},[],{},pref)
 }
-globalThis.Decks={draw,pools,wheel,fateSet,decks,catalog,preferences}
+globalThis.Decks={draw,pools,wheel,fateSet,decks,catalog,preferences,todPick}
 })()

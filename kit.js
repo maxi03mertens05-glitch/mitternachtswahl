@@ -1,6 +1,7 @@
 const Kit=(()=>{
-const titles={who:'Wer würde eher?',majority:'Mehrheit oder Minderheit',chaos:'Countdown-Chaos',roulette:'Risiko-Roulette',fate:'Schicksalsrad',finger:'Finger-Auswahl',tabu:'Sag’s anders'}
+const titles={tod:'Wahrheit oder Pflicht',who:'Wer würde eher?',majority:'Mehrheit oder Minderheit',chaos:'Countdown-Chaos',roulette:'Risiko-Roulette',fate:'Schicksalsrad',finger:'Finger-Auswahl',tabu:'Sag’s anders'}
 const tips={
+ tod:['Wählt 16+ oder gemeinsam 18+. Ihr spielt reihum.','Wähle Wahrheit für eine Frage oder Pflicht für eine Aufgabe. Antworte laut oder mach die Aufgabe.','Mit „Erledigt“ oder „Passen“ geht es weiter. Körperkontakt braucht zwei klare Ja.'],
  who:['Schreibt Fragen oder zieht Karten.','Wählt geheim eine Person oder passt.','Seht nach jeder Frage die Stimmen. Bei Gleichstand gibt es ein Duell oder eine Stichwahl.'],
  majority:['Legt jeweils zwei Alternativen fest oder zieht Karten.','Stimmt für A oder B oder passt.','Die größere Gruppe gewinnt. Jetzt seht ihr die Namen.'],
  chaos:['Legt Aufgaben fest und merkt euch die Zeit.','Gebt den Countdown weiter. Die Uhr bleibt verdeckt.','Bei Zeitablauf zieht das Rad eine freiwillige Aufgabe.'],
@@ -12,6 +13,14 @@ const tips={
 const $=s=>document.querySelector(s), offline=()=>typeof S!=='undefined'
 const style=document.createElement('style')
 style.textContent=`
+.mwTruth{text-align:center;overflow-wrap:anywhere}
+.mwTruth .mwWho{margin:18px 0 6px;font-size:clamp(28px,8vw,42px);font-weight:900;color:#d4ff96}
+.mwTruth .mwPrompt{color:#fff;font-size:clamp(19px,5.3vw,26px);font-weight:650;line-height:1.35;margin:18px 0 24px}
+.mwTruth .mwChoices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.mwTruth .mwChoices button{font-size:18px;padding:24px 4px;min-height:88px;margin:0;color:#1b1028;background:linear-gradient(145deg,#9ef6ff,#9da5ff)}
+.mwTruth .mwChoices button+button{background:linear-gradient(145deg,#ffa7d7,#ffcb81)}
+.mwTimer{font-size:34px;font-weight:850;color:#c9ff80}
+
 .mwCatalog{width:min(96vw,520px);padding:16px;max-height:92dvh;scrollbar-width:thin}
 .mwCatalog .mwFilters{position:sticky;top:34px;background:#211832;z-index:2;padding:8px 0;border-bottom:1px solid #55426d}
 .mwCatalog .mwTabs,.mwCatalog .mwSearch{display:flex;align-items:center;gap:6px}
@@ -50,7 +59,7 @@ style.textContent=`
 document.head.append(style)
 function box(title){
  const d=document.createElement('dialog');d.className='mwBox';document.body.append(d)
- d.innerHTML='<button style="float:right" aria-label="Schließen">✕</button><div class="mwTag">MITTERNACHTSWAHL · 2.14</div><h2>'+title+'</h2><section></section>'
+ d.innerHTML='<button style="float:right" aria-label="Schließen">✕</button><div class="mwTag">MITTERNACHTSWAHL · 2.16</div><h2>'+title+'</h2><section></section>'
  d.querySelector('button').onclick=()=>d.close()
  d.onclose=()=>d.remove();d.showModal();return d
 }
@@ -215,8 +224,8 @@ function catalogue(){
  const root=d.querySelector('section')
  let age='16',starsOnly=false,limit=24
  const pref=preferences()
- const games={who:'Wer würde eher?',majority:'Mehrheit oder Minderheit',chaos:'Countdown-Chaos & Risiko-Roulette',fate:'Schicksalsrad'}
- const labels={mix:'Alle',party:'Party',flirt:'Flirt',group:'Gruppenflirts',hot:'Hardcore',group18:'Gruppenaufgaben'}
+ const games={tod:'Wahrheit oder Pflicht',who:'Wer würde eher?',majority:'Mehrheit oder Minderheit',chaos:'Countdown-Chaos & Risiko-Roulette',fate:'Schicksalsrad'}
+ const labels={truth:'Wahrheit',dare:'Pflicht',mix:'Alle',party:'Party',flirt:'Flirt',group:'Gruppenflirts',hot:'Hardcore',group18:'Gruppenaufgaben'}
  const entries=Decks.catalog
  const count=(a)=>entries.filter(x=>x.age===a).length
  root.innerHTML=`
@@ -241,24 +250,26 @@ function catalogue(){
   catch{alert('Favoriten konnten nicht gespeichert werden.');return}
   window.dispatchEvent(new Event('mw-stars'))
  }
+ function matches(e,m){return m==='tod'?e.tod:e.mode===m}
  function gamesForAge(){
   const previous=game.value
   game.replaceChildren()
   if(age==='all')add(game,'fate','Schicksalsrad · '+count(age))
   else{
    add(game,'','Alle Spiele · '+count(age))
-   for(const m of ['who','majority','chaos'])add(game,m,games[m]+' · '+entries.filter(x=>x.age===age&&x.mode===m).length)
+   for(const m of ['who','majority','chaos','tod'])add(game,m,games[m]+' · '+entries.filter(x=>x.age===age&&matches(x,m)).length)
    if(previous!=='fate')game.value=previous
   }
   game.disabled=age==='all'
   categories()
  }
- const scope=()=>entries.filter(e=>e.age===age&&(!game.value||e.mode===game.value))
+ const scope=()=>entries.filter(e=>e.age===age&&(!game.value||matches(e,game.value)))
  function categories(){
   const list=scope()
   category.replaceChildren()
   add(category,'','Alle Kategorien · '+list.length)
-  for(const key of ['party','locker','flirt','group','hot','group18']){
+  for(const key of ['truth','dare','party','locker','flirt','group','hot','group18']){
+   if(game.value&&(['truth','dare'].includes(key)!==(game.value==='tod')))continue
    const n=list.filter(e=>e.tags.includes(key)).length
    if(n)add(category,key,(key==='locker'?'Locker':labels[key])+' · '+n)
   }
@@ -288,7 +299,7 @@ function catalogue(){
    for(const line of e.text.split('\n')){
     const text=document.createElement('div');text.textContent=line;row.append(text)
    }
-   const caption=document.createElement('p');caption.textContent=games[e.mode]+(e.tags.includes('locker')?' · Schicksalsrad (Mini-Challenge)':'')
+   const caption=document.createElement('p');caption.textContent=games[e.mode]+(e.tod&&e.mode!=='tod'?' · Wahrheit oder Pflicht':'')+(e.tags.includes('locker')?' · Schicksalsrad (Mini-Challenge)':'')
    row.append(caption);results.append(row)
   }
   more.hidden=list.length<=limit
@@ -332,6 +343,7 @@ function source(m,s,host=true){
  const cats=Object.fromEntries(Object.keys(labels).filter(k=>stacks[k]).map(k=>[k,labels[k]+' · '+stacks[k].length]))
  const isTask=['chaos','roulette'].includes(m)
  const help=`<button class="mwBtn" onclick="Kit.tutorial('${m}',undefined,true)">? So geht’s</button>`
+ if(m==='tod')return `<div class="card compact-card"><span class="eyebrow">KARTEN WÄHLEN</span>${host?`<select class="mwPick" aria-label="Altersgruppe" onchange="Kit.set('cat',this.value)"><option value="mix">16+ · Flirt &amp; Gefühle</option><option value="hot" ${cat==='hot'?'selected':''}>18+ · Intim</option></select>`:`<p>${cat==='hot'?'18+ · Intim':'16+ · Flirt & Gefühle'}</p>`}<p class="tiny">80 Fragen · 40 Aufgaben · Passen jederzeit möglich</p>${help}</div>`
  if(['tabu','finger'].includes(m))return help
  if(m==='fate')return help+(host?`<button class="mwBtn" onclick="${offline()?'openOfflineFateEditor':'openFateEditor'}()">Rad bearbeiten / mischen</button>`:'')
  return `<div class="card compact-card"><span class="eyebrow">SPIELINHALTE</span>${host?`<select class="mwPick" aria-label="Inhalte" onchange="Kit.set('source',this.value)">${opts(modes,src)}</select>${src==='own'?'':`<select class="mwPick" aria-label="Kategorie" onchange="Kit.set('cat',this.value)">${opts(cats,cat)}</select>`}`:`<p>${modes[src]} · ${src==='own'?'':cats[cat]}</p>`}${src!=='own'&&['hot','group18'].includes(cat)?'<p>Nur für Erwachsene. Alle dürfen passen. Körperkontakt nur nach einem klaren Ja von beiden.</p>':''}${isTask?'<p class="tiny">12 Felder pro Dreh. '+(src==='own'?'Eure Aufgaben werden mit Karten aus „Locker“ ergänzt.':'Freie Felder füllen wir aus der gewählten Kategorie.')+'</p>':''}${help}</div>`
@@ -351,5 +363,29 @@ function pick(m,cat){
 }
 function wheel(){reuse('fate',{fields:Decks.draw('fate','mix',12,bag)})}
 function keep(wheel=false){return !!$(wheel?'#mwWheelKeep':'#mwKeep')?.checked}
-return {catalogue,starPayload,open,tutorial,choice,source,set,suggest,pick,wheel,collect,keep}
+function todScreen(name,age,card,canPlay,canSkip,action){
+ const button=(cmd,label,css='')=>`<button class="btn ${css}" onclick="${action}('${cmd}')">${label}</button>`
+ const escape=s=>{const el=document.createElement('span');el.textContent=s;return el.innerHTML}
+ const title=card?(card.kind==='truth'?'Wahrheit':'Pflicht'):'Wahrheit oder Pflicht?'
+ const wait=`<p class="sub">${escape(name)} ist dran.</p>`
+ return `<div class="card mwTruth">
+ <span class="eyebrow">${age==='hot'?'18+':'16+'} · WAHRHEIT ODER PFLICHT</span>
+ <div class="mwWho">${escape(name)}</div>
+ <h2>${title}</h2>
+ ${!card?canPlay?`<div class="mwChoices">${button('truth','Wahrheit')}${button('dare','Pflicht')}</div>`:wait:
+ `<p class="mwPrompt">${escape(card.text)}</p>
+ ${card.until?'<div class="mwTimer" data-until="'+card.until+'"></div>':card.seconds&&canPlay?button('time',card.seconds+' Sekunden starten','secondary'):''}
+ ${canPlay?button('done','Erledigt · Weiter →'):wait}`}
+ ${canSkip?button('pass',canPlay?'Passen':'Zug überspringen','secondary'):''}
+ <p class="tiny">Alles freiwillig. Körperkontakt nur nach einem klaren Ja von beiden. Ihr könnt jederzeit aufhören.</p>
+ </div>`
+}
+setInterval(()=>{
+ const el=document.querySelector('.mwTimer')
+ if(!el)return
+ const left=Math.max(0,Math.ceil((Number(el.dataset.until)-Date.now())/1000))
+ const label=left?left+' s':'Zeit um'
+ if(el.textContent!==label)el.textContent=label
+},200)
+return {todScreen,catalogue,starPayload,open,tutorial,choice,source,set,suggest,pick,wheel,collect,keep}
 })()

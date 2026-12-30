@@ -1,5 +1,13 @@
 import './deck.js';
+function nextTod(room){
+ const pid=room.todQueue.find(id=>room.players.get(id)?.online)
+ if(!pid)return prepareRound(room)
+ room.todQueue=room.todQueue.filter(x=>x!==pid)
+ room.tod={pid,card:null,turn:randomUUID(),age:room.settings.cat==='hot'?'hot':'mix'}
+ room.phase='tod'
+}
 function deal(room){
+  if(room.mode==='tod'){room.todQueue=[...room.active];return nextTod(room)}
   if(room.settings.source!=='auto'){room.phase='submit';return}
   const cards=Decks.draw(room.mode,room.settings.cat,room.active.length,room.bag??={},room.starPrefs)
   room.active.forEach((id,i)=>room.questions.set(id,cards[i]))
@@ -50,6 +58,7 @@ const FATE_FIELDS = Object.freeze([
 
 function state(room, id) {
   return {
+    tod:room.phase==='tod'?room.tod:null,
     code: room.code,
     host: room.host === id,
     phase: room.phase,
@@ -635,6 +644,11 @@ function removePlayer(socket, room, id) {
     return;
   }
   if (!wasActive) { broadcast(room); return; }
+  if(room.phase==='tod'&&room.active.length>=2){
+    room.todQueue=room.todQueue.filter(x=>x!==id)
+    if(room.tod.pid===id)nextTod(room)
+    broadcast(room);return
+  }
   if (room.active.length < 2) { prepareRound(room); return; }
   if (room.phase === 'submit') {
     if (room.questions.size === room.active.length) startQuestions(room);
@@ -731,9 +745,21 @@ io.on('connection', socket => {
       catch (error) { fail(ack, error.message); }
     });
   }
+  action('tod',(room,id,data)=>{
+    const turn=room.tod
+    if(room.phase!=='tod'||!turn||data.turn!==turn.turn)throw Error('Dieser Zug ist vorbei.')
+    const cmd=data.cmd
+    if(id!==turn.pid&&!(room.host===id&&cmd==='pass'))throw Error('Du bist noch nicht dran.')
+    if(cmd==='pass'||(cmd==='done'&&turn.card))return nextTod(room)
+    if(!turn.card&&['truth','dare'].includes(cmd)){
+      turn.card=Decks.todPick(turn.age,cmd,room.bag??={},room.starPrefs)
+    }else if(cmd==='time'&&turn.card?.seconds&&!turn.card.until){
+      turn.card.until=Date.now()+turn.card.seconds*1000
+    }else throw Error('Auswahl nicht mehr verfügbar.')
+  })
   action('mode', (room, id, data) => {
     if (room.host !== id) throw Error('Nur der Gastgeber kann den Spielmodus wechseln.');
-    if (!['who', 'majority', 'chaos', 'roulette', 'fate'].includes(data.mode)) throw Error('Ungültiger Spielmodus.');
+    if (!['who', 'majority', 'chaos', 'roulette', 'fate','tod'].includes(data.mode)) throw Error('Ungültiger Spielmodus.');
     if(room.nextMode!==data.mode)room.settings.cat='mix';room.nextMode = data.mode;
     // Vor Spielbeginn oder vor der ersten Frage der Runde direkt umschalten.
     // Sobald jemand etwas eingereicht hat, bleibt diese Runde unverändert.

@@ -40,7 +40,7 @@
 <script src="/deck.js"></script><script src="/kit.js"></script><script>
 'use strict';
 const KEY='mw-local-game-2', SOUND='mw-local-sound';
-const NAMES={who:'👥 Wer würde eher?',majority:'⚖️ Mehrheit oder Minderheit',chaos:'⏱️ Countdown-Chaos',roulette:'🎲 Risiko-Roulette',fate:'🎡 Schicksalsrad',finger:'🎯 Finger-Auswahl',tabu:'🗣️ Sag’s anders! (Tabu)'};
+const NAMES={tod:'💬 Wahrheit oder Pflicht',who:'👥 Wer würde eher?',majority:'⚖️ Mehrheit oder Minderheit',chaos:'⏱️ Countdown-Chaos',roulette:'🎲 Risiko-Roulette',fate:'🎡 Schicksalsrad',finger:'🎯 Finger-Auswahl',tabu:'🗣️ Sag’s anders! (Tabu)'};
 const FIELDS=['Du bist dran','Alle außer dir','Freilos','Wähle einen Mitspieler','Mini-Challenge','Noch mal drehen'];
 const FATE_PREF='mw-wheel-fields-v1';
 function storedFateFields(){try{const v=JSON.parse(localStorage.getItem(FATE_PREF)||'null');if(Array.isArray(v)&&v.length>=2&&v.length<=12&&v.every(s=>typeof s==='string'&&s.trim().length>=2&&s.length<=80))return v}catch{}return [...FIELDS]}
@@ -68,8 +68,8 @@ function home(){if(S&&!confirm('Die laufende Offline-Partie beenden und zum Star
 function changeMode(m){S.mode=m;S.settings.cat='mix';save();render()}
 function initial(){return {phase:'setup',mode:'who',players:[],round:1,fateFields:Decks.fateSet(FIELDS),settings:{vote:30,rps:20,chaos:30},queue:[],idx:0,entries:[],entryIndex:0,votes:[],voter:0,choices:[],pool:[],passes:0}}
 function setNames(){const raw=document.querySelector('#names').value.split(/[\n,;]/).map(x=>x.trim()).filter(Boolean);if(raw.length<1||raw.length>10)return say('Bitte 1 bis 10 Namen eingeben.');if(raw.some(n=>n.length>24))return say('Namen dürfen maximal 24 Zeichen lang sein.');S.players=raw.map((name,i)=>({id:i,name}));S.stats={questions:0,votes:0,draws:0,roulette:0,chaos:0,minority:0,players:{}};save();render()}
-function start(){Kit.tutorial(S.mode,launch)}function launch(){if(S.mode==='tabu'){window.location.assign('/tabu.html');return}if(S.mode==='finger'){S.phase='fingerPlay';save();render();return}if(!S.players.length)return say('Bitte zuerst die Namen eingeben.');S.round=1;newRound()}
-function newRound(){if(S.mode==='tabu'){window.location.assign('/tabu.html');return}S.queue=[];S.idx=0;S.entries=[];S.entryIndex=0;S.votes=[];S.voter=0;S.pool=[];S.passIndex=0;S.rpsRounds=0;S.rouletteTurn=0;S.fateTurn=0;S.rouletteRound=0;S.tieVotes=0;S.tieCandidates=null;S.currentLoser=null;S.spinType=null;S.ending=null;if(S.mode==='finger'){S.phase='fingerPlay'}else if(S.mode==='fate'){S.phase='fateReady'}else if(S.settings.source==='auto'){
+function start(){Kit.tutorial(S.mode,launch)}function launch(){if(S.mode==='tod'&&S.players.length<2)return say('Für Wahrheit oder Pflicht braucht ihr mindestens zwei Namen.');if(S.mode==='tabu'){window.location.assign('/tabu.html');return}if(S.mode==='finger'){S.phase='fingerPlay';save();render();return}if(!S.players.length)return say('Bitte zuerst die Namen eingeben.');S.round=1;newRound()}
+function newRound(){if(S.mode==='tabu'){window.location.assign('/tabu.html');return}S.queue=[];S.idx=0;S.entries=[];S.entryIndex=0;S.votes=[];S.voter=0;S.pool=[];S.passIndex=0;S.rpsRounds=0;S.rouletteTurn=0;S.fateTurn=0;S.rouletteRound=0;S.tieVotes=0;S.tieCandidates=null;S.currentLoser=null;S.spinType=null;S.ending=null;if(S.mode==='tod'){S.phase='tod';S.todIndex=0;S.todCard=null}else if(S.mode==='finger'){S.phase='fingerPlay'}else if(S.mode==='fate'){S.phase='fateReady'}else if(S.settings.source==='auto'){
   S.entries=Decks.draw(S.mode,S.settings.cat,S.players.length,S.bag??={}).map(x=>typeof x==='string'?{text:x}:x)
   S.entryIndex=S.players.length;return finishEntry()
  }else{S.phase='entryHandoff'}save();render()}
@@ -137,6 +137,7 @@ function soundButton(){return `<button class="btn secondary" onclick="toggleSoun
 function welcome(){return `<div class="eyebrow">📱 EIN HANDY / OFFLINE</div><h1 class="hero">Alle spielen <span class="grad">zusammen.</span></h1><p class="sub">Wählt ein Spiel aus. Wir zeigen euch dann genau, was ihr tun müsst. Ihr braucht nur ein Handy.</p><div class="card compact-card"><button class="btn" onclick="beginSetup()">🎮 Spiel auswählen</button><a class="btn secondary" href="/">← Spielart auswählen</a></div><p class="tiny" id="cacheStatus">Offline-Speicherung wird geprüft …</p><p class="tiny">Einmal mit Internet öffnen und offline speichern lassen, damit das Spiel später auch ohne Verbindung geladen werden kann.</p>`}
 function beginSetup(){S=initial();save();render()}
 const EXPLAIN={
+ tod:['Wahrheit oder Pflicht','Wer dran ist, wählt eine persönliche Frage oder eine Aufgabe.','Gebt das Handy danach weiter. Passen ist immer erlaubt.'],
 who:['👥 Wer würde eher?','Stellt Fragen und stimmt geheim ab, auf wen sie am besten zutreffen.','Namen eingeben → Fragen schreiben → abstimmen'],
 majority:['🅰️ Mehrheit oder Minderheit','Entscheidet euch zwischen A und B. Danach seht ihr, wer zur Mehrheit gehört.','Namen eingeben → A/B-Fragen schreiben → wählen'],
 chaos:['⏱️ Countdown-Chaos','Reicht das Handy weiter. Wen der Countdown erwischt, bekommt eine Aufgabe.','Namen eingeben → Aufgaben schreiben → Handy weitergeben'],
@@ -174,7 +175,22 @@ function fateResult(){
 }
 function selectTarget(id){S.fateTarget=id;save();render()}
 function fingerPlay(){return `<div class="topnav"><span class="pill">🎯 FINGER-AUSWAHL · OFFLINE</span><button onclick="S.phase='setup';save();render()">← Spiele</button></div><p class="sub">Alle legen gleichzeitig einen Finger auf das Display. Die Auswahlzeit lässt sich direkt im Spiel einstellen.</p><iframe title="Finger-Auswahl" src="/finger.html" style="display:block;width:100%;height:min(75dvh,690px);min-height:440px;border:1px solid #625477;border-radius:20px;background:#101126" allow="autoplay"></iframe><p class="tiny">Je nach Handy ist die Anzahl gleichzeitig erkannter Finger begrenzt.</p>`}
-function render(){wheelBusy=false; if(!S){app.innerHTML=welcome();refreshOfflineSettings();cacheStatus();return}let v={setup,fingerPlay,entryHandoff:()=>handoff(S.players[S.entryIndex]?.name,'Anonyme Eingabe', 'gotoEntry()'),entry,voteHandoff:()=>handoff(S.players[S.voter]?.name,S.mode==='majority'?'A/B-Abstimmung':`Geheime Abstimmung · Frage ${S.idx+1}`,'readyVote()'),vote:voteScreen,majorityResult,whoResult,rpsHandoff:()=>handoff(S.players.find(p=>p.id===S.rpsPlayers[S.rpsVoter])?.name,'Stein, Schere, Papier','readyRps()'),rps:rpsReady,rpsReveal,tieFinal,chaosReady,chaosPlay,chaosLoser:loserScreen,roulettePick:board,rouletteSafe, wheel:wheelScreen, prize,fateReady,fateResult};app.innerHTML=(awardsOpen?awards:(v[S.phase]||setup))();refreshOfflineSettings();if(S.phase==='wheel')animateWheel()}
+function todView(){
+ return nav()+Kit.todScreen(S.players[S.todIndex].name,S.settings.cat,S.todCard,true,true,'todAct')
+}
+function todAct(cmd){
+ if(S.phase!=='tod')return
+ if(cmd==='pass'||cmd==='done'){
+   S.todIndex++;S.todCard=null
+   if(S.todIndex>=S.players.length){S.round++;return newRound()}
+ }else if(cmd==='time'&&S.todCard?.seconds&&!S.todCard.until){
+   S.todCard.until=Date.now()+S.todCard.seconds*1000
+ }else if(!S.todCard&&['truth','dare'].includes(cmd)){
+   S.todCard=Decks.todPick(S.settings.cat,cmd,S.bag??={})
+ }else return
+ save();render()
+}
+function render(){wheelBusy=false; if(!S){app.innerHTML=welcome();refreshOfflineSettings();cacheStatus();return}let v={tod:todView,setup,fingerPlay,entryHandoff:()=>handoff(S.players[S.entryIndex]?.name,'Anonyme Eingabe', 'gotoEntry()'),entry,voteHandoff:()=>handoff(S.players[S.voter]?.name,S.mode==='majority'?'A/B-Abstimmung':`Geheime Abstimmung · Frage ${S.idx+1}`,'readyVote()'),vote:voteScreen,majorityResult,whoResult,rpsHandoff:()=>handoff(S.players.find(p=>p.id===S.rpsPlayers[S.rpsVoter])?.name,'Stein, Schere, Papier','readyRps()'),rps:rpsReady,rpsReveal,tieFinal,chaosReady,chaosPlay,chaosLoser:loserScreen,roulettePick:board,rouletteSafe, wheel:wheelScreen, prize,fateReady,fateResult};app.innerHTML=(awardsOpen?awards:(v[S.phase]||setup))();refreshOfflineSettings();if(S.phase==='wheel')animateWheel()}
 function animateWheel(){if(wheelBusy)return;wheelBusy=true;const el=document.querySelector('#spinRotor'),n=S.spinItems.length;if(!el||!n)return;let step=360/n,target=(360-(S.spinIndex+.5)*step%360)%360,full=1800+target;el.style.transition='none';el.style.transform='rotate(0deg)';requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition='transform 4.7s cubic-bezier(.12,.77,.13,1)';el.style.transform=`rotate(${full}deg)`}));setTimeout(()=>{if(S?.phase==='wheel')finishWheel()},Math.max(0,(S.spinStart||Date.now())+S.spinDuration-Date.now()))}
 function advanceClock(){if(!S)return;if(S.phase==='wheel'&&Date.now()>S.spinStart+S.spinDuration){finishWheel();return}if(S.phase==='chaosPlay'&&Date.now()>=S.deadline){endChaos();return}if(['vote','rps'].includes(S.phase)){let diff=Math.max(0,Math.ceil((S.deadline-Date.now())/1000));const el=document.querySelector('#time');if(el)el.textContent=diff+' s';if(diff===0){if(S.phase==='vote')voteTimeout();else chooseRps(['stein','schere','papier'][random(3)])}}}
 function cacheStatus(){const el=document.querySelector('#cacheStatus');if(!el)return;el.textContent=navigator.serviceWorker?.controller?'✅ Offline-Speicherung ist aktiv. Teste sie im Flugmodus.':'Nach dem erstmaligen Laden kann die Offline-Speicherung eingerichtet werden. Öffne die Seite anschließend erneut.'}

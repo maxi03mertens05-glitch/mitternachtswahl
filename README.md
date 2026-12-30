@@ -1,15 +1,23 @@
-# Mitternachtswahl 2.14
+# Mitternachtswahl 2.16
 
 ## Update auf dem Handy
 
 1. ZIP in der Dateien-App antippen. Den entpackten Ordner öffnen.
 2. Alle zehn Dateien zusammen im Hauptverzeichnis des bisherigen GitHub-Projekts hochladen. Gleichnamige Dateien ersetzen. Keine ZIP und keinen Unterordner hochladen.
 3. Änderungen auf main speichern. Auf Render die Bereitstellung prüfen, bei Bedarf Manual Deploy → Deploy latest commit. Build mit npm install, Start mit npm start. Eine Serverinstanz verwenden. Laufende Online-Räume gehen bei einem Neustart verloren.
-4. Die bisherige Adresse mit Internet aufrufen und nach dem Laden erneut öffnen. Die Sammlung zeigt 2.14 an. Vor der Party die Offline-Seite im Flugmodus testen. Browserdaten behalten.
+4. Die bisherige Adresse mit Internet aufrufen und nach dem Laden erneut öffnen. Die Sammlung zeigt 2.16 an. Vor der Party die Offline-Seite im Flugmodus testen. Browserdaten behalten.
+
+## Wahrheit oder Pflicht
+
+Offline mindestens zwei Namen eingeben, online wie gewohnt den Raum starten. Pro Altersstufe gibt es 80 Fragen und 40 Aufgaben. Von den 240 Karten stammen 144 aus den Gruppenstapeln. Version 2.16 ergänzt 40 neue Wahrheitsfragen je Altersgruppe. Gemeinsame Karten haben denselben Favoritenstern. Der Modus nutzt vorgegebene Karten.
+
+Wer dran ist, tippt auf Wahrheit oder Pflicht. Antworten werden laut gegeben und nicht aufgezeichnet. Online sehen alle dieselbe Karte. Die aktive Person kann bei Zeitaufgaben den Countdown starten. Er wechselt nicht automatisch den Zug. Die aktive Person kann die Karte abschließen oder passen. Der Gastgeber kann einen Zug überspringen, auch bei einer unterbrochenen Verbindung. Nach der letzten Person startet die nächste Runde.
+
+Bei jeder Aufgabe gilt ein Nein sofort. Fragt vor jedem Körperkontakt und macht nur weiter, solange alle Beteiligten einverstanden sind. 18+ ist ausschließlich für volljährige Gruppen.
 
 ## Allgemeine Sammlung
 
-Unter ⚙️ → Allgemeine Sammlung stehen 679 vorgegebene Karten. Die Reiter 16+ und 18+ zeigen getrennte Listen ohne PIN. „Rad“ enthält die 49 altersneutralen Radfelder. Spiel, Kategorie, Suchfeld und Sternfilter lassen sich kombinieren. Die Anzeige nennt alle zugehörigen Spiele. Die Gruppenstapel sind Teil von Flirt bzw. Hardcore und werden in der Summe einmal gezählt.
+Unter ⚙️ → Allgemeine Sammlung stehen 775 verschiedene vorgegebene Karten. Die Reiter 16+ und 18+ zeigen getrennte Listen ohne PIN. „Rad“ enthält die 49 altersneutralen Radfelder. Spiel, Kategorie, Suchfeld und Sternfilter lassen sich kombinieren. Die Anzeige nennt alle zugehörigen Spiele. Die Gruppenstapel sind Teil von Flirt bzw. Hardcore und werden in der Summe einmal gezählt.
 
 Sterne sind im selben Browser für alle sichtbar, die dieses Gerät benutzen. In der Sammlung unter „Favoriten“ lässt sich die Gewichtung ändern. Bei +50 % hat eine markierte Karte 150 Lose gegenüber 100 für eine gewöhnliche Karte. Bei +30 % sind es 130, bei +90 % sind es 190 und bei +100 % sind es 200. Neue Geräte starten mit +100 %. Gespeicherte Einstellungen bleiben erhalten. Der tatsächliche Anteil hängt von der Auswahl und der Zahl der Sterne ab. Bei gemischter Gewichtung können Karten in späteren Ziehungen wiederkommen. Innerhalb einer Ziehung gibt es keine doppelten Einträge. Ohne Bonus oder bei gleichen Gewichten wird der Stapel wie bisher durchgemischt.
 
@@ -40,7 +48,7 @@ Für Wer würde eher, Mehrheit oder Minderheit, Countdown-Chaos und Risiko-Roule
 Im Schicksalsrad eigene Felder bearbeiten oder 12 aus 49 mischen und das Rad speichern. Finger-Auswahl und Sag’s anders haben eigene Regeln und laufen auf einem Handy.
 
 
-## Gruppenaufgaben und Räder in Version 2.14
+## Gruppenaufgaben und Räder in Version 2.16
 
 Countdown-Chaos oder Risiko-Roulette wählen. Unter „Zufällig ziehen“ oder „Eigene + Vorschläge“ gibt es „Nur Gruppenflirts“ und „18+ · Nur Gruppenaufgaben“. 100 Gruppenflirts und 100 Gruppenaufgaben ab 18. Die erste Auswahl steckt auch in Flirt und im normalen Mix, die zweite nur im Hardcore-Stapel und in der eigenen Erwachsenen-Kategorie. Alle Beteiligten können ohne Konsequenzen passen.
 

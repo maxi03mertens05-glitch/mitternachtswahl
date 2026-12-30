@@ -2,7 +2,7 @@ import express from 'express';
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
 import { randomInt, randomUUID } from 'node:crypto';
-const app=express();app.use(express.static('public'));const http=createServer(app);const io=new Server(http);const rooms=new Map();
+const app=express();app.use(express.static('.'));const http=createServer(app);const io=new Server(http);const rooms=new Map();
 const clamp=(v,n=160)=>String(v??'').trim().slice(0,n);
 function state(r,id){let p=r.players.get(id);return {code:r.code,host:r.host===id,phase:r.phase,round:r.round,players:[...r.players.values()].map(x=>({id:x.id,name:x.name,online:x.online,active:r.active.includes(x.id)})),active:r.active.length,settings:r.settings,submitted:r.questions.size,question:r.current?.text||null,number:r.index+1,total:r.queue.length,deadline:r.deadline,voted:r.votes.size,hasVoted:r.votes.has(id),hasSubmitted:r.questions.has(id),results:r.phase==='result'?r.results:null,tie:r.tie,choice:r.rpsChoices.has(id),rpsPlayers:r.rpsPlayers,roundNumber:r.rpsRound,rpsReveal:r.phase==='rpsresult'?r.rpsReveal:[],rpsWinners:r.phase==='rpsresult'?r.rpsWinners:[]};}
 function broadcast(r){for(const [id,p] of r.players){if(p.socket)io.to(p.socket).emit('state',state(r,id));}}

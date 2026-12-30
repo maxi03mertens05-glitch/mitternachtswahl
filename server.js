@@ -30,6 +30,16 @@ const http = createServer(app);
 const io = new Server(http);
 const rooms = new Map();
 const clamp = (value, limit = 160) => String(value ?? '').trim().slice(0, limit);
+// Schicksalsrad: eigenständiges Spiel, keine vorherigen Fragen oder Challenges nötig.
+const FATE_FIELDS = Object.freeze([
+  'Du bist dran', 'Alle außer dir', 'Freilos',
+  'Wähle einen Mitspieler', 'Mini-Challenge', 'Noch mal drehen'
+]);
+const FATE_CHALLENGES = Object.freeze([
+  'Tanze zehn Sekunden.', 'Erzähle einen kurzen Witz.',
+  'Imitiere eine Roboterstimme.', 'Erfinde einen lustigen Partyspruch.',
+  'Mache eine Grimasse.', 'Erfinde eine kleine Siegespose.'
+]);
 
 function state(room, id) {
   return {
@@ -93,7 +103,17 @@ function state(room, id) {
     roulettePicker: room.roulettePicker,
     roulettePickerName: room.players.get(room.roulettePicker)?.name || null,
     rouletteCanPick: room.phase === 'roulettePick' && room.roulettePicker === id,
-    rouletteRemaining: 6 - room.rouletteOpened.length
+    rouletteRemaining: 6 - room.rouletteOpened.length,
+    fateItems: FATE_FIELDS,
+    fatePlayerId: room.fatePlayer,
+    fatePlayerName: room.players.get(room.fatePlayer)?.name || null,
+    fateTurn: room.fateTurns + 1,
+    fateSelectedIndex: room.phase === 'fateSpin' || room.phase === 'fateResult' ? room.fateSelectedIndex : -1,
+    fateSpinAt: room.fateSpinAt,
+    fateOutcome: room.phase === 'fateResult' ? room.fateOutcome : null,
+    fateTarget: room.phase === 'fateResult' ? room.fateTarget : null,
+    fateCanChoose: room.phase === 'fateResult' && room.fateSelectedIndex === 3 && !room.fateTarget && (id === room.fatePlayer || id === room.host),
+    fateNeedChoice: room.phase === 'fateResult' && room.fateSelectedIndex === 3 && !room.fateTarget
   };
 }
 function broadcast(room) {
@@ -378,6 +398,62 @@ function chooseRoulette(room, id, index, automatic = false) {
   }
   broadcast(room);
 }
+// Schicksalsrad: Der Server bestimmt, auf welchem Feld das Rad landet.
+// Jedes Handy animiert dasselbe Ergebnis anhand des gemeinsamen Zeitstempels.
+function prepareFateTurn(room) {
+  stop(room);
+  if (room.mode !== 'fate') return;
+  const online = room.active.filter(id => room.players.get(id)?.online);
+  if (!online.length) {
+    room.phase = 'fateReady';
+    room.fatePlayer = null;
+    broadcast(room);
+    return;
+  }
+  room.fatePlayer = room.active[room.fateTurns % room.active.length];
+  if (!room.players.get(room.fatePlayer)?.online) room.fatePlayer = online[0];
+  room.fateSpinAt = null;
+  room.fateSelectedIndex = -1;
+  room.fateOutcome = null;
+  room.fateTarget = null;
+  room.phase = 'fateReady';
+  broadcast(room);
+}
+function startFateSpin(room) {
+  if (room.phase !== 'fateReady') throw Error('Das Schicksalsrad ist gerade nicht bereit.');
+  if (!room.fatePlayer || !room.players.get(room.fatePlayer)?.online)
+    room.fatePlayer = room.active.find(id => room.players.get(id)?.online) || null;
+  if (!room.fatePlayer) throw Error('Zum Drehen muss mindestens eine Person online sein.');
+  room.fateSelectedIndex = randomInt(0, FATE_FIELDS.length);
+  room.fateSpinAt = Date.now();
+  room.fateOutcome = null;
+  room.fateTarget = null;
+  room.phase = 'fateSpin';
+  schedule(room, 5.2, () => {
+    if (room.phase !== 'fateSpin') return;
+    const name = room.players.get(room.fatePlayer)?.name || 'Spieler';
+    const index = room.fateSelectedIndex;
+    if (index === 0) room.fateOutcome = `${name} kann freiwillig einen Schluck trinken (auch alkoholfrei) oder eine kleine Aufgabe machen.`;
+    if (index === 1) room.fateOutcome = `Alle außer ${name} können freiwillig einen Schluck trinken oder eine lustige Aufgabe machen.`;
+    if (index === 2) room.fateOutcome = `${name} hat Freilos – keine Aufgabe!`;
+    if (index === 3) room.fateOutcome = `${name} darf eine Person für eine freiwillige Challenge auswählen.`;
+    if (index === 4) room.fateOutcome = `${name}: ${FATE_CHALLENGES[randomInt(0, FATE_CHALLENGES.length)]}`;
+    if (index === 5) room.fateOutcome = `${name} darf direkt noch einmal drehen!`;
+    room.phase = 'fateResult';
+    stop(room);
+    broadcast(room);
+  });
+  broadcast(room);
+}
+function nextFate(room) {
+  if (room.phase !== 'fateResult') throw Error('Erst das Ergebnis abwarten.');
+  if (room.fateSelectedIndex === 3 && !room.fateTarget)
+    throw Error('Bitte erst einen Mitspieler auswählen.');
+  // „Noch mal drehen“ gehört noch zur selben Person.
+  if (room.fateSelectedIndex !== 5) room.fateTurns++;
+  if (room.nextMode !== room.mode || room.fateTurns >= room.active.length) prepareRound(room);
+  else prepareFateTurn(room);
+}
 // Nach der letzten Frage direkt zur neuen anonymen Frageneingabe –
 // der Raum bleibt bestehen und niemand muss "Runde starten" drücken.
 function prepareRound(room, increment = true) {
@@ -421,6 +497,12 @@ function prepareRound(room, increment = true) {
   room.rouletteOpened = [];
   room.rouletteLast = null;
   room.roulettePicker = null;
+  room.fateTurns = 0;
+  room.fatePlayer = null;
+  room.fateSpinAt = null;
+  room.fateSelectedIndex = -1;
+  room.fateOutcome = null;
+  room.fateTarget = null;
   // Wer während der letzten Runde beigetreten ist, spielt jetzt mit.
   // Offline-Personen bleiben für den Wiedereinstieg gespeichert,
   // blockieren aber nicht die neue Runde.
@@ -428,6 +510,8 @@ function prepareRound(room, increment = true) {
   if (room.active.length < 2) {
     room.active = [];
     room.phase = 'waiting';
+  } else if (room.mode === 'fate') {
+    prepareFateTurn(room);
   } else {
     room.phase = 'submit';
   }
@@ -521,6 +605,9 @@ function removePlayer(socket, room, id) {
   room.rpsOriginal = room.rpsOriginal.filter(x => x !== id);
   if (room.rpsTarget === id) room.rpsTarget = null;
   if (room.roulettePicker === id) room.roulettePicker = nextRoulettePlayer(room);
+  if (room.mode === 'fate' && room.fatePlayer === id && room.phase === 'fateReady') {
+    room.fatePlayer = room.active.find(pid => room.players.get(pid)?.online && pid !== id) || null;
+  }
   if (room.host === id) {
     room.host = [...room.players.values()].find(x => x.online)?.id
       || room.players.keys().next().value || null;
@@ -548,6 +635,8 @@ function removePlayer(socket, room, id) {
       broadcast(room);
     } else if (room.votes.size === room.active.length) finishVote(room);
     else broadcast(room);
+  } else if (room.phase === 'fateReady') {
+    prepareFateTurn(room);
   } else if (room.phase === 'roulettePick') {
     if (room.roulettePicker === id || !room.players.get(room.roulettePicker)?.online)
       room.roulettePicker = nextRoulettePlayer(room);
@@ -594,6 +683,8 @@ io.on('connection', socket => {
         chaosDuration: 45, chaosLastPassAt: 0, chaosPassTimer: null,
         rouletteBoard: 0, rouletteNextIndex: 0, rouletteNiete: -1,
         rouletteOpened: [], rouletteLast: null, roulettePicker: null,
+        fateTurns: 0, fatePlayer: null, fateSelectedIndex: -1,
+        fateSpinAt: null, fateOutcome: null, fateTarget: null,
         active: [], questions: new Map(), queue: [], current: null, index: 0,
         votes: new Map(), candidates: [], results: null, tie: [], tieVotes: 0,
         rpsPlayers: [], rpsOriginal: [], rpsChoices: new Map(), rpsRound: 0, rpsLot: false, rpsDuration: 20,
@@ -630,13 +721,16 @@ io.on('connection', socket => {
   }
   action('mode', (room, id, data) => {
     if (room.host !== id) throw Error('Nur der Gastgeber kann den Spielmodus wechseln.');
-    if (!['who', 'majority', 'chaos', 'roulette'].includes(data.mode)) throw Error('Ungültiger Spielmodus.');
+    if (!['who', 'majority', 'chaos', 'roulette', 'fate'].includes(data.mode)) throw Error('Ungültiger Spielmodus.');
     room.nextMode = data.mode;
     // Vor Spielbeginn oder vor der ersten Frage der Runde direkt umschalten.
     // Sobald jemand etwas eingereicht hat, bleibt diese Runde unverändert.
     if (room.phase === 'lobby' || room.phase === 'waiting' ||
         (room.phase === 'submit' && room.questions.size === 0)) {
       room.mode = room.nextMode;
+    } else if (room.phase === 'fateReady' && room.fateTurns === 0) {
+      // Vor dem ersten Dreh direkt wechseln, ohne einen Pflichtdreh.
+      prepareRound(room, false);
     }
   });
   action('settings', (room, id, data) => {
@@ -661,7 +755,8 @@ io.on('connection', socket => {
     room.active = [...room.players.values()].filter(p => p.online).map(p => p.id);
     if (room.active.length < 2) throw Error('Mindestens zwei verbundene Spieler nötig.');
     room.questions.clear();
-    room.phase = 'submit';
+    if (room.mode === 'fate') prepareFateTurn(room);
+    else room.phase = 'submit';
   });
   action('skipOffline', (room, id) => {
     if (room.host !== id) throw Error('Nur der Gastgeber kann fehlende Spieler überspringen.');
@@ -723,7 +818,8 @@ io.on('connection', socket => {
   });
   action('next', (room, id) => {
     if (id !== room.host) throw Error('Nur Gastgeber.');
-    if (room.phase === 'chaosPrize') {
+    if (room.phase === 'fateResult') nextFate(room);
+    else if (room.phase === 'chaosPrize') {
       if (room.nextMode !== room.mode || room.chaosPool.length === 0) prepareRound(room);
       else if (room.mode === 'roulette') beginRouletteBoard(room);
       else beginChaos(room);
@@ -742,6 +838,19 @@ io.on('connection', socket => {
       }
     } else if (room.phase === 'resolved') nextQuestion(room);
     else throw Error('Gerade nicht möglich.');
+  });
+  action('fateSpin', (room, id) => {
+    if (room.host !== id) throw Error('Nur der Gastgeber startet das Schicksalsrad.');
+    startFateSpin(room);
+  });
+  action('fateChoose', (room, id, data) => {
+    if (room.phase !== 'fateResult' || room.fateSelectedIndex !== 3 || room.fateTarget)
+      throw Error('Gerade kann niemand ausgewählt werden.');
+    if (id !== room.fatePlayer && id !== room.host) throw Error('Nur die drehende Person oder der Gastgeber darf auswählen.');
+    if (!room.active.includes(data.target) || !room.players.has(data.target) || data.target === room.fatePlayer)
+      throw Error('Bitte einen anderen Mitspieler wählen.');
+    room.fateTarget = data.target;
+    room.fateOutcome = `${room.players.get(room.fatePlayer)?.name || 'Spieler'} hat ${room.players.get(data.target)?.name || 'Spieler'} für eine freiwillige Mini-Challenge ausgewählt.`;
   });
   action('roulettePick', (room, id, data) => {
     if (!room.active.includes(id)) throw Error('Du spielst erst ab der nächsten Runde mit.');
@@ -787,6 +896,9 @@ io.on('connection', socket => {
     if (player && player.socket === socket.id) {
       player.online = false;
       player.socket = null;
+      if (room.mode === 'fate' && room.phase === 'fateReady' && room.fatePlayer === player.id) {
+        room.fatePlayer = room.active.find(id => room.players.get(id)?.online) || null;
+      }
       if (room.phase === 'roulettePick' && room.roulettePicker === player.id) {
         room.roulettePicker = nextRoulettePlayer(room);
         startRouletteTurn(room);

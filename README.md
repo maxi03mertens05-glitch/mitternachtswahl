@@ -1,26 +1,34 @@
 # Mitternachtswahl 🎉
 
-Ein Mehrspieler-Browserspiel für 2–10 Personen. Ein Gastgeber erstellt einen Raum und teilt den Link. Alle geben anonym je eine Frage pro Runde ab. Jede Frage wird einzeln mit geheimer Abstimmung und sofortiger Auswertung gespielt. Bei Gleichstand gibt es eine Stichwahl (4+ Personen) oder live beobachtbares Stein-Schere-Papier (2–3 Personen).
+Ein Browserspiel für 2–10 Personen, mit Raumcode, anonymen Fragen, Abstimmungen, Auswertungen und Stein–Schere–Papier bei Gleichstand.
 
-## Starten
+## Version mit Raum-Menü
 
-Node.js 20+ installieren, dann im Projektordner:
+- **Raum verlassen:** Jeder Spieler kann jederzeit über „☰ Menü“ wieder auf den Startbildschirm zurückkehren. Die Teilnahme wird aus der Spielerliste entfernt.
+- **Raum für alle schließen:** Nur der Gastgeber sieht diesen Button. Nach Bestätigung gelangen alle zum Startbildschirm.
+- **Gastgeberwechsel:** Verlässt der Gastgeber den Raum, bekommt automatisch eine andere verbundene Person die Gastgeberrolle.
+- **Laufende Runden:** Beim Austritt werden ausstehende Stimmen und Fragen angepasst. Bei weniger als zwei verbleibenden aktiven Spielern kehrt das Spiel in die Lobby zurück.
+- **Wiederverbinden:** Bei einem kurzzeitigen Verbindungsabbruch kann der Spieler mit dem bisherigen Sitzungscode zurückkommen.
+- **Sicherheit:** Serverdateien werden nicht als öffentliche Webdateien ausgeliefert.
 
-```bash
-npm install
-npm start
-```
+## Render / GitHub
 
-Im Browser `http://localhost:3000` öffnen. Für mehrere Handys muss der Server öffentlich über HTTPS erreichbar sein, z. B. über einen Node.js-fähigen Hostinganbieter. **Ein Online-Link ist noch nicht eingerichtet.**
+`index.html`, `server.js` und `package.json` liegen **im Hauptverzeichnis** des GitHub-Repositories. `README.md` ist optional.
 
-## Hinweise
+Render Web Service:
+- Language: Node
+- Build Command: `npm install`
+- Start Command: `npm start`
+- Root directory: leer
+- Free-Plan auswählen, soweit angeboten
 
-- Einstellbare Abstimmungszeit: 15/30/45/60/90 Sekunden.
-- Raumcodes, laufende Partien und Tokens liegen nur im Arbeitsspeicher. Bei Serverneustart gehen sie verloren.
-- Beitritt während laufender Runde ist möglich, Teilnahme ab nächster Runde.
-- Nach einem Browserabbruch kann dasselbe Gerät über seine gespeicherte Kennung wieder beitreten.
-- Fragen werden anonym ohne sichtbare Autorenzuordnung angezeigt.
-- Noch kein produktiver Last-, Sicherheits- oder geräteübergreifender Praxistest durchgeführt.
-- Bei einer Stichwahl mit 4+ Gleichplatzierten kann es wieder zum Gleichstand kommen; der Ablauf lässt weitere Stichwahlen zu.
-- Bei Stein-Schere-Papier mit 3 Personen kann die Entscheidung mehrere Durchgänge benötigen.
-- Trinken ist immer freiwillig und kann durch alkoholfreie Alternativen ersetzt werden.
+Nach Änderungen auf GitHub übernimmt Render den neuen Code, wenn Auto-Deploy aktiviert ist. Bereits bestehende Spielräume gehen bei einem Neustart des Servers verloren; neue Räume funktionieren mit dem aktualisierten Code.
+
+## Lokal starten
+
+`npm install`
+`npm start`
+
+Dann `http://localhost:3000` öffnen.
+
+**Hinweis:** Die Dateien wurden auf JavaScript-Syntax geprüft und die zentralen Raum-Abläufe mit einem simulierten Mehrspieler-Test überprüft. Ein echter Mehrgeräte-Test ist zusätzlich nötig.

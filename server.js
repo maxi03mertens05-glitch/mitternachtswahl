@@ -1,3 +1,10 @@
+import './deck.js';
+function deal(room){
+  if(room.settings.source!=='auto'){room.phase='submit';return}
+  const cards=Decks.draw(room.mode,room.settings.cat,room.active.length,room.bag??={})
+  room.active.forEach((id,i)=>room.questions.set(id,cards[i]))
+  startQuestions(room)
+}
 import express from 'express';
 import { createServer } from 'node:http';
 import { join as pathJoin } from 'node:path';
@@ -26,6 +33,7 @@ app.get('/qr/:code.svg', async (req, res) => {
 // Nur die Startseite freigeben: server.js und package.json bleiben privat.
 app.get('/', (_req, res) => res.sendFile(pathJoin(process.cwd(), 'index.html')));
 // Pass-and-play: eigenständige Offline-Seite, ohne Socket.IO oder Serverzustand.
+for(const file of ['finger.html','kit.js','deck.js'])app.get('/'+file,(_req,res)=>res.sendFile(pathJoin(process.cwd(),file)));
 app.get('/offline.html', (_req, res) => res.sendFile(pathJoin(process.cwd(), 'offline.html')));
 app.get('/tabu.html', (_req, res) => res.sendFile(pathJoin(process.cwd(), 'tabu.html')));
 app.get('/sw.js', (_req, res) => res.type('application/javascript').set('Cache-Control','no-store').sendFile(pathJoin(process.cwd(), 'sw.js')));
@@ -159,7 +167,7 @@ function finishVote(room) {
       A: { votes: a, players: sides.A },
       B: { votes: b, players: sides.B },
       winner: a === b ? null : a > b ? 'A' : 'B',
-      abstained: room.active.filter(id => !room.votes.has(id)).map(id => room.players.get(id)?.name || 'Spieler')
+      abstained: room.active.filter(id => !room.votes.get(id)).map(id => room.players.get(id)?.name || 'Spieler')
     };
     room.results = null;
     room.tie = [];
@@ -177,7 +185,7 @@ function finishVote(room) {
   room.results = [...counts].map(([id, votes]) => ({
     id, name: room.players.get(id)?.name || 'Spieler', votes
   })).sort((a, b) => b.votes - a.votes);
-  room.tie = [...counts].filter(([, amount]) => amount === highest).map(([id]) => id);
+  room.tie = !highest?[]:[...counts].filter(([, amount]) => amount === highest).map(([id]) => id);
   room.phase = 'result';
   stop(room);
   broadcast(room);
@@ -519,7 +527,7 @@ function prepareRound(room, increment = true) {
   } else if (room.mode === 'fate') {
     prepareFateTurn(room);
   } else {
-    room.phase = 'submit';
+    deal(room);
   }
   broadcast(room);
 }
@@ -697,20 +705,20 @@ io.on('connection', socket => {
         rpsReveal: [], rpsWinners: [], rpsLosers: [], rpsTarget: null,
         resolution: null, deadline: null, timer: null,
         hostOfflineAt: null, hostRecoveryTimer: null,
-        settings: { seconds: 30, rpsSeconds: 20, chaosSeconds: 45 }
+        settings: { source:'own',cat:'mix',seconds: 30, rpsSeconds: 20, chaosSeconds: 45 }
       };
       rooms.set(code, room);
     } else room = rooms.get(code);
     if (!room) return fail(callback, 'Raum nicht gefunden oder bereits geschlossen.');
-    let player = data.token ? room.players.get(data.token) : null;
+    let player = data.token ? [...room.players.values()].find(p=>p.token===data.token) : null;
     if (!player) {
       if (room.players.size >= 10) return fail(callback, 'Dieser Raum ist voll (maximal 10).');
-      player = { id: randomUUID(), name, online: true, socket: null };
+      player = { token:randomUUID(),id: randomUUID(), name, online: true, socket: null };
       room.players.set(player.id, player);
     }
     if (data.create) room.host = player.id;
     attach(socket, room, player);
-    callback?.({ ok: true, code, token: player.id, name: player.name });
+    callback?.({ ok: true, code, token:player.token,id:player.id, name: player.name });
     if (room.phase === 'waiting' && [...room.players.values()].filter(p => p.online).length >= 2)
       prepareRound(room, false);
     else broadcast(room);
@@ -728,12 +736,12 @@ io.on('connection', socket => {
   action('mode', (room, id, data) => {
     if (room.host !== id) throw Error('Nur der Gastgeber kann den Spielmodus wechseln.');
     if (!['who', 'majority', 'chaos', 'roulette', 'fate'].includes(data.mode)) throw Error('Ungültiger Spielmodus.');
-    room.nextMode = data.mode;
+    if(room.nextMode!==data.mode)room.settings.cat='mix';room.nextMode = data.mode;
     // Vor Spielbeginn oder vor der ersten Frage der Runde direkt umschalten.
     // Sobald jemand etwas eingereicht hat, bleibt diese Runde unverändert.
     if (room.phase === 'lobby' || room.phase === 'waiting' ||
         (room.phase === 'submit' && room.questions.size === 0)) {
-      room.mode = room.nextMode;
+      room.mode = room.nextMode;if(room.phase==='submit')prepareRound(room,false);
     } else if (room.phase === 'fateReady' && room.fateTurns === 0) {
       // Vor dem ersten Dreh direkt wechseln, ohne einen Pflichtdreh.
       prepareRound(room, false);
@@ -754,7 +762,11 @@ io.on('connection', socket => {
   });
   action('settings', (room, id, data) => {
     if (id !== room.host) throw Error('Nur der Gastgeber kann Einstellungen ändern.');
-    if (Object.hasOwn(data, 'chaosSeconds')) {
+    if (['own','auto','both'].includes(data.source)||['mix','fun','party','flirt','hot'].includes(data.cat)){
+      if(room.phase!=='lobby')throw Error('Inhalte bitte vor dem Start wählen.')
+      if(['own','auto','both'].includes(data.source)){room.settings.source=data.source;if(data.source==='own')room.settings.cat='mix'}
+      else room.settings.cat=data.cat
+    } else if (Object.hasOwn(data, 'chaosSeconds')) {
       if (![20, 30, 45, 60, 90].includes(Number(data.chaosSeconds)))
         throw Error('Ungültige Countdown-Zeit.');
       room.settings.chaosSeconds = Number(data.chaosSeconds);
@@ -775,7 +787,7 @@ io.on('connection', socket => {
     if (room.active.length < 2) throw Error('Mindestens zwei verbundene Spieler nötig.');
     room.questions.clear();
     if (room.mode === 'fate') prepareFateTurn(room);
-    else room.phase = 'submit';
+    else deal(room);
   });
   action('skipOffline', (room, id) => {
     if (room.host !== id) throw Error('Nur der Gastgeber kann fehlende Spieler überspringen.');
@@ -813,6 +825,7 @@ io.on('connection', socket => {
     if (!['vote', 'tievote'].includes(room.phase) || !room.active.includes(id))
       throw Error('Abstimmung nicht offen.');
     if (room.votes.has(id)) throw Error('Du hast schon abgestimmt.');
+    if(data.target===null){room.votes.set(id,null);if(room.votes.size===room.active.length)finishVote(room);return}
     if (room.mode === 'majority') {
       if (!['A', 'B'].includes(data.target)) throw Error('Bitte A oder B wählen.');
     } else if (!room.candidates.includes(data.target)) throw Error('Ungültige Auswahl.');

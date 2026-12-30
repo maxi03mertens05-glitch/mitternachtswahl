@@ -123,7 +123,7 @@ details{margin-top:15px;color:var(--muted);font-size:14px}summary{cursor:pointer
 </section>
 <div class="footer"><button id="reset" class="btn ghost small" hidden>Spiel abbrechen</button></div>
 </main>
-<script>
+<script src="/deck.js"></script><script src="/kit.js"></script><script>
 'use strict';
 // All cards and gameplay are deliberately embedded. No external files or server calls.
 // Integrate into Mitternachtswahl by serving this file as tabu.html and linking to it.
@@ -367,5 +367,5 @@ $('pause').onclick=pause;$('resume').onclick=resume;$('endRound').onclick=()=>{i
 $('next').onclick=()=>state.finished?reset():renderReady();$('reset').onclick=reset;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state?.active&&!state.paused)updateClock()});
 </script>
-</body>
+<script>Kit.tutorial('tabu')</script></body>
 </html>

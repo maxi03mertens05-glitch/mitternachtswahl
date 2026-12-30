@@ -12,6 +12,29 @@ const tips={
 const $=s=>document.querySelector(s), offline=()=>typeof S!=='undefined'
 const style=document.createElement('style')
 style.textContent=`
+.mwCatalog{width:min(96vw,520px);padding:16px;max-height:92dvh;scrollbar-width:thin}
+.mwCatalog .mwFilters{position:sticky;top:34px;background:#211832;z-index:2;padding:8px 0;border-bottom:1px solid #55426d}
+.mwCatalog .mwTabs,.mwCatalog .mwSearch{display:flex;align-items:center;gap:6px}
+.mwCatalog .mwTabs button{flex:1;font-size:15px;white-space:nowrap;margin:0;padding:7px 3px}
+.mwCatalog [aria-pressed=true]{background:#cefc8f;color:#1b1622;border-color:transparent}
+.mwCatalog small{font-size:12px}
+.mwCatalog select,.mwCatalog input{margin:6px 0 0;padding:10px 12px;min-height:44px}
+.mwCatalog [hidden]{display:none!important}
+.mwCatalog .mwSearch button,.mwCatalog .mwItem button{font-size:23px;margin:6px 0 0;padding:0;width:46px;flex-shrink:0}
+.mwCatalog .mwItem button{float:right;margin:0 0 8px 8px}
+.mwCatalog .mwItem button[aria-pressed=true],.mwCatalog .mwSearch button[aria-pressed=true]{background:#ffdf8c;color:#402919}
+.mwCatalog .mwItem{display:flow-root;font-size:17px;font-weight:600;line-height:1.4}
+.mwCatalog .mwItem small{display:block;margin-bottom:7px;letter-spacing:.3px}
+.mwCatalog .mwItem p{margin:7px 0 0;font-size:13px}
+.mwCatalog summary{padding:12px 0;color:#ffdf8c;cursor:pointer}
+.mwCatalog .mwSummary{color:#d8cde6;font-size:14px;padding:4px 0 10px}
+.mwCatalog .more{width:100%}
+.mwCatalog .mwHead{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-16px;z-index:3;background:#211832;box-shadow:0 -12px 0 #211832;height:51px}
+.mwCatalog .mwHead h2{font-size:clamp(16px,5vw,21px);margin:0}
+.mwCatalog .mwHead button{margin:0;flex-shrink:0}
+.mwCatalog .mwTabs small{opacity:.82;font-weight:450}
+@media(max-height:540px){.mwCatalog .mwFilters{position:static}}
+
 .mwBox{box-sizing:border-box;color:#fff;background:#211832;border:1px solid #796599;border-radius:22px;padding:20px;width:min(92vw,450px);max-height:86dvh;overflow:auto;overscroll-behavior:contain;font:16px/1.45 system-ui;text-align:left;overflow-wrap:anywhere}
 .mwBox::backdrop{background:#090519cf;backdrop-filter:blur(6px)}
 .mwBox h2{margin:8px 0 14px;font:800 25px/1.15 system-ui}
@@ -27,7 +50,7 @@ style.textContent=`
 document.head.append(style)
 function box(title){
  const d=document.createElement('dialog');d.className='mwBox';document.body.append(d)
- d.innerHTML='<button style="float:right" aria-label="Schließen">✕</button><div class="mwTag">MITTERNACHTSWAHL · 2.9</div><h2>'+title+'</h2><section></section>'
+ d.innerHTML='<button style="float:right" aria-label="Schließen">✕</button><div class="mwTag">MITTERNACHTSWAHL · 2.14</div><h2>'+title+'</h2><section></section>'
  d.querySelector('button').onclick=()=>d.close()
  d.onclose=()=>d.remove();d.showModal();return d
 }
@@ -177,18 +200,144 @@ function open(mode){
  }catch{button.disabled=false;status.textContent=v?'PIN falsch oder Daten unlesbar.':'Einrichten fehlgeschlagen. Speicher prüfen.'}
  }
 }
+const starKey='mw-general-stars-v1'
+function preferences(){
+ try{return Decks.preferences(JSON.parse(localStorage.getItem(starKey)))}catch{return Decks.preferences()}
+}
+Decks.local=preferences
+function catalogue(){
+ const d=box('Allgemeine Sammlung')
+ d.classList.add('mwCatalog')
+ const head=document.createElement('div')
+ head.className='mwHead'
+ head.append(d.querySelector('h2'),d.querySelector('button'))
+ d.querySelector('.mwTag').replaceWith(head)
+ const root=d.querySelector('section')
+ let age='16',starsOnly=false,limit=24
+ const pref=preferences()
+ const games={who:'Wer würde eher?',majority:'Mehrheit oder Minderheit',chaos:'Countdown-Chaos & Risiko-Roulette',fate:'Schicksalsrad'}
+ const labels={mix:'Alle',party:'Party',flirt:'Flirt',group:'Gruppenflirts',hot:'Hardcore',group18:'Gruppenaufgaben'}
+ const entries=Decks.catalog
+ const count=(a)=>entries.filter(x=>x.age===a).length
+ root.innerHTML=`
+ <div class="mwFilters">
+ <div class="mwTabs" role="group" aria-label="Altersbereich">
+ ${[['16','16+'],['18','18+'],['all','Rad']].map(([id,label])=>`<button data-age="${id}" aria-pressed="${age===id}">${label} <small>${count(id)}</small></button>`).join('')}
+ </div>
+ <select aria-label="Spiel" class="mwPick"></select>
+ <select aria-label="Kartenkategorie" class="mwPick"></select>
+ <div class="mwSearch"><input type="search" autocomplete="off" placeholder="Karten durchsuchen" aria-label="Karten durchsuchen"><button aria-label="Nur Favoriten" aria-pressed="false">★</button></div>
+ </div>
+ <details><summary>★ Favoriten <span></span></summary>
+ <p>Wie viel mehr Gewicht soll eine markierte Karte beim Ziehen bekommen?</p>
+ <div class="mwTabs" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr))">${[0,30,50,90,100].map(n=>`<button data-weight="${n}" aria-pressed="${pref.boost===n}">${n?'+'+n+' %':'Gleich oft'}</button>`).join('')}</div>
+ <p>Bei +100 % hat jede markierte Karte doppelte Chancen gegenüber einer normalen Karte bei der ersten Ziehung. Die Auswahl gilt für dieses Handy. Online zählen bei gemeinsamen Ziehungen die Sterne des Gastgebers. Ein fertiges Rad dreht sich fair. Sterne hier sind ohne PIN sichtbar.</p></details>
+ <div class="mwSummary" role="status"></div><div class="mwResults"></div><button class="more">Weitere anzeigen</button>`
+ const [game,category]=root.querySelectorAll('select')
+ const search=root.querySelector('input'),only=root.querySelector('.mwSearch button'),results=root.querySelector('.mwResults'),more=root.querySelector('.more')
+ const add=(select,value,text)=>select.add(new Option(text,value))
+ function saveStars(){
+  try{localStorage.setItem(starKey,JSON.stringify({ids:[...pref.ids],boost:pref.boost}))}
+  catch{alert('Favoriten konnten nicht gespeichert werden.');return}
+  window.dispatchEvent(new Event('mw-stars'))
+ }
+ function gamesForAge(){
+  const previous=game.value
+  game.replaceChildren()
+  if(age==='all')add(game,'fate','Schicksalsrad · '+count(age))
+  else{
+   add(game,'','Alle Spiele · '+count(age))
+   for(const m of ['who','majority','chaos'])add(game,m,games[m]+' · '+entries.filter(x=>x.age===age&&x.mode===m).length)
+   if(previous!=='fate')game.value=previous
+  }
+  game.disabled=age==='all'
+  categories()
+ }
+ const scope=()=>entries.filter(e=>e.age===age&&(!game.value||e.mode===game.value))
+ function categories(){
+  const list=scope()
+  category.replaceChildren()
+  add(category,'','Alle Kategorien · '+list.length)
+  for(const key of ['party','locker','flirt','group','hot','group18']){
+   const n=list.filter(e=>e.tags.includes(key)).length
+   if(n)add(category,key,(key==='locker'?'Locker':labels[key])+' · '+n)
+  }
+  category.hidden=age==='all'
+  reset()
+ }
+ function normalize(s){return s.toLocaleLowerCase('de-DE').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ß','ss')}
+ function show(){
+  const terms=normalize(search.value).trim().split(/\s+/)
+  const list=scope().filter(e=>(!category.value||e.tags.includes(category.value))&&(!starsOnly||pref.ids.has(e.id))&&terms.every(t=>normalize(e.text).includes(t)))
+  const n=list.filter(e=>pref.ids.has(e.id)).length
+  root.querySelector('summary span').textContent=pref.boost?'· +'+pref.boost+' % Gewicht':'· gleiches Gewicht'
+  root.querySelector('.mwSummary').textContent=list.length?list.length+' Treffer   ·   '+n+' mit Stern':starsOnly?'Hier sind noch keine Favoriten.':'Keine Treffer. Ändere die Suche oder den Filter.'
+  results.replaceChildren()
+  for(const e of list.slice(0,limit)){
+   const row=document.createElement('article')
+   row.className='mwItem'
+   const star=document.createElement('button')
+   const marked=pref.ids.has(e.id)
+   star.textContent=marked?'★':'☆';star.dataset.card=e.id
+   star.setAttribute('aria-label',marked?'Aus Favoriten entfernen':'Als Favorit markieren')
+   star.setAttribute('aria-pressed',String(marked))
+   row.append(star)
+   const meta=document.createElement('small')
+   meta.textContent=(age==='all'?'Ohne Alterskategorie':age+'+ · '+e.tags.map(k=>k==='locker'?'Locker':labels[k]).join(' · '))
+   row.append(meta)
+   for(const line of e.text.split('\n')){
+    const text=document.createElement('div');text.textContent=line;row.append(text)
+   }
+   const caption=document.createElement('p');caption.textContent=games[e.mode]+(e.tags.includes('locker')?' · Schicksalsrad (Mini-Challenge)':'')
+   row.append(caption);results.append(row)
+  }
+  more.hidden=list.length<=limit
+  more.textContent='Weitere '+Math.max(0,Math.min(24,list.length-limit))+' anzeigen'
+ }
+ function reset(){limit=24;show();d.scrollTop=0}
+ root.querySelectorAll('[data-age]').forEach(btn=>btn.onclick=()=>{
+  age=btn.dataset.age;search.value=''
+  root.querySelectorAll('[data-age]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)))
+  gamesForAge()
+ })
+ root.querySelectorAll('[data-weight]').forEach(btn=>btn.onclick=()=>{
+  pref.boost=Number(btn.dataset.weight)
+  root.querySelectorAll('[data-weight]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)))
+  saveStars();show()
+ })
+ only.onclick=()=>{starsOnly=!starsOnly;only.setAttribute('aria-pressed',String(starsOnly));reset()}
+ results.onclick=event=>{
+  const id=event.target.dataset.card
+  if(!id)return
+  pref.ids.has(id)?pref.ids.delete(id):pref.ids.add(id)
+  saveStars();const top=d.scrollTop;show();d.scrollTop=top
+  results.querySelector('[data-card="'+id+'"]')?.focus({preventScroll:true})
+ }
+ game.onchange=categories;category.onchange=search.oninput=reset
+ more.onclick=()=>{const top=d.scrollTop;limit+=24;show();d.scrollTop=top}
+ gamesForAge()
+}
+function starPayload(){
+ const p=preferences()
+ return {ids:[...p.ids],boost:p.boost}
+}
+
 const bag={}
 function source(m,s,host=true){
  const src=s.source||'own',cat=s.cat||'mix'
  const opts=(obj,val)=>Object.entries(obj).map(([id,t])=>`<option value="${id}" ${val===id?'selected':''}>${t}</option>`).join('')
- const modes={own:'Selbst schreiben',auto:'Zufällig ziehen',both:'Eigene + Vorschläge'},cats={mix:'Mix ohne 18+ · 190',fun:'Lustig · 65',party:'Party · 65',flirt:'Flirt · 60',hot:'18+ · Hardcore · 100'}
+ const modes={own:'Selbst schreiben',auto:'Zufällig ziehen',both:'Eigene + Vorschläge'}
+ const stacks=Decks.decks[m]||{}
+ const labels={mix:'16+ · Mix',party:['roulette','chaos'].includes(m)?'16+ · Locker':'16+ · Party',flirt:'16+ · Flirt',group:'💞 16+ · Nur Gruppenflirts',hot:'18+ · Hardcore',group18:'🔥 18+ · Nur Gruppenaufgaben'}
+ const cats=Object.fromEntries(Object.keys(labels).filter(k=>stacks[k]).map(k=>[k,labels[k]+' · '+stacks[k].length]))
+ const isTask=['chaos','roulette'].includes(m)
  const help=`<button class="mwBtn" onclick="Kit.tutorial('${m}',undefined,true)">? So geht’s</button>`
  if(['tabu','finger'].includes(m))return help
  if(m==='fate')return help+(host?`<button class="mwBtn" onclick="${offline()?'openOfflineFateEditor':'openFateEditor'}()">Rad bearbeiten / mischen</button>`:'')
- return `<div class="card compact-card"><span class="eyebrow">SPIELINHALTE</span>${host?`<select class="mwPick" aria-label="Inhalte" onchange="Kit.set('source',this.value)">${opts(modes,src)}</select>${src==='own'?'':`<select class="mwPick" aria-label="Kategorie" onchange="Kit.set('cat',this.value)">${opts(cats,cat)}</select>`}`:`<p>${modes[src]} · ${src==='own'?'':cats[cat]}</p>`}${src!=='own'&&cat==='hot'?'<p>Nur für Erwachsene. Alle dürfen passen.</p>':''}${help}</div>`
+ return `<div class="card compact-card"><span class="eyebrow">SPIELINHALTE</span>${host?`<select class="mwPick" aria-label="Inhalte" onchange="Kit.set('source',this.value)">${opts(modes,src)}</select>${src==='own'?'':`<select class="mwPick" aria-label="Kategorie" onchange="Kit.set('cat',this.value)">${opts(cats,cat)}</select>`}`:`<p>${modes[src]} · ${src==='own'?'':cats[cat]}</p>`}${src!=='own'&&['hot','group18'].includes(cat)?'<p>Nur für Erwachsene. Alle dürfen passen. Körperkontakt nur nach einem klaren Ja von beiden.</p>':''}${isTask?'<p class="tiny">12 Felder pro Dreh. '+(src==='own'?'Eure Aufgaben werden mit Karten aus „Locker“ ergänzt.':'Freie Felder füllen wir aus der gewählten Kategorie.')+'</p>':''}${help}</div>`
 }
 function set(key,val){
- if(val==='hot'&&!confirm('Alle sind mindestens 18 und möchten intime Fragen oder Aufgaben?'))val='mix'
+ if(['hot','group18'].includes(val)&&!confirm('Alle sind mindestens 18 und möchten intime Fragen oder Aufgaben?'))val='mix'
  if(offline()){
  if(key==='source'&&val==='own')S.settings.cat='mix'
  const names=$('#names')?.value;S.settings[key]=val;save();render();if($('#names'))$('#names').value=names
@@ -200,7 +349,7 @@ function suggest(m,s){
 function pick(m,cat){
  const [x]=Decks.draw(m,cat,1,bag);reuse(m,m==='majority'?x:{text:x})
 }
-function wheel(){reuse('fate',{fields:Decks.draw('fate','mix',10,bag)})}
+function wheel(){reuse('fate',{fields:Decks.draw('fate','mix',12,bag)})}
 function keep(wheel=false){return !!$(wheel?'#mwWheelKeep':'#mwKeep')?.checked}
-return {open,tutorial,choice,source,set,suggest,pick,wheel,collect,keep}
+return {catalogue,starPayload,open,tutorial,choice,source,set,suggest,pick,wheel,collect,keep}
 })()

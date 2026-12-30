@@ -1,11 +1,19 @@
-# Mitternachtswahl 2.9
+# Mitternachtswahl 2.14
 
 ## Update auf dem Handy
 
 1. ZIP in der Dateien-App antippen. Den entpackten Ordner öffnen.
 2. Alle zehn Dateien zusammen im Hauptverzeichnis des bisherigen GitHub-Projekts hochladen. Gleichnamige Dateien ersetzen. Keine ZIP und keinen Unterordner hochladen.
 3. Änderungen auf main speichern. Auf Render die Bereitstellung prüfen, bei Bedarf Manual Deploy → Deploy latest commit. Build mit npm install, Start mit npm start. Eine Serverinstanz verwenden. Laufende Online-Räume gehen bei einem Neustart verloren.
-4. Die bisherige Adresse mit Internet aufrufen und nach dem Laden erneut öffnen. Die Sammlung zeigt 2.9 an. Vor der Party die Offline-Seite im Flugmodus testen. Browserdaten behalten.
+4. Die bisherige Adresse mit Internet aufrufen und nach dem Laden erneut öffnen. Die Sammlung zeigt 2.14 an. Vor der Party die Offline-Seite im Flugmodus testen. Browserdaten behalten.
+
+## Allgemeine Sammlung
+
+Unter ⚙️ → Allgemeine Sammlung stehen 679 vorgegebene Karten. Die Reiter 16+ und 18+ zeigen getrennte Listen ohne PIN. „Rad“ enthält die 49 altersneutralen Radfelder. Spiel, Kategorie, Suchfeld und Sternfilter lassen sich kombinieren. Die Anzeige nennt alle zugehörigen Spiele. Die Gruppenstapel sind Teil von Flirt bzw. Hardcore und werden in der Summe einmal gezählt.
+
+Sterne sind im selben Browser für alle sichtbar, die dieses Gerät benutzen. In der Sammlung unter „Favoriten“ lässt sich die Gewichtung ändern. Bei +50 % hat eine markierte Karte 150 Lose gegenüber 100 für eine gewöhnliche Karte. Bei +30 % sind es 130, bei +90 % sind es 190 und bei +100 % sind es 200. Neue Geräte starten mit +100 %. Gespeicherte Einstellungen bleiben erhalten. Der tatsächliche Anteil hängt von der Auswahl und der Zahl der Sterne ab. Bei gemischter Gewichtung können Karten in späteren Ziehungen wiederkommen. Innerhalb einer Ziehung gibt es keine doppelten Einträge. Ohne Bonus oder bei gleichen Gewichten wird der Stapel wie bisher durchgemischt.
+
+Gemeinsame Online-Ziehungen verwenden die Sterne des Gastgebers. Der Server erhält die Kennungen der markierten allgemeinen Karten und den Bonus für den Raum. Die Liste wird nicht an Mitspieler verteilt. Lokale Vorschläge und „12 aus 49 mischen“ nutzen die Sterne auf dem jeweiligen Gerät. Der Bonus gilt für die Kartenauswahl. Bereits belegte Glücksradfelder bleiben beim Drehen gleich wahrscheinlich. Eigene Eingaben und die private Sammlung nehmen an der Gewichtung nicht teil.
 
 ## Eigene Ideen aufheben
 
@@ -27,14 +35,19 @@ Der fortsetzbare Offline-Spielstand enthält aktuelle Spieltexte im Klartext bis
 
 Offline ein Spiel wählen, bei Bedarf Namen übernehmen und starten. Online Raum erstellen und Link oder QR-Code teilen. In der Lobby stellt der Gastgeber die Inhalte ein. Die Kurzanleitung erscheint beim ersten Start auf dem startenden Gerät. Über „So geht’s“ lässt sie sich wiederholen.
 
-Für Wer würde eher, Mehrheit oder Minderheit, Countdown-Chaos und Risiko-Roulette stehen eigene Eingaben, automatisches Ziehen oder eigene Eingaben mit Vorschlägen zur Wahl. Pro Runde gibt es eine Karte je aktiver Person. 290 Fragen, 290 A/B-Paare und 290 gemeinsame Aufgaben, davon je 100 in der separat zu bestätigenden 18+-Kategorie. Online ist die Bestätigung eine Gruppenabsprache durch den Gastgeber. Enthalten ist erlaubt. Aufgaben und Trinken sind freiwillig.
+Für Wer würde eher, Mehrheit oder Minderheit, Countdown-Chaos und Risiko-Roulette stehen eigene Eingaben, automatisches Ziehen oder eigene Eingaben mit Vorschlägen zur Wahl. Pro Runde gibt es eine Karte je aktiver Person. 162 Fragen, 188 A/B-Paare und 280 gemeinsame Aufgaben. Die 18+-Kategorie bleibt separat. Online ist die Bestätigung eine Gruppenabsprache durch den Gastgeber. Enthalten ist erlaubt. Aufgaben und Trinken sind freiwillig.
 
-Im Schicksalsrad eigene Felder bearbeiten oder 10 aus 70 mischen und das Rad speichern. Finger-Auswahl und Sag’s anders haben eigene Regeln und laufen auf einem Handy.
+Im Schicksalsrad eigene Felder bearbeiten oder 12 aus 49 mischen und das Rad speichern. Finger-Auswahl und Sag’s anders haben eigene Regeln und laufen auf einem Handy.
 
-## Prüfprotokoll der Basisversion 2.8
 
-Lokaler Node-Server mit zwei Socket.IO-Clients. Alle fünf Online-Modi gestartet, A/B einschließlich Enthaltung, je einer Auswertung und Wechsel in Runde zwei geprüft. Chromium mit 390 × 844 Pixeln. Geprüft wurden PIN-Einrichtung, falsche PIN, Speicherung und Abwahl, Favoritenexport, Rad wieder einsetzen, Offline-Neuladen, Spielstarts und zwei getrennte Online-Sitzungen mit Wiedereinstieg. Kein Test auf einem physischen iPhone oder auf der produktiven Render-Seite.
+## Gruppenaufgaben und Räder in Version 2.14
 
-## Neue Karten in 2.9
+Countdown-Chaos oder Risiko-Roulette wählen. Unter „Zufällig ziehen“ oder „Eigene + Vorschläge“ gibt es „Nur Gruppenflirts“ und „18+ · Nur Gruppenaufgaben“. 100 Gruppenflirts und 100 Gruppenaufgaben ab 18. Die erste Auswahl steckt auch in Flirt und im normalen Mix, die zweite nur im Hardcore-Stapel und in der eigenen Erwachsenen-Kategorie. Alle Beteiligten können ohne Konsequenzen passen.
 
-Je Stapel 65 lustige, 65 Party-, 60 Flirt- und 100 Hardcore-Karten. Der normale Mix umfasst jeweils 190 Karten. Die 18+-Kategorie ist separat. Das Rad zieht zehn Felder aus 70. Eigene Radsets bleiben bei maximal zwölf Feldern. Die PIN-Sammlung behält ihr bisheriges Format.
+Pro Durchgang gibt es zwölf verschiedene Felder. Eigene Aufgaben bleiben auf dem Rad, bis sie gezogen werden oder die Runde endet. Gleiche Texte zählen nur einmal. Im Modus „Selbst schreiben“ füllen Karten aus „Locker“ das Rad auf. Bei Zufall und Vorschlägen kommen die Ergänzungen aus der gewählten Kategorie. Zwei Personen spielen zwei Durchgänge pro Runde. Dadurch wird nicht zwangsläufig jede eigene Aufgabe gezogen.
+
+Beim separaten Schicksalsrad werden weniger als zehn Felder für die Partie auf zwölf ergänzt. Eigene Sets mit zehn bis zwölf Feldern bleiben unverändert. Die private Sammlung behält die ursprüngliche Eingabe.
+
+Die Kategorien sind mit 16+ und 18+ beschriftet. Der Gastgeber bestätigt für die Gruppe, dass alle für eine 18+-Kategorie volljährig sind. Dies ist eine Selbstauskunft. Eigene Texte werden nicht altersbezogen gefiltert.
+
+Version 2.12 ergänzte 70 Gruppenflirts und 53 Gruppenaufgaben ab 18. Beide Gruppenstapel sind in den 280 Aufgaben bereits enthalten. Die Mini-Challenges ziehen aus „Locker“. Eine bereits laufende Offline-Runde kann noch zuvor gezogene Karten enthalten. Für die neue Auswahl eine neue Partie starten. Eigene Inhalte und die Sammlung bleiben erhalten.

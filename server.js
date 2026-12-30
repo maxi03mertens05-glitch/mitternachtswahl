@@ -27,6 +27,7 @@ app.get('/qr/:code.svg', async (req, res) => {
 app.get('/', (_req, res) => res.sendFile(pathJoin(process.cwd(), 'index.html')));
 // Pass-and-play: eigenständige Offline-Seite, ohne Socket.IO oder Serverzustand.
 app.get('/offline.html', (_req, res) => res.sendFile(pathJoin(process.cwd(), 'offline.html')));
+app.get('/tabu.html', (_req, res) => res.sendFile(pathJoin(process.cwd(), 'tabu.html')));
 app.get('/sw.js', (_req, res) => res.type('application/javascript').set('Cache-Control','no-store').sendFile(pathJoin(process.cwd(), 'sw.js')));
 // Keine Serverdateien öffentlich ausliefern.
 const http = createServer(app);
@@ -107,7 +108,7 @@ function state(room, id) {
     roulettePickerName: room.players.get(room.roulettePicker)?.name || null,
     rouletteCanPick: room.phase === 'roulettePick' && room.roulettePicker === id,
     rouletteRemaining: 6 - room.rouletteOpened.length,
-    fateItems: FATE_FIELDS,
+    fateItems: [...room.fateItems],
     fatePlayerId: room.fatePlayer,
     fatePlayerName: room.players.get(room.fatePlayer)?.name || null,
     fateTurn: room.fateTurns + 1,
@@ -115,8 +116,8 @@ function state(room, id) {
     fateSpinAt: room.fateSpinAt,
     fateOutcome: room.phase === 'fateResult' ? room.fateOutcome : null,
     fateTarget: room.phase === 'fateResult' ? room.fateTarget : null,
-    fateCanChoose: room.phase === 'fateResult' && room.fateSelectedIndex === 3 && !room.fateTarget && (id === room.fatePlayer || id === room.host),
-    fateNeedChoice: room.phase === 'fateResult' && room.fateSelectedIndex === 3 && !room.fateTarget
+    fateCanChoose: room.phase === 'fateResult' && room.fateItems[room.fateSelectedIndex] === 'Wähle einen Mitspieler' && !room.fateTarget && (id === room.fatePlayer || id === room.host),
+    fateNeedChoice: room.phase === 'fateResult' && room.fateItems[room.fateSelectedIndex] === 'Wähle einen Mitspieler' && !room.fateTarget
   };
 }
 function broadcast(room) {
@@ -427,7 +428,7 @@ function startFateSpin(room) {
   if (!room.fatePlayer || !room.players.get(room.fatePlayer)?.online)
     room.fatePlayer = room.active.find(id => room.players.get(id)?.online) || null;
   if (!room.fatePlayer) throw Error('Zum Drehen muss mindestens eine Person online sein.');
-  room.fateSelectedIndex = randomInt(0, FATE_FIELDS.length);
+  room.fateSelectedIndex = randomInt(0, room.fateItems.length);
   room.fateSpinAt = Date.now();
   room.fateOutcome = null;
   room.fateTarget = null;
@@ -436,12 +437,14 @@ function startFateSpin(room) {
     if (room.phase !== 'fateSpin') return;
     const name = room.players.get(room.fatePlayer)?.name || 'Spieler';
     const index = room.fateSelectedIndex;
-    if (index === 0) room.fateOutcome = `${name} kann freiwillig einen Schluck trinken (auch alkoholfrei) oder eine kleine Aufgabe machen.`;
-    if (index === 1) room.fateOutcome = `Alle außer ${name} können freiwillig einen Schluck trinken oder eine lustige Aufgabe machen.`;
-    if (index === 2) room.fateOutcome = `${name} hat Freilos – keine Aufgabe!`;
-    if (index === 3) room.fateOutcome = `${name} darf eine Person für eine freiwillige Challenge auswählen.`;
-    if (index === 4) room.fateOutcome = `${name}: ${FATE_CHALLENGES[randomInt(0, FATE_CHALLENGES.length)]}`;
-    if (index === 5) room.fateOutcome = `${name} darf direkt noch einmal drehen!`;
+    const label = room.fateItems[index];
+    if (label === 'Du bist dran') room.fateOutcome = `${name} kann freiwillig einen Schluck trinken (auch alkoholfrei) oder eine kleine Aufgabe machen.`;
+    else if (label === 'Alle außer dir') room.fateOutcome = `Alle außer ${name} können freiwillig einen Schluck trinken oder eine lustige Aufgabe machen.`;
+    else if (label === 'Freilos') room.fateOutcome = `${name} hat Freilos – keine Aufgabe!`;
+    else if (label === 'Wähle einen Mitspieler') room.fateOutcome = `${name} darf eine Person für eine freiwillige Challenge auswählen.`;
+    else if (label === 'Mini-Challenge') room.fateOutcome = `${name}: ${FATE_CHALLENGES[randomInt(0, FATE_CHALLENGES.length)]}`;
+    else if (label === 'Noch mal drehen') room.fateOutcome = `${name} darf direkt noch einmal drehen!`;
+    else room.fateOutcome = `${name}: ${label} (freiwillig).`;
     room.phase = 'fateResult';
     stop(room);
     broadcast(room);
@@ -450,10 +453,10 @@ function startFateSpin(room) {
 }
 function nextFate(room) {
   if (room.phase !== 'fateResult') throw Error('Erst das Ergebnis abwarten.');
-  if (room.fateSelectedIndex === 3 && !room.fateTarget)
+  if (room.fateItems[room.fateSelectedIndex] === 'Wähle einen Mitspieler' && !room.fateTarget)
     throw Error('Bitte erst einen Mitspieler auswählen.');
   // „Noch mal drehen“ gehört noch zur selben Person.
-  if (room.fateSelectedIndex !== 5) room.fateTurns++;
+  if (room.fateItems[room.fateSelectedIndex] !== 'Noch mal drehen') room.fateTurns++;
   if (room.nextMode !== room.mode || room.fateTurns >= room.active.length) prepareRound(room);
   else prepareFateTurn(room);
 }
@@ -687,7 +690,7 @@ io.on('connection', socket => {
         rouletteBoard: 0, rouletteNextIndex: 0, rouletteNiete: -1,
         rouletteOpened: [], rouletteLast: null, roulettePicker: null,
         fateTurns: 0, fatePlayer: null, fateSelectedIndex: -1,
-        fateSpinAt: null, fateOutcome: null, fateTarget: null,
+        fateSpinAt: null, fateOutcome: null, fateTarget: null, fateItems: [...FATE_FIELDS],
         active: [], questions: new Map(), queue: [], current: null, index: 0,
         votes: new Map(), candidates: [], results: null, tie: [], tieVotes: 0,
         rpsPlayers: [], rpsOriginal: [], rpsChoices: new Map(), rpsRound: 0, rpsLot: false, rpsDuration: 20,
@@ -735,6 +738,19 @@ io.on('connection', socket => {
       // Vor dem ersten Dreh direkt wechseln, ohne einen Pflichtdreh.
       prepareRound(room, false);
     }
+  });
+  action('fateFields', (room, id, data) => {
+    if (id !== room.host) throw Error('Nur der Gastgeber darf das Rad bearbeiten.');
+    if (['fateSpin', 'fateResult'].includes(room.phase))
+      throw Error('Bitte bis zur nächsten Drehung warten.');
+    if (!Array.isArray(data.fields) || data.fields.length < 2 || data.fields.length > 12)
+      throw Error('Bitte 2 bis 12 Felder angeben.');
+    const fields = data.fields.map(item => clamp(item, 80));
+    if (fields.some(item => item.length < 2))
+      throw Error('Jedes Feld braucht mindestens zwei Zeichen.');
+    if (new Set(fields.map(item => item.toLocaleLowerCase('de-DE'))).size !== fields.length)
+      throw Error('Doppelte Felder bitte umbenennen.');
+    room.fateItems = fields;
   });
   action('settings', (room, id, data) => {
     if (id !== room.host) throw Error('Nur der Gastgeber kann Einstellungen ändern.');
@@ -847,7 +863,7 @@ io.on('connection', socket => {
     startFateSpin(room);
   });
   action('fateChoose', (room, id, data) => {
-    if (room.phase !== 'fateResult' || room.fateSelectedIndex !== 3 || room.fateTarget)
+    if (room.phase !== 'fateResult' || room.fateItems[room.fateSelectedIndex] !== 'Wähle einen Mitspieler' || room.fateTarget)
       throw Error('Gerade kann niemand ausgewählt werden.');
     if (id !== room.fatePlayer && id !== room.host) throw Error('Nur die drehende Person oder der Gastgeber darf auswählen.');
     if (!room.active.includes(data.target) || !room.players.has(data.target) || data.target === room.fatePlayer)

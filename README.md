@@ -47,3 +47,55 @@ Bestehende URL: `https://mitternachtswahl.onrender.com`
 - **Noch offen:** End-to-End-Test in Safari/iOS, Browser-Cache-Verhalten unter echten Flugmodusbedingungen, Online/Offline-Wechsel unter realen Netzproblemen. Der Server konnte in dieser Umgebung nicht mit `npm install` ausgeführt werden, da die Node-Abhängigkeiten hier nicht aus dem Internet installiert werden konnten.
 
 Alle Challenge- oder Trinkaktionen sind freiwillig; eine alkoholfreie Alternative oder Überspringen ist jederzeit möglich.
+
+
+## Version 2.2 – Übersichtliches Menü
+
+- Startseite zeigt zuerst **Online spielen** oder **Ein Handy / Offline**.
+- Auf Online-Spiel klicken, um Raum erstellen oder beitreten aufzurufen. Ein vorhandener Einladungslink öffnet weiterhin direkt die Online-Beitrittsseite.
+- ⚙️ Zahnrad oben rechts öffnet die Geräuschsteuerung. Im Online-Raum kann der Gastgeber dort zusätzlich Spielmodus, Abstimmungszeit, Stein-Schere-Papier-Zeit und Countdown-Zeit einstellen.
+- Das Raum-Menü enthält weiterhin Einladungslink, QR-Code (aufklappbar), Verlassen und Schließen.
+- In der Offline-Version sind die Zeiten ebenfalls hinter ⚙️ und auf der Spielvorbereitung über einen Einstellungsbutton erreichbar.
+- Der Service Worker wurde auf v2.2.0 aktualisiert, damit die neue Version offline zwischengespeichert werden kann.
+- Das ist weiterhin **eine getrennte Offline-Partie**; ein Online-Spiel wird bei Ausfall nicht automatisch übernommen.
+
+### Auf GitHub aktualisieren
+`index.html`, `offline.html`, `sw.js`, `server.js`, `package.json` und `README.md` in das Stammverzeichnis des bestehenden Repositorys hochladen; bestehende gleichnamige Dateien ersetzen. Auf Render anschließend `Manual Deploy → Deploy latest commit` (falls Auto-Deploy deaktiviert ist).
+
+
+## Version 2.2 – Schicksalsrad selbst gestalten
+
+- **Online:** Nur der Gastgeber öffnet ⚙️ → „Schicksalsrad: Felder“ → „Rad-Felder bearbeiten“. Die 2–12 selbst geschriebenen Texte werden auf allen verbundenen Geräten synchron angezeigt. Bearbeiten ist nicht während eines laufenden Rad-Drehs oder dessen Ergebnis möglich.
+- **Offline:** ⚙️ → „Schicksalsrad: Felder“ oder im Schicksalsrad auf „Rad-Felder bearbeiten“. Die Auswahl wird auf dem Handy gespeichert, auch für spätere lokale Partien.
+- Die sechs bisherigen Felder sind eine Vorlage und können per Knopf wieder eingesetzt werden. Längere Texte erscheinen nach dem Dreh vollständig.
+- Die exakten Standardtexte „Noch mal drehen“, „Wähle einen Mitspieler“ und „Mini-Challenge“ behalten ihre bisherige Spezialfunktion. Eigene Texte sind normale freiwillige Aktionen.
+- Das Challenge-Rad bei Countdown-Chaos/Risiko-Roulette verwendet weiterhin die von allen Spielern anonym eingereichten Challenges.
+
+Die Glücksrad-Felder werden auf demselben Gerät auch zwischen Online- und Offline-Modus übernommen, sofern der Online-Raum von dort aus erstellt wird. Bei Online-Räumen gelten die Rad-Felder für alle Mitspieler, solange der Raum besteht.
+
+
+## Version 2.3: Finger-Auswahl (offline)
+Unter „Offline spielen“ ist „🎯 Finger-Auswahl“ als sechster Modus verfügbar. Mehrere Finger gleichzeitig auflegen; 5, 7 oder 10 Sekunden wählen; die leuchtende Markierung springt zwischen den Fingern, bevor ein Finger zufällig ausgewählt wird. Der Modus benötigt keine Spielernamen. `finger.html` ist eine zusätzliche Datei und wird durch `sw.js` offline zwischengespeichert.
+
+
+## Version 2.4: Offline-Party-Awards und UI-Feinschliff
+In einer laufenden Offline-Partie öffnet 🏆 eine Statistikübersicht. Sie zeigt abgeschlossene Abstimmungen, Glücksrad-Drehungen, Roulette-Nieten, Countdown-Verlierer und Spieler-Awards. Die Daten bleiben lokal im Spielstand; sie werden beim Beenden der Partie gelöscht. Bestehende Sound-Einstellung und die fünf Spielmodi plus Finger-Auswahl bleiben erhalten. Die Oberfläche respektiert die Systemeinstellung „Bewegung reduzieren“. Online-Statistiken und umfassende Geräte-/Soundtests sind **nicht** Bestandteil dieser Version.
+
+
+## Version 2.5 – Sag’s anders! (Tabu) integriert
+
+Unter **Offline spielen** ist jetzt **🗣️ Sag’s anders! (Tabu)** auswählbar.
+Der Modus startet ohne Spielernamen in der Offline-Lobby. Er enthält das vollständig
+übernommene Tabu-Spiel aus dem hochgeladenen v4-Paket mit 633 Karten, 7 Kategorien,
+2–6 Teams, Countdown, Pausenfunktion, Punkten und Siegeranzeige.
+Der Zurück-Link führt zum Offline-Menü von Mitternachtswahl. Die Einstellungen
+des Tabu-Spiels bleiben in dessen eigenem lokalen Speicher erhalten.
+
+**Wichtig:** `tabu.html` ist eine neue Datei und muss zusammen mit allen
+anderen Dateien in das GitHub-Repository hochgeladen werden. Der bestehende
+Service Worker cached `/tabu.html` für Offline-Betrieb; kein separater Tabu-Service-Worker
+wird installiert. Nach dem Deployment online öffnen, vollständig laden lassen,
+dann im Flugmodus erneut öffnen und testen.
+
+Die Statistik der Haupt-App zählt Tabu-Runden nicht mit, da es ein eigenständiges
+Spielmodul ist.

@@ -1598,10 +1598,15 @@ const levels={
  dare16:[[6,7,9,12,13,16,17,18,19,22,25,32,34],[0,1,4,8,10,11,14,20,24,29,35,38,39]],
  dare18:[[4,10,12,16,21,22,23,24,25,26,28,29,31],[0,1,2,3,5,9,14,15,32,33,37,38,39]]
 }
-function todKey(kind,age){if(age==='warm')return kind+'Warm';return kind+(age==='all18'?'All':age==='hot'?'18':'16')}
+function todKey(kind,age){if(age==='warm')return kind+'Warm';return kind+(age==='all18'?'All':age==='hot'?'18':'Easy')}
 function tier(cat,i){
  if(cat.endsWith('Warm'))return 'soft'
+ if(cat.endsWith('Easy')){
+  const kind=cat.slice(0,-4)
+  return i>=tod[kind+'16'].length?'soft':tier(kind+'16',i)
+ }
  if(cat.endsWith('All')){
+  if(i>=tod[cat].length-tod[cat.slice(0,-3)+'Warm'].length)return 'soft'
   const kind=cat.slice(0,-3),split=tod[kind+'16'].length
   return i<split?tier(kind+'16',i):tier(kind+'18',i-split)
  }
@@ -2310,6 +2315,31 @@ for(const [m,values] of Object.entries(warm)){
   catalog.push({mode:isTod?'tod':m,tod:isTod,id,text,age:'16',tags:['warm',...(isTod?[m]:[]),...(sportCards.has(value)?['sport']:[])]})
  })
 }
+// Build mixed pools after all warm-up decks exist. Keep the original card references and IDs.
+for(const m of ['who','never','majority','chaos','roulette']){
+ const d=decks[m]
+ d.mix=[...new Set([...d.mix,...d.warm])]
+ d.all18=[...new Set([...d.mix,...d.hot])]
+ if(d.group)d.groups18=[...new Set([...d.group,...d.group18])]
+}
+for(const kind of ['truth','dare']){
+ tod[kind+'All'].push(...tod[kind+'Warm'])
+ tod[kind+'Easy']=[...tod[kind+'16'],...tod[kind+'Warm']]
+}
+function liked(m,pref=localPrefs()){
+ return (decks[m]?.all18||[]).filter(c=>pref?.ids?.has(byCard.get(c)))
+}
+function pinStars(game,pref=localPrefs()){
+ const bag=game.bag??={}
+ delete bag.pinned4
+ if(Party.special(game)||game.settings.cat!=='stars'||game.settings.source!=='auto')return ''
+ const items=liked(game.mode,pref)
+ const need=['roulette','chaos'].includes(game.mode)?12:Party.count(game)
+ if(items.length<need)return 'Markiere zuerst '+need+' passende Karten mit ★ oder wähle einen anderen Mix.'
+ bag.pinned4={mode:game.mode,items}
+ return ''
+}
+
 function preferences(raw){
  const ids=new Set(Array.isArray(raw?.ids)?raw.ids.slice(0,catalog.length).filter(x=>known.has(x)):[])
  const recent=new Map()
@@ -2321,7 +2351,7 @@ function preferences(raw){
 function localPrefs(){return globalThis.Decks?.local?.()}
 function draw(m,cat,n,bag,pref=localPrefs(),level){
  const d=decks[m]
- let subset=Object.hasOwn(d,cat)?d[cat]:d.mix
+ let subset=cat==='stars'&&bag?.pinned4?.mode===m?bag.pinned4.items:Object.hasOwn(d,cat)?d[cat]:d.mix
  const filtered=m==='tod'&&!cat.endsWith('Warm')&&['soft','mid','bold'].includes(level)
  if(filtered)subset=subset.filter((_,i)=>tier(cat,i)===level)
  if(!Number.isInteger(n)||n<0||n>subset.length)throw RangeError('Ungültige Kartenanzahl')
@@ -2343,7 +2373,8 @@ function draw(m,cat,n,bag,pref=localPrefs(),level){
    return picks
   }
  }
- const key=(m==='tod'&&cat.startsWith('truth')?'v216-':'v212-')+m+'-'+cat+(filtered?'-'+level:''), left=bag[key]??=[], result=[]
+ const key='v4-'+(m==='tod'&&cat.startsWith('truth')?'v216-':'v212-')+m+'-'+cat+(filtered?'-'+level:''), left=bag[key]??=[], result=[]
+ if(cat==='stars')left.length=0
  const seen=new Set()
  while(result.length<n){
    if(!left.length)left.push(...subset.map((_,i)=>i))
@@ -2365,7 +2396,7 @@ function wheel(items,mode,settings={},used=[],bag={},pref=localPrefs()){
  items.forEach(add)
  const cat=settings.source==='own'?'party':settings.cat||'mix'
  // Nach vielen Drehungen können weniger als zwölf ungezogene Karten bleiben.
- const pool=decks[mode][cat]||decks[mode].mix
+ const pool=cat==='stars'&&bag?.pinned4?.mode===mode?bag.pinned4.items:decks[mode][cat]||decks[mode].mix
  for(let i=0;i<32&&result.length<12;i++) add(draw(mode,cat,1,bag,pref)[0])
  if(result.length<12){
    const rest=draw(mode,cat,pool.length,bag,pref)
@@ -2381,7 +2412,7 @@ function wheel(items,mode,settings={},used=[],bag={},pref=localPrefs()){
 function fateSet(items,pref=localPrefs()){
  return items.length>=10?items:wheel(items,'fate',{},[],{},pref)
 }
-globalThis.Decks={sportCards,todKey,tier,draw,pools,wheel,fateSet,decks,catalog,preferences,todPick}
+globalThis.Decks={liked,pinStars,sportCards,todKey,tier,draw,pools,wheel,fateSet,decks,catalog,preferences,todPick}
 })()
 
 globalThis.Party={

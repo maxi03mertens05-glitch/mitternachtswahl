@@ -435,6 +435,131 @@ body:has(.mat4) .bar19{margin:5px 0}
 .mat4 .many4 .piece31:not(.rank31) small{bottom:3px}
 .mat4 .many4 .piece31:not(.rank31) strong{font-size:19px}
 .mat4 .hand31 .piece31[aria-pressed=true]:after{content:'✓';position:absolute;top:2px;right:4px;font-size:13px}
+</style><style>:root{color-scheme:dark;--tone:#ffda89}
+body{background:#100f23;background-image:radial-gradient(ellipse at 9% 0,color-mix(in srgb,var(--tone) 17%,transparent),transparent 54%),radial-gradient(ellipse at 95% 35%,#3f359d52,transparent 58%);background-attachment:fixed;min-height:100dvh;font:500 16px/1.36 system-ui,sans-serif}
+body main{padding:10px 13px max(16px,env(safe-area-inset-bottom));max-width:570px}
+body main>.top,body main>.brand{margin:0 0 7px;min-height:36px}
+body .brand,body .brand-title{font:850 15px/1.2 system-ui;letter-spacing:.01em}
+body .gear-btn{width:39px;height:39px;padding:0;border-radius:14px;font-size:19px}
+body button,body input,body select,body textarea{font-family:inherit;touch-action:manipulation}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--tone);outline-offset:3px}
+body .footer{font-size:12px;margin:17px auto 0;color:#b1aaca}
+#app .card:not(.mat4){background:linear-gradient(140deg,#282442ee,#191932f2);border:1px solid #ffffff25;border-radius:21px;padding:15px;margin:9px auto;box-shadow:0 8px 26px #05041926}
+#app .btn:not(.choice):not(.secondary):not(.danger-btn):not([style*="background"]){background:linear-gradient(110deg,var(--tone),color-mix(in srgb,var(--tone) 52%,#fff0c1));color:#17142b;border:none}
+#app .btn{font:750 16px/1.25 system-ui;min-height:46px;padding:12px;margin:7px 0;border-radius:15px;overflow-wrap:anywhere}
+#app .btn.secondary{border:1px solid #ffffff32;background:#ffffff0b}
+#app .tiny,#app .sub{line-height:1.35;color:#cdc8e2;margin:6px 0}
+#app .tiny{font-size:13px}
+#app .sub{font-size:15px}
+#app .eyebrow,.mwTag{color:var(--tone);letter-spacing:.1em;font-size:12px}
+#app .hero{font-size:clamp(28px,7vw,39px);line-height:1.08;letter-spacing:-.04em;margin:10px 0}
+#app .q,body[data-step=vote] #app h2,#app .mwPrompt{font:780 clamp(22px,6.1vw,30px)/1.16 system-ui;letter-spacing:-.025em;overflow-wrap:anywhere;margin:12px auto;text-wrap:pretty}
+#app .pill,#app .menu-button,#app .bar19 button,#app .topnav button{font:680 13px/1.2 system-ui;padding:8px 10px;border-radius:12px;min-height:36px}
+#app .head3,#app .bar19,#app .topnav{margin:4px 0;gap:6px}
+#app .head3 b{font-size:12px}
+#app .bar19 span{color:var(--tone);font-weight:750}
+#app .head3 .menu-button{border-color:#ffe3a65c}
+#app .topnav{flex-wrap:wrap}
+#app .home19 .cast19{max-width:min(61vw,30dvh,268px);margin:2px auto}
+#app .home19 .cast19 .av{height:auto;filter:drop-shadow(0 5px 8px #0005)}
+#app .count28{margin:0 auto 15px;padding:9px 5px;background:linear-gradient(105deg,#41234e80,#493b846b);border:1px solid #ffd69b44;max-width:396px;font-size:18px}
+#app .count28 .split28{font-size:12px;line-height:1.2;margin:6px auto 0}
+#app .home19 .choice-grid{display:grid;grid-template-columns:1fr;gap:10px;margin:16px 0 12px}
+#app .home19 .mode-card{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:14px;padding:15px;min-height:94px;text-align:left;border-radius:23px;background:linear-gradient(118deg,#193c49,#242040);border-color:#71efdc70;box-shadow:0 6px 26px #0002}
+#app .home19 .mode-card.online{background:linear-gradient(118deg,#55305a,#30244c);border-color:#ffb6d681}
+#app .mode-card .mode-arrow{display:block;color:white}
+#app .mode-card strong{font:800 21px/1.2 system-ui}
+#app .mode-card small{line-height:1.3}
+#app .mode-icon{width:53px;height:53px;display:grid;place-items:center;flex:none;color:#86f8e3;background:#ffffff0d;border-radius:18px}
+#app .mode-icon svg{width:42px}
+#app .online .mode-icon{color:#ffd39e}
+#app #mwHome{margin:9px 0}
+.game4{display:flex;align-items:center;gap:10px;padding:11px;width:100%;margin:8px 0;cursor:pointer;text-align:left;border-radius:19px;border:1px solid color-mix(in srgb,var(--tone) 54%,transparent);background:linear-gradient(110deg,color-mix(in srgb,var(--tone) 19%,#191832),#211d39);color:white}
+.game4:disabled{opacity:1;cursor:default}
+.game4 b{font-size:17px;line-height:1.15;display:block}
+.game4 small{display:block;margin-top:3px;line-height:1.3;color:#e3ddf2;font-size:12px}
+.game4 strong{font-size:13px;white-space:nowrap;margin-left:auto;color:var(--tone)}
+.pick40{background:#17152e;color:white;border:1px solid #857097;border-radius:25px;padding:15px;width:min(95vw,500px);max-width:96vw;max-height:92dvh;overscroll-behavior:contain}
+.pick40::backdrop{background:#080617cc;backdrop-filter:blur(5px)}
+.pick40 h2,.pick40 h3{margin:0;font:780 21px system-ui}
+.pick40 h3{font-size:13px;margin:13px 0 7px;letter-spacing:.04em;color:#e3d8ff}
+.pick40 .row{display:flex;justify-content:space-between;align-items:center}
+.tile40{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tile40 button{display:flex;gap:6px;align-items:center;border:1px solid #ffffff2d;background:color-mix(in srgb,var(--tile) 11%,#17152e);border-radius:16px;font:730 13px/1.16 system-ui;text-align:left;color:white;min-height:62px;padding:7px;overflow-wrap:anywhere;hyphens:auto}
+.tile40 button:first-child:nth-last-child(9){grid-column:span 2}
+.tile40 button[aria-pressed=true]{border:2px solid var(--tile);color:var(--tile);background:color-mix(in srgb,var(--tile) 20%,#17152e)}
+.tile40 svg{width:36px;height:38px}
+#app .lob19 .lobby-summary,#app .compact-card:not(.room-menu){padding:11px 13px;margin:7px auto;border-radius:17px}
+#app .lobby-summary h2,#app .compact-card h2,#app .choose40 h3{font:740 16px system-ui;margin:0}
+#app .invite40 .code{font:850 20px system-ui;letter-spacing:.06em}
+#app .invite40 .row{flex-wrap:wrap;gap:4px}
+#app .invite40 details.fold{margin:4px 0 0;padding:5px 0 0;border:0;background:none;color:#ffdd98}
+#app .lobby-summary .avatars{grid-template-columns:repeat(auto-fit,minmax(55px,1fr));gap:4px;margin:6px 0 0}
+#app .lobby-summary .person{font:650 11px/1.16 system-ui;padding:2px;border-radius:12px;background:#ffffff07;border:1px solid transparent}
+#app .lobby-summary .mine{border-color:var(--tone)}
+#app .lobby-summary .person .av{width:43px;height:43px}
+#app .lobby-summary .dot{display:none}
+#app .field,#app .mwPick{min-height:42px;font-size:16px;margin:4px 0;padding:9px 11px;border-radius:12px}
+#app .bar40,#app .tools40{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0}
+.bar40 select,.tools40 button,.link40,body .mwBtn.full40,.full40 summary{background:#ffffff09;color:#e5defb;border:1px solid #ffffff30;padding:8px 10px;min-height:37px;border-radius:12px;font:680 13px system-ui;cursor:pointer}
+.tools40 button{flex:1}
+#app .full40[open]{width:100%}
+#app .choose40{padding:12px}
+.seg40{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:7px 0}
+.seg40 button{padding:7px 2px;min-height:42px;line-height:1.2;border:1px solid #ffffff2b;border-radius:12px;font-size:13px;font-weight:700;color:white;background:#ffffff08;cursor:pointer}
+.seg40 button[aria-pressed=true]{background:var(--tone);color:#17132a}
+.seg40.cats40 button:not([aria-pressed=true]){background:#5e4d8c50}
+.seg40.other40{grid-template-columns:1fr 1fr}
+#app summary{cursor:pointer;line-height:1.35;font-size:14px;font-weight:710;color:#ffe1a4}
+#app details[data-fold4]{padding:6px 0}
+#app .action19{position:sticky;bottom:0;z-index:5;margin:0;padding:6px 0 max(6px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#100f23 35%)}
+#app .action19 .btn{margin:0;box-shadow:0 5px 20px #0006;min-height:49px}
+#app .votes40{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+#app .votes40 button.choice{display:flex;align-items:center;gap:6px;background:#ffffff09;color:white;border:1px solid #ffffff32;font-size:15px;line-height:1.1;margin:0;text-align:left;padding:5px 7px;min-height:49px}
+#app .votes40 button.choice:active{border-color:var(--tone);background:#ffffff22}
+#app .votes40 .av{flex:none;width:39px;height:39px}
+#app .votes40 i{font:800 16px system-ui;display:grid;place-items:center;border-radius:50%;background:var(--tone);color:#161431;width:30px;height:30px;flex:none}
+#app .votes40 button:nth-child(odd):last-child{grid-column:span 2}
+#app .option-card{border:1px solid #61e8da99;background:#214250;padding:15px;margin:10px 0}
+#app .option-card+.option-card{border-color:#bf97ff;background:#412c5b}
+#app .option-text{font-size:20px}
+#app .rail40{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;position:relative;scrollbar-width:thin;padding:2px}
+#app .rail40>span{min-width:115px;flex:1 0 33%}
+#app .rail40>span:has(em:not(:empty)){flex-basis:42%}
+#app .mat4 .btn{margin:3px 0}
+#app .wheel-wrap{width:min(100%,46dvh,400px);margin:12px auto 16px;filter:drop-shadow(0 4px 13px #b279ff66)}
+#app .mwBoard button:not(.open):not(:disabled){background:linear-gradient(145deg,#493450,#29233f);border-color:#ffcf6966;color:#ffdd99}
+#app .avPlace.p1 .av{filter:drop-shadow(0 1px 9px #ffd86679)}
+#app .avStage{padding:10px;margin:9px 0}
+#app .avStage .avPodium{margin-top:8px}
+#app .out3{padding:7px 10px;margin:6px auto;border-radius:13px}
+#app .out3 summary{font-size:13px}
+#app .card .btn[onclick="send('next')"],#app .card .btn[onclick="nextQuestion()"]{position:sticky;bottom:max(7px,env(safe-area-inset-bottom));z-index:4;box-shadow:0 3px 15px #10102398}
+@media(min-height:730px) and (prefers-reduced-motion:no-preference){html:not(.mwStill) .cast19 .av:nth-child(2){animation:float40 4s ease-in-out infinite}}
+@keyframes float40{50%{translate:0 -4px}}
+@media(max-height:720px),(max-width:360px){
+body main{padding:6px 9px 20px}#app .home19 .cast19{max-width:150px}
+#app .card:not(.mat4){padding:11px}
+#app .votes40 .av{height:31px;width:31px}
+#app .votes40 button.choice{min-height:43px;font-size:14px}
+#app .votes40{gap:5px}
+.tile40 button{padding:6px;font-size:12px;min-height:52px}
+.tile40 svg{width:30px}
+#app .home19 .mode-card{min-height:78px;padding:11px}
+#app .home19 .count28{margin-bottom:9px}
+}
+#app .head3{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center}
+#app .head3 .menu-button{font-size:12px;padding:7px;min-height:36px}
+#app .head3 b:empty{display:none}
+#app .head3 small{font-size:11px}
+#app #names{min-height:74px;height:80px;margin:2px 0}
+#app .choose40{padding:10px 12px;margin:6px auto}
+#app .choose40 p,#app .compact-card p.sub{margin:4px 0}
+#app .compact-card h2{font-size:18px;margin:0}
+#app .compact-card[data-fold4=wheel] summary{font-size:14px}
+#app .lob19 .lobby-summary{padding:8px}
+#app .bar19 span{font-size:14px}
+body[data-step=setup]:has(#names:focus) .action19{position:static!important}
 </style></head><body><div id="mwLaunch" hidden aria-hidden="true"><img src="/icon-192.png" width="136" height="136" alt="">MITTERNACHTSWAHL</div>
 <script>
 try{
@@ -443,7 +568,7 @@ try{
   sessionStorage.setItem('mw-launch','1')
  }
 }catch{}
-</script><main><div class="top"><div class="brand"><span class="spark">✦</span> MITTERNACHTSWAHL</div><button id="globalGear" type="button" class="gear-btn" onclick="toggleGlobalSettings()" aria-label="Einstellungen öffnen" aria-expanded="false" title="Einstellungen">⚙️</button></div><div id="globalSettings" class="settings-drawer" hidden></div><div id="connection" class="connection" role="status">📶 Verbindung unterbrochen – Wiederverbinden läuft …</div><div id="app"></div><div id="error" class="alert"></div><div class="footer">Mitternachtswahl 3.1 · Mitmachen ist freiwillig<span class="author27">Entwickelt von Maximilian Mertens</span></div></main><script src="/socket.io/socket.io.js"></script><script src="/deck.js"></script><script src="/kit.js"></script><script>
+</script><main><div class="top"><div class="brand"><span class="spark">✦</span> MITTERNACHTSWAHL</div><button id="globalGear" type="button" class="gear-btn" onclick="toggleGlobalSettings()" aria-label="Einstellungen öffnen" aria-expanded="false" title="Einstellungen">⚙️</button></div><div id="globalSettings" class="settings-drawer" hidden></div><div id="connection" class="connection" role="status">📶 Verbindung unterbrochen – Wiederverbinden läuft …</div><div id="app"></div><div id="error" class="alert"></div><div class="footer">Mitternachtswahl 4.0 · Mitmachen ist freiwillig<span class="author27">Entwickelt von Maximilian Mertens</span></div></main><script src="/socket.io/socket.io.js"></script><script src="/deck.js"></script><script src="/kit.js"></script><script>
 const socket=typeof io==='function'?io({autoConnect:navigator.onLine!==false}):{connected:false,on(){},emit(){}};window.addEventListener('online',()=>{if(!socket.connected)socket.connect?.()});const app=document.querySelector('#app'),error=document.querySelector('#error');let me=JSON.parse(localStorage.getItem('mw-session')||'null'),state=null,menuOpen=false,settingsOpen=false,onlineEntryOpen=new URLSearchParams(location.search).has('room'),fateEditorOpen=false,fateDraft=null;const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Faces=(()=>{
 const styles=[
@@ -628,7 +753,7 @@ function backToModeChoice(){onlineEntryOpen=false;settingsOpen=false;history.rep
 function welcome(){
  const code=invitation29();if(code!==null)return invitePage29(code);
  if(!onlineEntryOpen)return `<div class="home19"><div class="cast19" aria-hidden="true">${Faces.art([3,2,0,0,3,0,1,0,3,2])}${Faces.art([1,1,5,3,0,0,0,3,1,1])}${Faces.art([4,3,0,0,1,0,4,1,2,4])}</div><div class="count28"><div><strong>2.078</strong> Spielkarten</div>
-    <div class="split28"><span><b>1.395</b> Fragen, Aussagen<br> &amp; Aufgaben</span><span><b>683</b> Tabu-Begriffe</span></div></div><h1 class="hero choice-hero">Wie wollt ihr <span class="grad">spielen?</span></h1><p class="sub">8 Spiele · Party-Mix · 3 Online-Kartenspiele · 2 Offline-Extras</p><div class="choice-grid"><button type="button" class="mode-card online" onclick="chooseOnline()"><span class="mode-icon">🌐</span><span class="mode-detail"><strong>Online spielen</strong><small>Jeder mit eigenem Handy · 2–10 Personen · Raumcode</small></span><span class="mode-arrow">›</span></button><a class="mode-card" href="/offline.html"><span class="mode-icon">📱</span><span class="mode-detail"><strong>Ein Handy / Offline</strong><small>Handy weitergeben · 1–10 Personen · kein Raumcode</small></span><span class="mode-arrow">›</span></a></div><div id="mwHome"><span data-ready role="status">Offline-Speicher wird geprüft …</span><button type="button" data-install>App installieren</button><button type="button" id="mwUpdate" hidden>Neue Version laden ↻</button></div></div>`;
+    <div class="split28"><span><b>1.395</b> Fragen, Aussagen<br> &amp; Aufgaben</span><span><b>683</b> Tabu-Begriffe</span></div></div><h1 class="hero choice-hero">Wie wollt ihr <span class="grad">spielen?</span></h1><p class="sub">8 Partyspiele, 3 Kartenspiele und 2 Offline-Extras</p><div class="choice-grid"><button type="button" class="mode-card online" onclick="chooseOnline()"><span class="mode-icon"><svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="13" width="21" height="34" rx="6" transform="rotate(-12 16 30)"/><rect x="27" y="7" width="19" height="34" rx="6" transform="rotate(10 36 24)"/><path d="M12 7q8-7 16-3M15 11q5-4 10-3M16 40h4m12-5h4"/></svg></span><span class="mode-detail"><strong>Online spielen</strong><small>2–10 Personen · Jeder am eigenen Handy</small></span><span class="mode-arrow">›</span></button><a class="mode-card" href="/offline.html"><span class="mode-icon"><svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="3"><rect x="13" y="4" width="26" height="44" rx="7"/><path d="M22 42h8M26 13l3 8 7 3-7 3-3 8-3-8-7-3 7-3z"/></svg></span><span class="mode-detail"><strong>Ein Handy / Offline</strong><small>1–10 Personen · Ein Handy weitergeben</small></span><span class="mode-arrow">›</span></a></div><div id="mwHome"><span data-ready role="status">Offline-Speicher wird geprüft …</span><button type="button" data-install>App installieren</button><button type="button" id="mwUpdate" hidden>Neue Version laden ↻</button></div></div>`;
  return `<button type="button" class="back-link" onclick="backToModeChoice()">← Spielart auswählen</button><div class="eyebrow">🌐 Online mit mehreren Handys</div><h1 class="hero">Zusammen <span class="grad">spielen.</span></h1><div class="card"><label class="tiny" for="name">DEIN SPIELERNAME</label><input id="name" class="field" maxlength="24" placeholder="Dein Name" value="${esc(me?.name||'')}"><div style="margin-top:12px">${Faces.start()}</div><p class="tiny">Dein Name und deine Figur bleiben für alle Spiele im Raum.</p>${code?'<p class="eyebrow">DEINE EINLADUNG</p>':'<button class="btn" onclick="join(true)">✨ Raum erstellen</button><p class="tiny" style="text-align:center;margin:15px 0 7px">ODER EINEM RAUM BEITRETEN</p>'}<input id="roomcode" aria-label="Sechsstelliger Raumcode" class="field" maxlength="6" inputmode="numeric" placeholder="6-stelliger Raumcode" value="${esc(code)}"><button class="btn ${code?'':'secondary'}" onclick="join(false)">${code?'Raum beitreten':'Mit Code beitreten'} →</button></div><p class="choice-caption">Für das Online-Spiel brauchst du Internet.</p>`;
 }
 function toggleGlobalSettings(){settingsOpen=!settingsOpen;refreshGlobalSettings()}
@@ -777,12 +902,12 @@ const Night=(()=>{
   const s=state,r=s.role3,o=s.outcome3
   const hint=r?`<p class="tiny role3">${names[r.type]} · ${player(r.id)}</p>`:''
   const host=s.host?'<button class="menu-button" onclick="Night.panel()">Spielleitung</button>':''
-  const bar=`<div class="head3"><small id="ping3">${quality}</small><b id="timer3"></b>${host}</div>`
+  const bar=`<div class="head3"><small id="ping3">${quality}</small><b id="timer3"></b>${host}<button class="menu-button" aria-label="Party-Statistik" onclick="Kit.stats(state.stats,state.players)">🏆</button><button class="menu-button" onclick="toggleMenu()">☰ Raum</button></div>`
   const status=s.storeFail?'<p class="tiny">Spielstand konnte nicht gesichert werden.</p>':''
   const roleSettings=s.phase==='lobby'&&s.settings.chance?`<p class="tiny">Zufallsrollen · ${s.settings.chance} %</p>`:''
   if(!o||s.phase==='chaosReveal'||s.phase==='chaosWheel'||s.phase==='fateSpin')return bar+status+hint+roleSettings
   const group=(a,good)=>a.length?`<div class="${good?'good3':'bad3'}"><b>${good?'Gewonnen':'Verloren'}</b><div>${a.map(id=>`<span>${Faces.by(id,a.length<4?52:32,good?'yay':'sad')}${player(id)}</span>`).join('')}</div></div>`:''
-  return bar+status+hint+(o.wins.length||o.losses.length?`<div class="out3"><small>Abendwertung</small>${group(o.wins,true)}${group(o.losses,false)}${s.mode==='who'&&o.losses.length?'<small>Trinkaktion · 1 Schluck, wenn ihr möchtet</small>':''}</div>`:'')+(o.summary?highlight(s):'')
+  return bar+status+hint+(o.wins.length||o.losses.length?`<details class="out3" data-fold4="awards" ${s.phase==='cardsEnd'?'open':''}><summary>Abendwertung · ${o.wins.length} gewonnen · ${o.losses.length} verloren</summary>${group(o.wins,true)}${group(o.losses,false)}${s.mode==='who'&&o.losses.length?'<small>Trinkaktion · 1 Schluck, wenn ihr möchtet</small>':''}</details>`:'')+(o.summary?highlight(s):'')
  }
  let quality='Verbunden',skew=0,alarm='',last='',announced=''
  function now(){return Date.now()+skew}
@@ -801,6 +926,8 @@ const Night=(()=>{
   if(dialog.open&&((!s.host&&dialog.dataset.kind!=='device')||dialog.dataset.kind==='options'&&s.phase!=='lobby'))dialog.close()
   if(s.sync3&&s.sync3!==before?.sync3)notice('Spielstand neu abgeglichen.')
   if(s.paused)return
+  const rail=document.querySelector('.rail40'),active=rail?.querySelector('.lit31')
+  if(active)rail.scrollLeft=active.offsetLeft-(rail.clientWidth-active.offsetWidth)/2
   const own=s.acting===me.id||s.table?.can||s.table?.trade?.some(x=>x.a===me.id)
   const key=own?[s.phase,s.table?.rev,s.tod?.turn,s.chaosPasses,s.rouletteOpened?.length,s.fateTurn].join('/'):''
   if(own&&key!==last&&!enabled('silent')){Kit.buzz([75,40,75]);cue('turn');$('#timer3')?.classList.add('flash3')}
@@ -960,7 +1087,7 @@ function bus(cmd,target,i){send('cardMove',{cmd,target,i,rev:state.table.rev})}
   if(end)return header()+(r?Faces.podium(t.places.slice(0,3).map((id,i)=>({id,name:state.players.find(p=>p.id===id)?.name,votes:t.places.length-i})),'Platzierung'):'')+`<div class="card">${t.places[0]&&state.mode==='rang'?'':''}<div class="eyebrow">Runde ${state.round} · Ergebnis</div><h1 class="hero"><span class="grad">${who(t.places[0])}</span> gewinnt!</h1>${t.places.map((p,i)=>`<div class="row">${Faces.by(p,48)}<b>${i+1}. ${who(p)}</b> ${r?(i===0?'Präsident':i===t.places.length-1?'Arschloch':t.places.length>=5&&i===1?'Vizepräsident':t.places.length>=5&&i===t.places.length-2?'Vize-Arschloch':'Bürger'):''}</div>`).join('')}<div class="people31">${peoples}</div>${state.host?'<button class="btn" onclick="Tisch.act(\'again\')">Nächste Runde →</button>':'Die nächste Runde startet der Gastgeber.'}</div>`
   return header()+`<div class="card board31 mat4 ${r?'royal4':'cc'+t.color} ${changed?'deal3':''}">
   ${state.host?'':'<div class="eyebrow" style="margin:0 0 8px">'+modeName(state.mode)+'</div>'}
-  <div class="people31">${peoples}</div>
+  <div class="people31 rail40">${peoples}</div>
   <h2>${t.trade.length?'Kartentausch':t.turn===id?'Du bist dran':who(t.turn)+' ist dran'}</h2>
   <div class="arena4">
   ${r?'':`<div class="back4" aria-label="Nachziehstapel"><span>✦</span></div>`}
@@ -1000,19 +1127,18 @@ function resultInvite30(){
  ${qrCard()}<p class="tiny">Raum ${s.code} · Neue Gäste spielen ab der nächsten Runde mit. Öffne den Link für den Wiedereinstieg im selben Browser.</p>
  <button class="btn secondary" onclick="invite()">Einladungslink kopieren</button></details>`:'')
 }
-function header(){return `${Night.banner()}${Kit.banner(state)}<div class="row"><span class="pill">${state.phase==='lobby'?(state.host?'Gastgeber':'Lobby'):'Runde '+state.round+' · '+state.players.filter(p=>p.online).length+'/10'}</span><button class="menu-button" aria-label="Party-Statistik" onclick="Kit.stats(state.stats,state.players)">🏆</button><button class="menu-button" onclick="toggleMenu()">☰ Raum</button></div>${state.host&&state.phase!=='lobby'?`<div class="bar19"><span>${modeName(state.mode)}</span><button onclick="switchGame()">Spiel wechseln</button></div>`:''}${resultInvite30()}<div id="roomMenu"  class="card room-menu ${menuOpen?'':'hidden'}"><div class="row"><h2>Raumverwaltung</h2><button class="menu-button" onclick="toggleMenu()">✕</button></div><p class="tiny">Raumcode: ${state.code}</p><button class="btn secondary" onclick="invite()">🔗 Einladung kopieren</button><details class="fold"><summary>📷 QR-Code anzeigen</summary>${qrCard()}</details><button class="btn secondary" onclick="leaveRoom()">🚪 Raum verlassen</button>${state.host?`<button class="btn danger-btn" onclick="closeRoom()">🛑 Raum für alle schließen</button>`:''}</div>`}
+function header(){return `${Night.banner()}${Kit.banner(state)}${state.phase!=='lobby'?`<div class="bar19"><span>${modeName(state.mode)} · Runde ${state.round}</span>${state.host?'<button onclick="switchGame()">Spiel wechseln</button>':''}</div>`:''}${resultInvite30()}<div id="roomMenu"  class="card room-menu ${menuOpen?'':'hidden'}"><div class="row"><h2>Raumverwaltung</h2><button class="menu-button" onclick="toggleMenu()">✕</button></div><p class="tiny">Raumcode: ${state.code}</p><button class="btn secondary" onclick="invite()">🔗 Einladung kopieren</button><details class="fold"><summary>📷 QR-Code anzeigen</summary>${qrCard()}</details><button class="btn secondary" onclick="leaveRoom()">🚪 Raum verlassen</button>${state.host?`<button class="btn danger-btn" onclick="closeRoom()">🛑 Raum für alle schließen</button>`:''}</div>`}
 function lobby(){
  const n=state.players.filter(p=>p.online).length
  const games=['mix',...Party.modes],cards=Tisch.active()
  return `${header()}<div class="lob19">
- <div class="card lobby-summary"><div class="row"><div><div class="eyebrow">RAUMCODE</div><div class="code">${state.code}</div></div><button class="menu-button" onclick="invite()">Link kopieren</button></div>
- <details class="fold" id="inviteQR"><summary>QR-Code anzeigen</summary>${qrCard()}</details></div>
+ <div class="card lobby-summary invite40"><div class="row"><div class="code">${state.code}</div><button class="menu-button" onclick="invite()">Link kopieren</button>${Kit.display4()}</div>
+ <details class="fold" id="inviteQR"><summary>QR-Code zum Beitreten</summary>${qrCard()}</details></div>
  <div class="card lobby-summary"><div class="row"><h2>${n} von 10 online</h2><button class="avEdit" onclick="Faces.edit()">Figur ändern</button></div>${playerList()}
  ${state.host&&state.players.some(p=>!p.online)?`<button class="btn secondary" onclick="send('removeOffline')">Getrennte Spieler entfernen</button>`:''}</div>
- <div class="card lobby-summary"><div class="row"><h2>Spiel</h2>${state.host&&!cards?'<button class="menu-button" onclick="openGameSettings()">Einstellungen</button>':''}</div>
- ${state.host?`<select class="mwPick" aria-label="Spiel auswählen" onchange="send('mode',{mode:this.value})">${games.map(m=>`<option value="${m}" ${m===state.mode?'selected':''}>${modeName(m)}</option>`).join('')}<optgroup label="Kartenspiele · separat"><option value="farben" ${state.mode==='farben'?'selected':''}>🌈 Farbchaos</option><option value="rang" ${state.mode==='rang'?'selected':''}>♠ Arschloch</option><option value="bus" ${state.mode==='bus'?'selected':''}>🚌 Busfahrer</option></optgroup></select>`:`<p>${modeName(state.mode)}</p>`}</div>
- ${state.host?'<button class="btn secondary" onclick="Night.options()">Spieloptionen · Timer & Rollen</button>':''}
- ${cards?Tisch.settings():Kit.source(state.mode,state.settings,state.host)}
+ ${Kit.game4(state.mode,state.host)}
+  ${cards?Tisch.settings():Kit.source(state.mode,state.settings,state.host)}
+ ${state.host&&cards?`<div class="tools40">${!cards?'<button onclick="openGameSettings()">⚙ Spielzeiten</button>':''}<button onclick="Night.options()">Timer &amp; Rollen</button></div>`:''}
  ${cards?`<div class="action19">${state.host?`<button class="btn" onclick="send('start')" ${n<Tisch.min()?'disabled':''}>${n<Tisch.min()?'Mindestens '+Tisch.min()+' Personen':'Karten austeilen →'}</button>`:'Der Gastgeber teilt die Karten aus.'}</div></div>`:
  `<div class="action19">${state.host?`<button class="btn" onclick="Kit.tutorial(state.mode,()=>send('start'))" ${n<2?'disabled':''}>${n<2?'Warte auf Mitspieler …':'Runde starten →'}</button>`:'<p class="tiny">Der Gastgeber startet die Runde.</p>'}</div></div>`}`
 }
@@ -1023,15 +1149,15 @@ function submit(){
  const majority=state.mode==='majority', chaos=['chaos','roulette'].includes(state.mode);
  const fields=majority?`<label class="tiny" for="optionA">OPTION A</label><textarea id="optionA" class="field" rows="2" maxlength="140" placeholder="Ein Jahr ohne Handy leben" ${state.hasSubmitted?'disabled':''}></textarea><label class="tiny" for="optionB">OPTION B</label><textarea id="optionB" class="field" rows="2" maxlength="140" placeholder="Ein Jahr auf einer einsamen Insel leben" ${state.hasSubmitted?'disabled':''}></textarea>`:`<textarea id="question" class="field" rows="4" maxlength="${chaos?150:180}" placeholder="${state.mode==='never'?'Ich habe noch nie …':chaos?'Erzähle vom lustigsten Date':'Wer würde am ehesten im Knast landen?'}" ${state.hasSubmitted?'disabled':''}></textarea>`;
  const submitButton=majority?`<button class="btn" onclick="send('submit',{a:document.querySelector('#optionA').value,b:document.querySelector('#optionB').value})">A/B-Entscheidung anonym einreichen</button>`:`<button class="btn" onclick="send('submit',{text:document.querySelector('#question').value})">${chaos?'Challenge anonym einreichen':'Frage anonym einreichen'}</button>`;
- return `${header()}<div class="round-intro"><span class="eyebrow">✨ RUNDE ${state.round}</span><p>${state.round===1?'Die erste Runde beginnt!':'Neue Runde, neue Eingaben!'} ${state.active} ${state.active===1?'Person ist':'Personen sind'} diesmal dabei.</p></div>${modeBadge()}<h1 class="hero">${state.mode==='roulette'?'Wähle dein <span class="grad">Schicksal!</span>':chaos?'Drei, zwei, <span class="grad">Chaos!</span>':majority?'Zwei Wege. <span class="grad">Eine Wahl.</span>':'Zeit für eine <span class="grad">gute Frage.</span>'}</h1><div class="card"><span class="pill">✍️ ANONYM</span><h2 style="margin-top:18px">${chaos?'Welche Challenge soll ins Glücksrad?':majority?'Zwischen welchen Möglichkeiten sollen sich alle entscheiden?':'Was willst du wissen?'}</h2><p class="sub">${chaos?'Jeder schreibt anonym genau eine freiwillige, ungefährliche Aufgabe. Auf dem Glücksrad wird jede Challenge höchstens einmal gezogen.':majority?'Jeder schreibt anonym genau zwei unterschiedliche Alternativen: A und B.':'Jeder schreibt genau eine Frage. Niemand sieht, von wem sie kommt.'}</p>${state.hasSubmitted?'<p class="pill">✓ Eingabe abgegeben</p>':fields+Kit.suggest(state.mode,state.settings)+submitButton}<div class="bar"><span style="width:${100*state.submitted/Math.max(1,state.active)}%"></span></div><p class="tiny">${state.submitted} von ${state.active} ${chaos?'Challenges':majority?'Entscheidungspaaren':'Fragen'} eingereicht</p>${state.offlineActive?`<div class="warning">📶 ${state.offlineActive} Person(en) sind gerade offline. Ihre Eingaben können nach der Rückkehr fortgesetzt werden.${state.canSkipOffline?'<button class="btn secondary" onclick="send(\'skipOffline\')">Abwesende für diese Runde überspringen</button>':''}</div>`:''}</div><p class="sub">Sobald alle aktiven Spieler fertig sind, ${state.mode==='roulette'?'startet Risiko-Roulette automatisch.':chaos?'startet Countdown-Chaos automatisch.':'beginnt die erste Abstimmung automatisch.'}</p>`;
+ return `${header()}<div class="card"><span class="pill">✍️ ANONYM</span><h2 style="margin-top:18px">${chaos?'Welche Challenge soll ins Glücksrad?':majority?'Zwischen welchen Möglichkeiten sollen sich alle entscheiden?':'Was willst du wissen?'}</h2><p class="sub">${chaos?'Jeder schreibt anonym genau eine freiwillige, ungefährliche Aufgabe. Auf dem Glücksrad wird jede Challenge höchstens einmal gezogen.':majority?'Jeder schreibt anonym genau zwei unterschiedliche Alternativen: A und B.':'Jeder schreibt genau eine Frage. Niemand sieht, von wem sie kommt.'}</p>${state.hasSubmitted?'<p class="pill">✓ Eingabe abgegeben</p>':fields+Kit.suggest(state.mode,state.settings)+submitButton}<div class="bar"><span style="width:${100*state.submitted/Math.max(1,state.active)}%"></span></div><p class="tiny">${state.submitted} von ${state.active} ${chaos?'Challenges':majority?'Entscheidungspaaren':'Fragen'} eingereicht</p>${state.offlineActive?`<div class="warning">📶 ${state.offlineActive} Person(en) sind gerade offline. Ihre Eingaben können nach der Rückkehr fortgesetzt werden.${state.canSkipOffline?'<button class="btn secondary" onclick="send(\'skipOffline\')">Abwesende für diese Runde überspringen</button>':''}</div>`:''}</div><p class="sub">Sobald alle aktiven Spieler fertig sind, ${state.mode==='roulette'?'startet Risiko-Roulette automatisch.':chaos?'startet Countdown-Chaos automatisch.':'beginnt die erste Abstimmung automatisch.'}</p>`;
 }
 function voting(){if(state.mode==='never')return header()+Kit.neverVote(state)
  const isActive=state.players.some(p=>p.id===me?.id&&p.active),can=isActive&&!state.hasVoted;
  if(state.mode==='majority'){
    const opts=state.options||{a:'',b:''};
-   return `${header()}<div class="card"><div class="row"><span class="eyebrow">ENTSCHEIDUNG ${state.number} / ${state.total}</span><span class="pill">⏱ <span id="clock">--</span></span></div><h2 class="q">${esc(state.question)}</h2><p class="sub">Wähle die Möglichkeit, die du lieber nehmen würdest. Deine Entscheidung bleibt bis zur Auswertung geheim.</p>${[['A',opts.a],['B',opts.b]].map(([letter,text])=>`<button class="option-card" ${can?'':'disabled'} onclick="send('vote',{target:'${letter}'})"><span class="letter">OPTION ${letter}</span><span class="option-text">${esc(text)}</span></button>`).join('')}${can?`<button class="btn secondary" onclick="send('vote',{target:null})">Enthalten</button>`:''}<div class="bar"><span style="width:${100*state.voted/Math.max(1,state.active)}%"></span></div><p class="tiny">${isActive?(state.hasVoted?'✓ Stimme abgegeben · ':'Noch abstimmen · '):'👀 Du schaust diese Runde zu · '}${state.voted}/${state.active} Stimmen</p>${state.host?'<button class="btn secondary" onclick="send(\'finish\')">Abstimmung jetzt beenden</button>':''}</div>`;
+   return `${header()}<div class="card"><div class="row"><span class="eyebrow">ENTSCHEIDUNG ${state.number} / ${state.total}</span><span class="pill">⏱ <span id="clock">--</span></span></div><h2 class="q">${esc(state.question)}</h2><p class="sub">Tippe auf A oder B. Die Mehrheit gewinnt.</p>${[['A',opts.a],['B',opts.b]].map(([letter,text])=>`<button class="option-card" ${can?'':'disabled'} onclick="send('vote',{target:'${letter}'})"><span class="letter">OPTION ${letter}</span><span class="option-text">${esc(text)}</span></button>`).join('')}${can?`<button class="btn secondary" onclick="send('vote',{target:null})">Enthalten</button>`:''}<div class="bar"><span style="width:${100*state.voted/Math.max(1,state.active)}%"></span></div><p class="tiny">${isActive?(state.hasVoted?'✓ Stimme abgegeben · Noch '+(state.active-state.voted)+' fehlen':'Noch abstimmen · '+state.voted+'/'+state.active):'Du schaust zu · '+state.voted+'/'+state.active}</p>${state.host?'<button class="btn secondary" onclick="send(\'finish\')">Abstimmung jetzt beenden</button>':''}</div>`;
  }
- return `${header()}<div class="card"><div class="row"><span class="eyebrow">${state.phase==='tievote'?'STICHWAHL':`FRAGE ${state.number} / ${state.total}`}</span><span class="pill">⏱ <span id="clock">--</span></span></div><h2 class="q">${esc(state.question)}</h2><p class="tiny">${state.phase==='tievote'?'Nur die Gleichplatzierten stehen zur Wahl.':'Wer passt am besten zu dieser Frage?'}</p>${state.players.filter(p=>state.phase!=='tievote'||state.tie.includes(p.id)).filter(p=>p.active).map(p=>`<button class="btn choice" ${can?'':'disabled'} onclick="send('vote',{target:'${p.id}'})">${Faces.by(p.id,45)} ${esc(p.name)}</button>`).join('')}${can?`<button class="btn secondary" onclick="send('vote',{target:null})">Enthalten</button>`:''}<div class="bar"><span style="width:${100*state.voted/Math.max(1,state.active)}%"></span></div><p class="tiny">${isActive?(state.hasVoted?'✓ Stimme abgegeben · ':'Noch abstimmen · '):'👀 Du schaust diese Runde zu · '}${state.voted}/${state.active} Stimmen</p>${state.host?'<button class="btn secondary" onclick="send(\'finish\')">Abstimmung jetzt beenden</button>':''}</div>`;
+ return `${header()}<div class="card"><div class="row"><span class="eyebrow">${state.phase==='tievote'?'STICHWAHL':`FRAGE ${state.number} / ${state.total}`}</span><span class="pill">⏱ <span id="clock">--</span></span></div><h2 class="q">${esc(state.question)}</h2><p class="tiny">${state.phase==='tievote'?'Nur die Gleichplatzierten stehen zur Wahl.':'Wer passt am besten zu dieser Frage?'}</p><div class="votes40">${state.players.filter(p=>state.phase!=='tievote'||state.tie.includes(p.id)).filter(p=>p.active).map(p=>`<button class="btn choice" ${can?'':'disabled'} onclick="send('vote',{target:'${p.id}'})">${Faces.by(p.id,44)}<b>${esc(p.name)}</b></button>`).join('')}</div>${can?`<button class="btn secondary" onclick="send('vote',{target:null})">Enthalten</button>`:''}<div class="bar"><span style="width:${100*state.voted/Math.max(1,state.active)}%"></span></div><p class="tiny">${isActive?(state.hasVoted?'✓ Stimme abgegeben · Noch '+(state.active-state.voted)+' fehlen':'Noch abstimmen · '+state.voted+'/'+state.active):'Du schaust zu · '+state.voted+'/'+state.active}</p>${state.host?'<button class="btn secondary" onclick="send(\'finish\')">Abstimmung jetzt beenden</button>':''}</div>`;
 }
 function nextLabel(){if(state.mixing&&!state.upcoming)return "Weiter →";if(state.mixing&&state.number>=state.total)return 'Weiter zu '+modeName(state.upcoming)+' →';return state.number>=state.total?(state.nextMode==='majority'?`✨ Neue Entscheidungen – Runde ${state.round+1} →`:['chaos','roulette'].includes(state.nextMode)?`🎡 Neue Challenges – Runde ${state.round+1} →`:`✨ Neue Fragen – Runde ${state.round+1} →`):state.mode==='majority'?'Nächste Entscheidung →':'Nächste Frage →'}
 function majorityResult(){
@@ -1060,7 +1186,7 @@ function results(){if(state.mode==='never')return header()+Kit.neverResult(state
     const rankClass=hasVotes&&rank<=3?`rank-${rank}`:'';
     return `<div class="result result-entry" style="--delay:${.25+i*.18}s"><div class="row result-row"><div class="result-person"><span class="rank-pill ${rankClass}" aria-label="${hasVotes?rank+'. Platz':'Keine Platzierung'}">${label}</span>${Faces.by(player.id,32)}<b>${esc(player.name)}</b></div><b class="result-votes">${player.votes} ${player.votes===1?'Stimme':'Stimmen'}</b></div><div class="bar"><span style="width:${player.votes/max*100}%"></span></div></div>`;
   }).join('');
-  return `${header()}<div class="card"><span class="eyebrow">AUSWERTUNG · FRAGE ${state.number}/${state.total}</span><h2 class="q">${esc(state.question)}</h2>${Faces.podium(list,'Am häufigsten gewählt','shock')}${isTie||!hasVotes?spotlight:''}${placements}<p class="rank-note">${hasVotes?'Gleich viele Stimmen = gleicher Platz.':'Keine Stimme abgegeben – daher keine Platzierungen.'}</p><p class="pill result-status">${isTie?'⚡ Stichentscheid notwendig':'✨ Ergebnis steht fest'}</p>${state.host?`<button class="btn" onclick="send('next')">${isTie?'⚡ Gleichstand auflösen':nextLabel()}</button>`:'<p class="sub">Warte auf den Gastgeber …</p>'}</div>`;
+  return `${header()}<div class="card"><span class="eyebrow">AUSWERTUNG · FRAGE ${state.number}/${state.total}</span><h2 class="q">${esc(state.question)}</h2>${Faces.podium(list,'Am häufigsten gewählt','shock')}${isTie||!hasVotes?spotlight:''}<details data-fold4="ranks"><summary>Alle Platzierungen anzeigen</summary>${placements}<p class="rank-note">${hasVotes?'Gleich viele Stimmen = gleicher Platz.':'Keine Stimme abgegeben – daher keine Platzierungen.'}</p></details><p class="pill result-status">${isTie?'⚡ Stichentscheid notwendig':'✨ Ergebnis steht fest'}</p>${state.host?`<button class="btn" onclick="send('next')">${isTie?'⚡ Gleichstand auflösen':nextLabel()}</button>`:'<p class="sub">Warte auf den Gastgeber …</p>'}</div>`;
 }
 function rps(){let names=state.players.filter(p=>state.rpsPlayers.includes(p.id)).map(p=>Faces.by(p.id,58)+' '+esc(p.name)).join(' · ');let playing=state.rpsPlayers.includes(me?.id);return `${header()}<div class="card"><span class="eyebrow">SCHNICK · SCHNACK · SCHNUCK</span><h1 class="hero">Das <span class="grad">Duell!</span></h1><p class="sub">${names}</p><div class="count" id="clock">${state.rpsDuration}</div><p class="tiny">Alle sehen den Countdown und wer gewählt hat. Die Zeichen bleiben geheim.</p><div class="avatars">${state.players.filter(p=>state.rpsPlayers.includes(p.id)).map(p=>`<div class="person">${(state.rpsReady||[]).includes(p.id)?'✅':'⏳'} ${esc(p.name)}</div>`).join('')}</div>${playing&&!state.choice?`<div class="setting">${[['stein','✊'],['schere','✌️'],['papier','✋']].map(([m,e])=>`<button class="btn secondary" onclick="send('rps',{move:'${m}'})"><span class="move">${e}</span><br>${m}</button>`).join('')}</div>`: `<div class="status">${playing?'✓ Deine Wahl ist gespeichert.':'👀 Du schaust live zu.'}</div>`}</div>`}
 function labelById(id){return state.players.find(p=>p.id===id)?.name||'Spieler'}
@@ -1121,7 +1247,7 @@ function toggleAudio(){Kit.toggle()}
 socket.on('reaction',Kit.showReact)
 function wheelSvg(items){
  const size=items.length;if(!size)return '';
- const colors=['#d96f80','#7e72bd','#db9f53','#5699a7','#74a779','#bf80c1','#b88955','#d57696','#6c89c7','#c88a79'];
+ const colors=['#a33376','#4951ba','#006f82','#985119','#6d38b4','#177159','#b23552','#335bad','#8c3d95','#176979','#9e4b26','#5b3eaf'];
  const r=146,c=160,ns=2*Math.PI/size;
  const wedges=size===1?`<circle cx="160" cy="160" r="146" fill="#d96f80"/><text x="160" y="69" text-anchor="middle" fill="white" font-size="14" font-weight="800">${esc(items[0].length>19?items[0].slice(0,18)+'…':items[0])}</text>`:items.map((item,i)=>{
   const a=-Math.PI/2+i*ns,b=a+ns;
@@ -1206,6 +1332,9 @@ function soundForTransition(old,s){
  else if(s.phase==='lobby'&&s.nextMode!==old.nextMode)cue('turn');
 }
 function render(){
+ const folds=[...document.querySelectorAll('details[data-fold4][open]')].map(e=>e.dataset.fold4)
+ Kit.theme4(state)
+ 
   // Echtzeit-Updates (z.B. jemand reicht eine Frage ein) dürfen deinen Entwurf nicht löschen.
   const wheelPref=document.querySelector('#mwWheelKeep')?.checked;
   const show25=document.querySelector('[data-options25]')?.open,amount25=document.querySelector('[data-amount25]')?.open
@@ -1226,7 +1355,7 @@ function render(){
   }
   refreshGlobalSettings();
   if(wheelPref!==undefined&&document.querySelector('#mwWheelKeep'))document.querySelector('#mwWheelKeep').checked=wheelPref;
-  if(show25&&document.querySelector('[data-options25]'))document.querySelector('[data-options25]').open=true
+  for(const e of document.querySelectorAll('details[data-fold4]'))if(folds.includes(e.dataset.fold4))e.open=true; if(show25&&document.querySelector('[data-options25]'))document.querySelector('[data-options25]').open=true
   if(amount25&&document.querySelector('[data-amount25]'))document.querySelector('[data-amount25]').open=true
   if(qrOpen&&document.querySelector('#inviteQR'))document.querySelector('#inviteQR').open=true
   if(field&&state.phase==='submit'&&!state.hasSubmitted){

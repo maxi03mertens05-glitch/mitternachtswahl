@@ -1073,7 +1073,7 @@ io.on('connection', socket => {
         rpsReveal: [], rpsWinners: [], rpsLosers: [], rpsTarget: null,
         resolution: null, deadline: null, timer: null,
         hostOfflineAt: null, hostRecoveryTimer: null,
-        settings: { source:'own',cat:'mix',seconds: 30, rpsSeconds: 20 }
+        settings: { source:'auto',cat:'mix',seconds: 30, rpsSeconds: 20 }
       };
       rooms.set(code, room);
     } else room = rooms.get(code);
@@ -1176,7 +1176,7 @@ io.on('connection', socket => {
     if (!['bus','farben','rang','duel','never','who', 'majority', 'chaos', 'roulette', 'fate','tod','mix'].includes(data.mode)) throw Error('Ungültiger Spielmodus.');
     if(data.mode==='mix'&&room.phase!=='lobby')throw Error('Party-Mix bitte in der Lobby auswählen.')
     room.mixing=false;room.mixQueue=[]
-    if(room.nextMode!==data.mode&&room.phase==='lobby')room.settings.cat='mix'
+    if(room.nextMode!==data.mode&&(room.phase==='lobby'||room.phase==='submit'&&!room.questions.size||room.phase==='fateReady'&&!room.fateTurns))room.settings.cat='mix'
     room.nextMode = data.mode;
     // Vor Spielbeginn oder vor der ersten Frage der Runde direkt umschalten.
     // Sobald jemand etwas eingereicht hat, bleibt diese Runde unverändert.
@@ -1228,11 +1228,12 @@ io.on('connection', socket => {
       else throw Error('Bitte mindestens zwei verschiedene Spiele wählen.')
       return
     }
-    if (['own','auto','both'].includes(data.source)||['mix','party','flirt','hot','group','group18','solo18','all18','warm'].includes(data.cat)){
+    if (['own','auto','both'].includes(data.source)||['mix','party','flirt','hot','group','group18','solo18','all18','warm','groups18','stars'].includes(data.cat)){
       if(room.phase!=='lobby')throw Error('Inhalte bitte vor dem Start wählen.')
-      if(['own','auto','both'].includes(data.source)){room.settings.source=data.source;if(data.source==='own')room.settings.cat='mix'}
+      if(['own','auto','both'].includes(data.source)){room.settings.source=data.source;if(data.source==='own'||room.settings.cat==='stars')room.settings.cat='mix'}
       else {
-        if(['group','group18','solo18'].includes(data.cat)&&!['chaos','roulette'].includes(room.mode))throw Error('Nur für das Aufgabenrad.')
+        if(['group','group18','solo18','groups18'].includes(data.cat)&&!['chaos','roulette'].includes(room.mode))throw Error('Nur für das Aufgabenrad.')
+        if(data.cat==='stars'&&(room.settings.source!=='auto'||!['who','never','majority','chaos','roulette'].includes(room.mode)))throw Error('Favoriten nur bei zufälliger Auswahl.')
         room.settings.cat=data.cat;if(data.cat==='warm'&&['chaos','roulette'].includes(room.mode))room.settings.penaltyWheel='task'
       }
     } else if (Object.hasOwn(data, 'rpsSeconds')) {
@@ -1254,6 +1255,8 @@ io.on('connection', socket => {
     if (room.phase !== 'lobby') throw Error('Runde läuft bereits.');
     if(Cards31.cardMode(room.mode))return Cards31.dealCards(room)
     if(data.stars)room.starPrefs=Decks.preferences(data.stars);
+    const warning=Decks.pinStars(room,room.starPrefs)
+    if(warning)throw Error(warning)
     room.active = [...room.players.values()].filter(p => p.online).map(p => p.id);
     if (room.active.length < 2) throw Error('Mindestens zwei verbundene Spieler nötig.');
     room.questions.clear();

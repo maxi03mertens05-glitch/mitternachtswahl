@@ -1473,6 +1473,1283 @@ const neverCards={
   ]
 }
 const decks={never:build(neverCards),drink:{mix:drink},who:build(cards.who),majority:build(cards.majority),chaos:shared,roulette:shared,fate:{mix:cards.fate}}
+// 4.5 – Die Aufgaben teilen sich eine Favoriten-ID mit den Aufgabenrädern.
+const newDares45=[
+  "Frag eine Person hier, ob sie dich küssen möchte. Nur bei zwei klaren Ja entscheidet ihr gemeinsam, wo. Sonst passt ihr.",
+  "Wenn ihr beide möchtet, haltet 20 Sekunden Händchen und sagt euch dabei, was euch am anderen als Erstes aufgefallen ist.",
+  "Such dir ein freiwilliges Gegenüber. Schaut euch 15 Sekunden in die Augen und sagt dann gleichzeitig „Date“ oder „Freundschaft“.",
+  "Flüstere einer Person, die vorher zugestimmt hat, den Satz ins Ohr, mit dem du sie zu einem zweiten Date einladen würdest.",
+  "Frag jemanden hier nach einem Handkuss. Wenn ihr beide Lust habt, gib ihn so feierlich, als wäre der ganze Raum euer Publikum.",
+  "Spielt zu zweit eine Begegnung an der Hotelbar. Ihr habt beide ein Zimmer und nur drei Sätze Zeit, einander neugierig zu machen.",
+  "Sag einer freiwilligen Person, was an ihr dir bei einem Date den Mut zum ersten Schritt geben würde.",
+  "Wenn ihr beide ausdrücklich möchtet, gebt euch einen kurzen Kuss auf die Wange. Erzählt danach, wer zuerst nervös wurde.",
+  "Tanze mit einer freiwilligen Person 20 Sekunden langsam zu einem imaginären Song. Vereinbart vorher, wie nah ihr euch kommen möchtet.",
+  "Frage eine Person, ob du ihr einen Kuss auf den Hals geben darfst. Nur wenn ihr beide ausdrücklich Ja sagt, macht ihr es.",
+  "Spielt zu zweit den Augenblick vor einem ersten Kuss. Die Szene endet einen Atemzug davor, ganz ohne Berührung.",
+  "Lass eine freiwillige Person entscheiden, ob du ihr eine romantische oder eine freche Liebeserklärung improvisierst.",
+  "Bitte jemanden um ein beliebiges Alltagswort. Bau es in eine Einladung ein, die eindeutig nach mehr als Kaffee klingt.",
+  "Setz dich einer freiwilligen Person gegenüber. Verführe sie 15 Sekunden lang nur mit Blicken, ohne etwas zu sagen.",
+  "Wenn ihr beide möchtet, legt die Handflächen aneinander. Einer führt 15 Sekunden lang die Bewegung, der andere folgt.",
+  "Führe mit jemandem aus der Runde ein fiktives Telefonat nach einem One-Night-Stand. Ihr wollt beide ein Wiedersehen, aber niemand will zuerst fragen.",
+  "Frag eine freiwillige Person, ob sie lieber ein ehrliches oder ein gewagtes Kompliment hören möchte. Liefere genau das.",
+  "Spielt zwei Ex-Partner, die sich nach Jahren in einer Bar treffen. Lass mit einem einzigen Satz die alte Spannung zurückkommen.",
+  "Sag einer freiwilligen Person direkt, was du an ihrer Art zu flirten gefährlich attraktiv findest.",
+  "Wenn ihr beide Lust darauf habt, lehnt eure Stirnen 10 Sekunden aneinander. Danach verrätst du, was du in dem Moment sagen wolltest.",
+  "Lass eine freiwillige Person einen Satz für ein erstes Date anfangen. Beende ihn so, dass daraus eine Einladung zum Übernachten wird.",
+  "Erfinde mit jemandem hier ein diskretes Zeichen für „Ich will mit dir allein sein“. Zeigt es der Runde, ohne es zu erklären.",
+  "Wenn ihr beide zustimmt, gib einer Person einen kurzen Kuss auf die Stirn und sag ihr etwas, das du an ihr wirklich schätzt.",
+  "Bitte jemanden, dir eine harmlose Frage zu stellen. Antworte zuerst ganz sachlich und dann so, als würdest du mitten in einem heißen Flirt stecken.",
+  "Spielt eine Abschiedsszene an der Haustür. Dein Gegenüber darf nur „Gute Nacht“ sagen. Versuch mit Worten, das Date zu verlängern.",
+  "Mach einer freiwilligen Person ein Kompliment, das du dich beim ersten Treffen nie getraut hättest. Beginne mit „Was du damals nicht wusstest …“.",
+  "Lass die Runde zwischen „verbotene Liebe“ und „heimliche Affäre“ wählen. Spiel mit einem Freiwilligen die ersten 20 Sekunden der Wiedersehensszene.",
+  "Wenn ihr beide ausdrücklich wollt, tauscht einen kurzen Kuss auf die Lippen. Ihr könnt jederzeit ohne Erklärung passen.",
+  "Spielt zu zweit eine Verhandlung über eine Freundschaft plus. Jede Person nennt eine verlockende Idee und eine feste Grenze.",
+  "Such dir ein freiwilliges Gegenüber und sag dreimal „Bleib noch“. Einmal schüchtern, einmal selbstbewusst und einmal so, als wäre es eure letzte Nacht.",
+  "Bitte eine Person um Erlaubnis, ihr 15 Sekunden die Schultern zu massieren. Frag dabei nach, ob der Druck angenehm ist.",
+  "Lass dir von einer Person einen fiktiven Treffpunkt nennen. Beschreibe ihr, wie du sie dort ohne ein einziges Wort anflirten würdest.",
+  "Lass jemanden hier den Satz „Wenn wir beide heute Single wären …“ beginnen. Ergänze eine freche, ausdrücklich erfundene Fortsetzung.",
+  "Wenn ihr möchtet, stellt euch Rücken an Rücken. Dreht euch gleichzeitig um und sagt, womit die andere Person euch bei einem Date verführen könnte.",
+  "Wählt zu zweit einen Satz, den ihr beide bei einem Date hören wollt. Sagt ihn euch abwechselnd so, dass die andere Person Gänsehaut bekommt.",
+  "Sprich eine spontane Nachricht für einen fiktiven Late-Night-Flirt. Du hast 15 Sekunden und darfst weder „Bett“ noch „Sex“ sagen. Nimm nichts auf.",
+  "Formuliere deinen ehrlichsten Wunsch fürs Schlafzimmer in genau sieben Wörtern.",
+  "Erfinde eine Kontaktanzeige für eine einzige Nacht, in der du eine Vorliebe und eine klare Grenze nennst.",
+  "Lies „Die Zimmerkarte steckt in meiner Jackentasche“ so vor, als wäre es der heißeste Satz eines Erotikromans.",
+  "Zeig 10 Sekunden lang, wie du von der anderen Seite einer Bar aus jemanden auf dich aufmerksam machst. Bleib dabei auf deinem Platz.",
+  "Erzähle eine erfundene Hotelgeschichte in drei Sätzen. Der erste beginnt mit „Es gab nur ein Handtuch“.",
+  "Mach aus „Ich habe morgen früh einen Termin“ eine verführerische Einladung für heute Nacht.",
+  "Gib einen 20 Sekunden langen Crashkurs darüber, wie man dich küsst, ohne jemanden zu berühren.",
+  "Erfinde zwei harmlose und eine gewagte Erklärung dafür, warum deine Kleidung im Wohnzimmer liegt. Lass die anderen deine Lieblingsversion erraten.",
+  "Vervollständige spontan „Ich verliere jede Selbstbeherrschung, wenn …“ und „Ich bin sofort raus, wenn …“.",
+  "Stell dir vor, dein letzter Flirt schickt um zwei Uhr nachts nur ein Fragezeichen. Sprich deine mutigste Antwort laut aus.",
+  "Beschreibe dein ideales Vorspiel mit drei Geräuschen aus dem Alltag. Erkläre danach genau eines davon.",
+  "Verkaufe der Runde in 15 Sekunden eine gewöhnliche Schlafmaske als das aufregendste Accessoire für ein Date.",
+  "Halte einen kurzen Toast auf die Person, die du nach einer einzigen Nacht nie wieder gesehen hast. Lass den Namen weg oder erfinde die Geschichte.",
+  "Sprich den ersten und den letzten Satz eines fiktiven Gesprächs am Morgen nach einer heimlichen Affäre. Die Mitte bleibt euer Geheimnis."
+]
+shared.group18.push(...newDares45.slice(0,35))
+shared.solo18.push(...newDares45.slice(35))
+shared.hot.push(...newDares45)
+const adult46={
+ "who": [
+  "Wer würde eher beim ersten Date schon den nächsten Morgen zu zweit planen?",
+  "Wer würde eher hier heimlich auf einen Mitternachtskuss hoffen?",
+  "Wer würde eher eine Freundschaft plus mit einem Liebesbrief beenden?",
+  "Wer würde eher aus Versehen zwei Dates in dieselbe Bar bestellen?",
+  "Wer würde eher nach einer Trennung zuerst die gemeinsame Playlist vermissen?",
+  "Wer würde eher für einen Flirt in den falschen Zug steigen?",
+  "Wer würde eher eine frühere Affäre bei einer Hochzeit wiedersehen?",
+  "Wer würde eher nach einem heißen Kuss nach dem Vornamen fragen?",
+  "Wer würde eher für ein Date eine Hotelsuite buchen und dann dort allein frühstücken?",
+  "Wer würde eher bei einer Wohnungsbesichtigung mit der Maklerin oder dem Makler flirten?",
+  "Wer würde eher einen Korb mit einer richtig guten Pointe quittieren?",
+  "Wer würde eher sich extra für den Paketboten schick machen?",
+  "Wer würde eher auf einem Festival die Liebe des Lebens finden und die Nummer verlieren?",
+  "Wer würde eher beim Speed-Dating die Moderation anflirten?",
+  "Wer würde eher eine Woche Urlaub mit einem Urlaubsflirt verlängern?",
+  "Wer würde eher mit dem eigenen Ex ein Datingprofil für den Neustart erstellen?",
+  "Wer würde eher im Aufzug den Mut für eine Einladung zum Date finden?",
+  "Wer würde eher das Datum des Jahrestags mit dem Geburtstag des Ex verwechseln?",
+  "Wer würde eher auf der Silvesterparty eine geheime Beziehung öffentlich machen?",
+  "Wer würde eher in der Sauna einen alten Tinder-Match treffen?",
+  "Wer würde eher einen erotischen Roman unter einem Pseudonym veröffentlichen?",
+  "Wer würde eher beim ersten Treffen nach der Vorstellung von Treue fragen?",
+  "Wer würde eher eine offene Beziehung vorschlagen und selbst zuerst eifersüchtig werden?",
+  "Wer würde eher sich nach einem One-Night-Stand in die Mitbewohnerin verlieben?",
+  "Wer würde eher für ein Date einen Tanzkurs besuchen und mit der Tanzlehrerin ausgehen?",
+  "Wer würde eher den eigenen Flirt an die beste Freundin vermitteln?",
+  "Wer würde eher einen heißen Chat wegen schlechter Rechtschreibung beenden?",
+  "Wer würde eher mit einem sinnlichen Foto den falschen Eindruck vom eigenen Aufräumtalent vermitteln?",
+  "Wer würde eher einen Flirt durch eine zu ehrliche Sprachnachricht retten?",
+  "Wer würde eher aus einem harmlosen Spieleabend ein Doppeldate machen?",
+  "Wer würde eher vor dem ersten Kuss die Brille abnehmen und dann nichts mehr sehen?",
+  "Wer würde eher ein Date ausgerechnet am Valentinstag absagen?",
+  "Wer würde eher beim ersten gemeinsamen Frühstück die Eltern des Dates kennenlernen?",
+  "Wer würde eher ein altes Match an der Stimme im Podcast erkennen?",
+  "Wer würde eher eine Nacht im Hotel nur wegen der riesigen Badewanne buchen?",
+  "Wer würde eher sich von einem einzigen intensiven Blick aus dem Konzept bringen lassen?",
+  "Wer würde eher mit jemandem aus dieser Runde einen Paartanz lernen wollen?",
+  "Wer würde eher in einer Bar so tun, als würde man den eigenen Partner gerade erst kennenlernen?",
+  "Wer würde eher eine Verlobung länger geheim halten als eine Affäre?",
+  "Wer würde eher nach einem missglückten Flirt noch am selben Abend einen zweiten Versuch wagen?",
+  "Wer würde eher einen Kuss im Regen romantisch finden, bis die Frisur ruiniert ist?",
+  "Wer würde eher hier eine Person mit einem einzigen Satz zum Erröten bringen?",
+  "Wer würde eher die anziehendste Person im Raum beim Abschied um ein Date bitten?",
+  "Wer würde eher bei einer gemeinsamen Reise absichtlich das Zimmer mit einem Doppelbett buchen?",
+  "Wer würde eher beim Dating jemanden wegen des Parfüms wiedererkennen?",
+  "Wer würde eher nach einer gemeinsamen Nacht ein ausführliches Feedbackgespräch anfangen?",
+  "Wer würde eher ausgerechnet beim Dirty Talk einen Lachanfall bekommen?",
+  "Wer würde eher einen intimen Wunsch zuerst in einer Textnachricht formulieren?",
+  "Wer würde eher eine Einladung zum Kaffee um zwei Uhr nachts wörtlich nehmen?",
+  "Wer würde eher eine Affäre beenden, weil der Sex gut und die Gespräche schlecht sind?",
+  "Wer würde eher den eigenen Partner mit einem privaten Fotoshooting überraschen?",
+  "Wer würde eher beim Sex versehentlich den Sprachassistenten aktivieren?",
+  "Wer würde eher wegen einer besonderen Vorliebe einen Workshop besuchen?",
+  "Wer würde eher eine Dessous-Party organisieren und selbst im Bademantel erscheinen?",
+  "Wer würde eher im Urlaub einen FKK-Strand suchen und dort Kollegen treffen?",
+  "Wer würde eher einen Kuss mit jemandem hier jahrelang für sich behalten?",
+  "Wer würde eher nach dem ersten Date direkt die Dating-App löschen?",
+  "Wer würde eher eine Nacht lang mit zwei Personen flirten und am Ende allein gehen?",
+  "Wer würde eher sich in jemanden verlieben, der eigentlich nur beim Umzug helfen wollte?",
+  "Wer würde eher hier beim letzten Blick vor der Heimfahrt doch noch seine Gefühle gestehen?",
+  "Wer würde eher nach dem ersten Kuss direkt über sexuelle Vorlieben reden?",
+  "Wer würde eher beim ersten gemeinsamen Urlaub eine frühere Affäre als Reiseleitung wiedererkennen?",
+  "Wer würde eher im Erotikshop die ausführlichste Beratung verlangen?",
+  "Wer würde eher bei einer Dessous-Anprobe die halbe Umkleide zum Lachen bringen?",
+  "Wer würde eher einem Ex einen Dreier vorschlagen?",
+  "Wer würde eher eine Nacht mit dem besten Freund riskieren?",
+  "Wer würde eher ein Sexspielzeug im Hotel vergessen und an der Rezeption danach fragen?",
+  "Wer würde eher einen Flirt durch eine gewagte Wette entscheiden?",
+  "Wer würde eher einen Tantra-Kurs als Geburtstagsgeschenk buchen?",
+  "Wer würde eher einen Traum von einer heißen Nacht hier am Frühstückstisch erzählen?",
+  "Wer würde eher einen Kuss mit der eigenen besten Freundin wochenlang analysieren?",
+  "Wer würde eher eine geheime Affäre an einem verräterischen Knutschfleck erkennen?",
+  "Wer würde eher mit einer Person hier eine Nacht ohne Schlaf verbringen?",
+  "Wer würde eher beim Küssen die Zeit vergessen und den letzten Flug verpassen?",
+  "Wer würde eher beim Date ganz offen nach dem letzten Seitensprung fragen?",
+  "Wer würde eher eine erotische Sprachaufnahme durch einen Niesanfall ruinieren?",
+  "Wer würde eher eine Nacht mit Fremden einem Wiedersehen mit einer alten Flamme vorziehen?",
+  "Wer würde eher ein Bett mit einem Flirt teilen und tatsächlich nur schlafen?",
+  "Wer würde eher zwei Menschen gleichzeitig lieben und mit beiden offen darüber reden?",
+  "Wer würde eher bei einem Festival hinter der Bühne jemanden verführen?",
+  "Wer würde eher nach der Trennung einen gemeinsamen Erotikurlaub trotzdem antreten?",
+  "Wer würde eher aus Nervosität im Bett in einen Dialekt wechseln?",
+  "Wer würde eher ein geheimes Date im eigenen Stammrestaurant planen?",
+  "Wer würde eher ein Kostüm für ein privates Rollenspiel maßschneidern lassen?",
+  "Wer würde eher in einem Wellnesshotel das falsche Paarzimmer betreten?",
+  "Wer würde eher den ersten Schritt bei einer Person hier schon im Kopf geprobt haben?",
+  "Wer würde eher auf einer Party einen Kuss gegen ein ehrliches Geständnis tauschen?",
+  "Wer würde eher beim Dirty Talk aus Versehen ein Filmzitat benutzen?",
+  "Wer würde eher einen erotischen Traum zum Anlass nehmen, jemanden hier anzuschreiben?",
+  "Wer würde eher vor einem Date die Nachttischschublade komplett neu sortieren?",
+  "Wer würde eher ein Nacktbade-Date bei Sonnenaufgang vorschlagen?",
+  "Wer würde eher den besten Sex des Lebens mit der schlechtesten Beziehung verbinden?",
+  "Wer würde eher beim ersten Date ein Gespräch über Verhütung anfangen?",
+  "Wer würde eher eine Einladung zum Übernachten mit einem Koffer beantworten?",
+  "Wer würde eher eine Freundschaft plus mit einem gemeinsamen Urlaubsfoto verraten?",
+  "Wer würde eher auf einer Geschäftsreise in der Hotelbar eine alte Affäre wiederbeleben?",
+  "Wer würde eher einen Kuss auf dem Balkon der Tanzfläche vorziehen?",
+  "Wer würde eher sich auf eine Fernbeziehung mit regelmäßigen heißen Videoanrufen einlassen?",
+  "Wer würde eher bei einer Stripshow auf die Bühne gehen wollen?",
+  "Wer würde eher eine langjährige Freundschaft für eine einzige Nacht infrage stellen?"
+ ],
+ "never": [
+  "Ich habe noch nie ein Date erfunden, um bei einer anderen Person interessanter zu wirken.",
+  "Ich habe noch nie eine Absage so oft umgeschrieben, dass ich am Ende zugesagt habe.",
+  "Ich habe noch nie mir im Bad eines Dates eine Ausrede für die Heimfahrt überlegt.",
+  "Ich habe noch nie ein Datingprofil aus Neugier auf meine Konkurrenz angelegt.",
+  "Ich habe noch nie einen Flirt erst durch einen Kommentar am nächsten Morgen bemerkt.",
+  "Ich habe noch nie in einem Hotel für zwei bezahlt und allein übernachtet.",
+  "Ich habe noch nie eine Zahnbürste absichtlich bei jemandem stehen lassen.",
+  "Ich habe noch nie ein Date beendet, weil die Person schlecht mit dem Service umging.",
+  "Ich habe noch nie ein Treffen als beruflich bezeichnet, obwohl ich auf mehr hoffte.",
+  "Ich habe noch nie nach einer Party gehofft, dass die letzte Bahn schon weg ist.",
+  "Ich habe noch nie ein Kompliment aus dieser Runde mehrere Tage im Kopf wiederholt.",
+  "Ich habe noch nie eine Nachricht geschrieben und dann den ganzen Abend auf „online“ gestarrt.",
+  "Ich habe noch nie einen Kuss abgebrochen, weil das Taxi kam.",
+  "Ich habe noch nie bei einer Party jemanden gesucht, den ich angeblich vergessen hatte.",
+  "Ich habe noch nie eine Einladung zum Brunch als Liebeserklärung missverstanden.",
+  "Ich habe noch nie bei einer Hochzeit mehr als einen Gast geküsst.",
+  "Ich habe noch nie nach einer Trennung den Kontakt zum Haustier vermisst.",
+  "Ich habe noch nie den Beziehungsstatus einer Person hier durch Freunde erfragt.",
+  "Ich habe noch nie bei einem ersten Date über gemeinsame Kinder gesprochen.",
+  "Ich habe noch nie den eigenen Geburtstag für einen Flirt um einen Tag verschoben.",
+  "Ich habe noch nie eine zweite Chance nur wegen eines richtig guten Kusses gegeben.",
+  "Ich habe noch nie mit einem Ex über unsere neuen Dates gelacht.",
+  "Ich habe noch nie ein Date im selben Restaurant wie am Abend zuvor gehabt.",
+  "Ich habe noch nie bei einer Party heimlich die Sitzordnung für einen Flirt geändert.",
+  "Ich habe noch nie eine Sprachnachricht extra mit tieferer Stimme aufgenommen.",
+  "Ich habe noch nie direkt nach einem Date die Nummer unter einem Spitznamen gespeichert.",
+  "Ich habe noch nie ein Kleidungsstück von einem One-Night-Stand behalten.",
+  "Ich habe noch nie bei einem Date so getan, als würde ich den Wein kennen.",
+  "Ich habe noch nie eine Beziehungspause als endgültige Trennung verstanden.",
+  "Ich habe noch nie mich beim Flirten über ein gemeinsames Geheimnis verraten.",
+  "Ich habe noch nie eine intime Nachricht noch im letzten Moment aus dem Entwurf gelöscht.",
+  "Ich habe noch nie beim Sex Musik gewechselt, weil der Text zu gut gepasst hat.",
+  "Ich habe noch nie nach einer gemeinsamen Nacht das Frühstück übersprungen, um einem Gespräch auszuweichen.",
+  "Ich habe noch nie einen Sextraum von jemandem hier gehabt und mich danach seltsam verhalten.",
+  "Ich habe noch nie einen Kuss mit jemandem aus meinem Freundeskreis als Versehen abgetan.",
+  "Ich habe noch nie eine erotische Geschichte über eine erfundene Begegnung geschrieben.",
+  "Ich habe noch nie einen gemeinsamen Besuch im Erotikshop als Date geplant.",
+  "Ich habe noch nie in einer Beziehung eine Liste mit sexuellen Wünschen ausgetauscht.",
+  "Ich habe noch nie beim Küssen an eine völlig andere Person gedacht.",
+  "Ich habe noch nie eine Vorliebe erst durch einen Podcast entdeckt.",
+  "Ich habe noch nie ein Hotelzimmer mit Spiegel über dem Bett gebucht.",
+  "Ich habe noch nie mir für ein intimes Rollenspiel einen anderen Namen gegeben.",
+  "Ich habe noch nie nach dem Sex noch im Bett Essen bestellt.",
+  "Ich habe noch nie eine Nacht mit jemandem verbracht, dessen Sprache ich kaum sprach.",
+  "Ich habe noch nie eine Affäre über einen gemeinsamen Kalender organisiert.",
+  "Ich habe noch nie bei einer Massage mehr erhofft, als ich gesagt habe.",
+  "Ich habe noch nie jemandem offen gesagt, dass der Sex für mich nicht gepasst hat.",
+  "Ich habe noch nie vor einem Date ein neues Tattoo absichtlich verdeckt.",
+  "Ich habe noch nie nach einer Nacht zu zweit heimlich nach meinen Sachen gesucht.",
+  "Ich habe noch nie einen erotischen Film wegen der schlechten Dialoge abgebrochen.",
+  "Ich habe noch nie eine Freundschaft plus wegen eines einzigen Satzes beendet.",
+  "Ich habe noch nie einen intimen Moment mit einem Klingeln an der Tür ruiniert.",
+  "Ich habe noch nie bei einem Date über meine Erfahrung im Bett übertrieben.",
+  "Ich habe noch nie ein privates Codewort für „Lass uns nach Hause gehen“ vereinbart.",
+  "Ich habe noch nie einen Orgasmus vorgetäuscht und es später zugegeben.",
+  "Ich habe noch nie beim Sex über die dünnen Wände meiner Wohnung nachgedacht.",
+  "Ich habe noch nie ein Kompliment über meinen Körper jahrelang behalten.",
+  "Ich habe noch nie einer Person hier eine gewagte Frage stellen wollen und dann gekniffen.",
+  "Ich habe noch nie mich vor einer Party gefragt, mit wem ich am nächsten Morgen aufwachen möchte.",
+  "Ich habe noch nie einen Flirt in dieser Runde absichtlich vor allen anderen geheim gehalten.",
+  "Ich habe noch nie beim Küssen mitten im Satz den Faden verloren.",
+  "Ich habe noch nie eine intime Nachricht in der Notizen-App vorformuliert.",
+  "Ich habe noch nie einen Hotelaufenthalt spontan um eine Nacht verlängert, weil die Chemie stimmte.",
+  "Ich habe noch nie ein Sexspielzeug im Reisegepäck erklären müssen.",
+  "Ich habe noch nie mich nach einem Dreier in die dritte Person verliebt.",
+  "Ich habe noch nie für ein Date einen falschen Akzent ausprobiert.",
+  "Ich habe noch nie heimlich gehofft, dass meine Begleitung die Zahnbürste dabeihat.",
+  "Ich habe noch nie eine Affäre auf einer Dienstreise begonnen.",
+  "Ich habe noch nie bei einer Massage vor lauter Aufregung gekichert.",
+  "Ich habe noch nie nach einem Kuss gedacht, dass Freundschaft doch besser wäre.",
+  "Ich habe noch nie in einem fremden Bett die falsche Person beim Namen genannt.",
+  "Ich habe noch nie in einer offenen Beziehung eine eigene Regel bereut.",
+  "Ich habe noch nie bei einem intimen Videoanruf vergessen, den Hintergrund zu prüfen.",
+  "Ich habe noch nie meinen Lieblingsfantasien einen Spitznamen gegeben.",
+  "Ich habe noch nie die Badezimmertür abgeschlossen, um in Ruhe zu sexten.",
+  "Ich habe noch nie auf einer Feier zwei ehemalige Bettpartner gleichzeitig getroffen.",
+  "Ich habe noch nie beim ersten Date über einen gemeinsamen Besuch im Swingerclub geredet.",
+  "Ich habe noch nie eine Einladung zum Nacktbaden sofort angenommen.",
+  "Ich habe noch nie einen Seitensprung in einem Traum so real erlebt, dass ich mich morgens schuldig fühlte.",
+  "Ich habe noch nie ein Date nach einem einzigen Blick verlängert.",
+  "Ich habe noch nie bei jemandem hier ein Kopfkino gehabt, während wir ganz normal geredet haben.",
+  "Ich habe noch nie nach einem Kuss mit jemandem hier extra Abstand gehalten.",
+  "Ich habe noch nie ein Bett mit einer Person hier geteilt und mir mehr erhofft.",
+  "Ich habe noch nie in einer Freundschaft plus auf eine Liebeserklärung gewartet.",
+  "Ich habe noch nie mir für ein Treffen absichtlich ein Zimmer mit besonders großem Bett ausgesucht.",
+  "Ich habe noch nie einen Flirt durch eine Nachricht um vier Uhr morgens wiederbelebt.",
+  "Ich habe noch nie ein privates Rollenspiel wegen eines unpassenden Kostüms abgebrochen.",
+  "Ich habe noch nie mit einer Person über Sex geredet, bevor wir unsere echten Namen kannten.",
+  "Ich habe noch nie nach einer gemeinsamen Nacht einen Ohrring vermisst.",
+  "Ich habe noch nie einen romantischen Abend ausgerechnet mit einem Gespräch über Sex mit dem Ex ruiniert.",
+  "Ich habe noch nie bei einem Kuss einen Lippenstiftabdruck erst am nächsten Morgen entdeckt.",
+  "Ich habe noch nie eine frühere Affäre als Trauzeugen erlebt.",
+  "Ich habe noch nie den Heimweg nach einer Abschiedsnachricht umgedreht und doch bei meinem Date übernachtet.",
+  "Ich habe noch nie ein Angebot für eine unverbindliche Nacht wegen echter Gefühle ausgeschlagen.",
+  "Ich habe noch nie eine Vorliebe meines Dates erst nach einer Internetsuche verstanden.",
+  "Ich habe noch nie während eines Streits plötzlich Lust auf einen Kuss bekommen.",
+  "Ich habe noch nie eine geheime Beziehung durch eine gemeinsame Hotelrechnung verraten.",
+  "Ich habe noch nie jemandem beim ersten Frühstück gesagt, dass es bei dieser einen Nacht bleibt.",
+  "Ich habe noch nie für einen Flirt ein ganzes Wochenende ohne Handy verbracht.",
+  "Ich habe noch nie eine Nachricht mit „Bist du wach?“ verschickt, obwohl ich die Antwort schon kannte."
+ ],
+ "majority": [
+  {
+   "a": "Kuss mit dem Ex",
+   "b": "Kuss mit dem besten Freund"
+  },
+  {
+   "a": "Fesselnde Stimme",
+   "b": "Unverschämt guter Blick"
+  },
+  {
+   "a": "Nächtliches Hoteldate",
+   "b": "Frühstück nach einem Blind Date"
+  },
+  {
+   "a": "Sex bei Tageslicht",
+   "b": "Nur bei Kerzenlicht"
+  },
+  {
+   "a": "Einmal die eigene Fantasie ausleben",
+   "b": "Dreimal die des Gegenübers"
+  },
+  {
+   "a": "Ein Kuss vor allen hier",
+   "b": "Ein intimes Geständnis unter vier Augen"
+  },
+  {
+   "a": "Dreier nur als Fantasie",
+   "b": "Zu zweit ein neues Rollenspiel ausprobieren"
+  },
+  {
+   "a": "Küssen mit offenen Augen",
+   "b": "Küssen mit verbundenen Augen"
+  },
+  {
+   "a": "Heiße Sprachnachricht",
+   "b": "Frecher handgeschriebener Brief"
+  },
+  {
+   "a": "Ein Monat ohne Sex",
+   "b": "Ein Monat ohne Küsse"
+  },
+  {
+   "a": "Eine Affäre beichten",
+   "b": "Eine Affäre verziehen bekommen"
+  },
+  {
+   "a": "Eine Nacht im Penthouse",
+   "b": "Ein Wochenende in einer abgelegenen Hütte"
+  },
+  {
+   "a": "Jeden Freitag ein privates Massage-Date",
+   "b": "Einmal im Jahr eine Woche im Wellnesshotel"
+  },
+  {
+   "a": "Ein Kuss, der alles verändert",
+   "b": "Eine Nacht, von der niemand erfährt"
+  },
+  {
+   "a": "Sexting am Morgen",
+   "b": "Telefonsex um Mitternacht"
+  },
+  {
+   "a": "Gemeinsam Dessous aussuchen",
+   "b": "Überraschen lassen"
+  },
+  {
+   "a": "Den ersten Kuss planen",
+   "b": "Auf den perfekten Zufall warten"
+  },
+  {
+   "a": "Beim Date über Geld reden",
+   "b": "Beim Date über sexuelle Vorlieben reden"
+  },
+  {
+   "a": "Eine Nacht mit einem früheren Schwarm",
+   "b": "Eine Nacht mit einem neuen Match"
+  },
+  {
+   "a": "Liebe ohne gemeinsame Wohnung",
+   "b": "Zusammenleben ohne gemeinsames Bett"
+  },
+  {
+   "a": "Rollenspiel an der Hotelbar",
+   "b": "Rollenspiel bei einer Verabredung im Zug"
+  },
+  {
+   "a": "Ein erotischer Tanz",
+   "b": "Ein geflüstertes Versprechen"
+  },
+  {
+   "a": "Sex vor dem Frühstück",
+   "b": "Sex nach einem langen Dinner"
+  },
+  {
+   "a": "Spontaner Kuss am Bahnsteig",
+   "b": "Langer Abschied im Auto"
+  },
+  {
+   "a": "Über die eigene wildeste Nacht reden",
+   "b": "Über die größte verpasste Gelegenheit reden"
+  },
+  {
+   "a": "Ein Date mit der Person links",
+   "b": "Ein Date mit der Person rechts"
+  },
+  {
+   "a": "Kuss auf den Hals",
+   "b": "Finger durchs Haar"
+  },
+  {
+   "a": "Eine geheime Romanze im Büro",
+   "b": "Eine Fernbeziehung über drei Zeitzonen"
+  },
+  {
+   "a": "Einen Ex im Erotikshop treffen",
+   "b": "Die Eltern des Dates beim Nacktbaden treffen"
+  },
+  {
+   "a": "Nähe nach dem Sex",
+   "b": "Erst mal eine Dusche allein"
+  },
+  {
+   "a": "Das erste Mal im Urlaub",
+   "b": "Das erste Mal in der eigenen Wohnung"
+  },
+  {
+   "a": "Mit einem Paar flirten",
+   "b": "Als Paar mit jemandem flirten"
+  },
+  {
+   "a": "Eine gewagte Frage beantworten",
+   "b": "Einen gewagten Wunsch formulieren"
+  },
+  {
+   "a": "Ehrlicher Korb nach dem Sex",
+   "b": "Langsame Funkstille nach drei Dates"
+  },
+  {
+   "a": "Ein Tattoo mit intimer Bedeutung",
+   "b": "Ein Piercing, das kaum jemand sieht"
+  },
+  {
+   "a": "Gemeinsames Bad",
+   "b": "Gemeinsame Dusche"
+  },
+  {
+   "a": "Eine Nacht ohne Worte",
+   "b": "Eine Nacht ohne Berührung"
+  },
+  {
+   "a": "Beziehungsstart mit einem One-Night-Stand",
+   "b": "Sex erst nach einer Liebeserklärung"
+  },
+  {
+   "a": "Erstes Date in der Sauna",
+   "b": "Erstes Date beim Paartanz"
+  },
+  {
+   "a": "Die Führung übernehmen",
+   "b": "Sich verführen lassen"
+  },
+  {
+   "a": "Eine Affäre mit Ablaufdatum",
+   "b": "Eine Freundschaft plus ohne klare Zukunft"
+  },
+  {
+   "a": "Geheimer Flirt in dieser Runde",
+   "b": "Offenes Date mit einem Fremden"
+  },
+  {
+   "a": "Ohne Unterwäsche zum Date",
+   "b": "Im Bademantel zum Frühstücksdate"
+  },
+  {
+   "a": "Ein Kuss als Entschuldigung",
+   "b": "Eine ehrliche Entschuldigung ohne Kuss"
+  },
+  {
+   "a": "Eigene Fantasie vorlesen",
+   "b": "Die Fantasie des Dates nachspielen"
+  },
+  {
+   "a": "Versöhnungssex",
+   "b": "Nach dem Streit erst eine Nacht allein"
+  },
+  {
+   "a": "Kusspause beim Kochen",
+   "b": "Frühstück im Bett"
+  },
+  {
+   "a": "Einmal den eigenen Sextraum erzählen",
+   "b": "Einmal im Traum des Dates auftauchen"
+  },
+  {
+   "a": "Eine Hochzeit ohne Hochzeitsnacht",
+   "b": "Eine Hochzeitsnacht ohne Hochzeit"
+  },
+  {
+   "a": "Liebeserklärung vor Freunden",
+   "b": "Ein heißes Geheimnis nur zu zweit"
+  },
+  {
+   "a": "Partnersuche im Freundeskreis",
+   "b": "Dating ausschließlich außerhalb der Stadt"
+  },
+  {
+   "a": "Ein Date mit dem besten Küsser",
+   "b": "Ein Date mit dem besten Zuhörer"
+  },
+  {
+   "a": "Heiße Fotos nur für dich selbst",
+   "b": "Gemeinsames privates Fotoshooting"
+  },
+  {
+   "a": "Sexspielzeug als Geschenk",
+   "b": "Gutschein für einen Erotikworkshop"
+  },
+  {
+   "a": "Ein Date mit Altersunterschied",
+   "b": "Ein Date mit völlig anderem Lebensstil"
+  },
+  {
+   "a": "Langsamer Tanz in der Küche",
+   "b": "Heimlicher Kuss auf der Terrasse"
+  },
+  {
+   "a": "Deinen größten Flirtfehler verraten",
+   "b": "Deinen schlechtesten Kuss beschreiben"
+  },
+  {
+   "a": "Offene Beziehung mit festen Regeln",
+   "b": "Exklusive Beziehung mit getrennten Urlauben"
+  },
+  {
+   "a": "Körperliche Anziehung sofort",
+   "b": "Sexuelle Spannung nach Monaten"
+  },
+  {
+   "a": "Kuss im Morgengrauen",
+   "b": "Kuss kurz vor Mitternacht"
+  },
+  {
+   "a": "Eine Woche gemeinsam im Hotel",
+   "b": "Jedes Wochenende ein paar Stunden heimlich treffen"
+  },
+  {
+   "a": "Knutschfleck am Hals",
+   "b": "Verräterische Lippenstiftspur am Kragen"
+  },
+  {
+   "a": "Beim Flirten direkt sein",
+   "b": "Mit Doppeldeutigkeiten spielen"
+  },
+  {
+   "a": "Über das letzte Mal reden",
+   "b": "Über das nächste Mal verhandeln"
+  },
+  {
+   "a": "Ein Wochenende in einem FKK-Hotel",
+   "b": "Ein Abend in einem Burlesque-Club"
+  },
+  {
+   "a": "Zu guten Freunden zurückkehren",
+   "b": "Alles auf eine Beziehung setzen"
+  },
+  {
+   "a": "Eine Person hier wählt dein Date",
+   "b": "Dein Ex wählt dein Date"
+  },
+  {
+   "a": "Die Wahrheit über deine Eifersucht sagen",
+   "b": "Den letzten erotischen Traum beschreiben"
+  },
+  {
+   "a": "Flirt im Aufzug",
+   "b": "Flirt in der Warteschlange beim Club"
+  },
+  {
+   "a": "Eine heiße Nacht mit schlechtem Frühstück",
+   "b": "Ein großartiges Date ohne Körperkontakt"
+  },
+  {
+   "a": "In einer Beziehung mehr Sex",
+   "b": "In einer Beziehung längere Küsse"
+  },
+  {
+   "a": "Die erste Nacht komplett spontan",
+   "b": "Die erste Nacht mit klaren Absprachen vorab"
+  },
+  {
+   "a": "Eine Woche nur Sprachnachrichten",
+   "b": "Ein Wochenende nur Blicke und Gesten"
+  },
+  {
+   "a": "Eine intime Frage stellen",
+   "b": "Die gleiche Frage selbst beantworten"
+  },
+  {
+   "a": "Beim Sex gemeinsam lachen",
+   "b": "Eine ernste, intensive Stimmung"
+  },
+  {
+   "a": "Eine letzte Nacht vor dem Auswandern",
+   "b": "Ein Wiedersehen nach fünf Jahren"
+  },
+  {
+   "a": "Ein privater Tanz für dein Date",
+   "b": "Ein Liebeslied direkt ins Ohr"
+  },
+  {
+   "a": "Eine Beziehung mit einem ehemaligen Flirt",
+   "b": "Eine Affäre mit einem alten Freund"
+  },
+  {
+   "a": "Sex mit Musik aus der eigenen Playlist",
+   "b": "Das Date bestimmt den Soundtrack"
+  },
+  {
+   "a": "Gemeinsam einen Liebesroman schreiben",
+   "b": "Gemeinsam ein Rollenspiel erfinden"
+  },
+  {
+   "a": "Eine Nacht mit Aussicht auf die Stadt",
+   "b": "Eine Nacht unter freiem Himmel"
+  },
+  {
+   "a": "Ein heißes Kompliment per Text",
+   "b": "Ein mutiges Geständnis von Angesicht zu Angesicht"
+  },
+  {
+   "a": "Offen über frühere Bettpartner reden",
+   "b": "Die Vergangenheit ganz privat halten"
+  },
+  {
+   "a": "Ein Date mit dem Nachbarn",
+   "b": "Ein Date mit dem Mitbewohner"
+  },
+  {
+   "a": "Freundschaft plus mit Übernachtungen",
+   "b": "Klare Verabschiedung nach dem Sex"
+  },
+  {
+   "a": "Neugier auf einen Fetisch zugeben",
+   "b": "Eine Fantasie für immer privat halten"
+  },
+  {
+   "a": "Eine neue Vorliebe ausprobieren",
+   "b": "Eine alte Lieblingsfantasie wiederholen"
+  },
+  {
+   "a": "Flirten auf der Firmenfeier",
+   "b": "Flirten auf der Hochzeit des Ex"
+  },
+  {
+   "a": "Den eigenen Schwarm überraschen",
+   "b": "Vom eigenen Schwarm überrascht werden"
+  },
+  {
+   "a": "Ein heißer Kurztrip mit dem Ex",
+   "b": "Ein erstes Date in einer fremden Stadt"
+  },
+  {
+   "a": "Kompliment für die Ausstrahlung",
+   "b": "Kompliment für die Kusskünste"
+  },
+  {
+   "a": "Eine Woche ohne Dating-Apps",
+   "b": "Eine Woche ohne Kontakt zum aktuellen Flirt"
+  },
+  {
+   "a": "Im Bett Wünsche direkt aussprechen",
+   "b": "Vorher gemeinsam eine Wunschliste schreiben"
+  },
+  {
+   "a": "Erstes Treffen im Spa",
+   "b": "Erstes Treffen auf einem Maskenball"
+  },
+  {
+   "a": "Ein Kuss als Mutprobe mit beiderseitigem Ja",
+   "b": "Lieber selbst den ersten Schritt planen"
+  },
+  {
+   "a": "Eine verführerische Einladung ausschlagen",
+   "b": "Selbst eine Einladung riskieren"
+  },
+  {
+   "a": "Spontanes Date um zwei Uhr nachts",
+   "b": "Seit Wochen geplante Übernachtung"
+  },
+  {
+   "a": "Eine Nacht voller Zärtlichkeit",
+   "b": "Eine Nacht voller frecher Wortgefechte"
+  },
+  {
+   "a": "Gute Freunde erfahren vom Flirt",
+   "b": "Der Flirt erfährt von deinen Gefühlen"
+  },
+  {
+   "a": "Ein letzter Kuss ohne Wiedersehen",
+   "b": "Ein Wiedersehen ohne Kuss"
+  }
+ ],
+ "truth": [
+  "Wem hier würdest du nach einem Kuss am schwersten in die Augen schauen können?",
+  "Was hat dein letzter Flirt völlig falsch über deine Absichten verstanden?",
+  "Was würdest du an deinem letzten ersten Mal verändern?",
+  "Welches Kompliment über deinen Körper kam von der unerwartetsten Person?",
+  "Wessen Name auf deinem Display würde dich heute nervös machen?",
+  "Wann warst du zuletzt eifersüchtig auf eine Person, mit der du nie zusammen warst?",
+  "Welcher Flirt begann bei dir mit einer ausgesprochen schlechten Idee?",
+  "Wer hier würde deine Ausrede für eine heimliche Übernachtung sofort durchschauen?",
+  "Welche Lüge hast du erzählt, um noch länger bei jemandem zu bleiben?",
+  "Wie hat sich dein erster Kuss mit jemandem verändert, als echte Gefühle dazukamen?",
+  "Was war das Auffälligste, das du getan hast, um von einem Flirt gesehen zu werden?",
+  "Wem hier würdest du am ehesten den Entwurf einer intimen Nachricht zeigen?",
+  "Hast du eine Person hier schon einmal absichtlich eifersüchtig machen wollen?",
+  "Wann hast du bei einem Date gedacht, dass ihr euch besser sofort küssen solltet?",
+  "Welchen Flirt würdest du wiederbeleben, wenn du dafür keine Erklärung bräuchtest?",
+  "Was müsste dein Gegenüber tun, damit du einen geplanten One-Night-Stand abbrichst?",
+  "Welcher Geruch erinnert dich an eine ganz bestimmte gemeinsame Nacht?",
+  "Was war die längste Zeit zwischen einem ersten Kuss und dem zweiten?",
+  "Welche Regel für lockere Dates hast du selbst als Erstes gebrochen?",
+  "Bei welchem Lied denkst du unweigerlich an eine Person aus deinem Bett?",
+  "Wem hier würdest du am ehesten eine Nachricht schreiben, wenn du nachts einsam wärst?",
+  "Welche Kleinigkeit hat einen attraktiven Menschen für dich schlagartig uninteressant gemacht?",
+  "Was ist das Ungewöhnlichste, das du am Morgen nach einem Date gefunden hast?",
+  "Bei welcher Einladung hast du erst später verstanden, was wirklich gemeint war?",
+  "Was würdest du deine erste große Liebe heute über eure körperliche Nähe fragen?",
+  "Was war das Mutigste, das du in einem vollen Raum zu einem Flirt gesagt hast?",
+  "Was würdest du beim nächsten Kuss mit jemandem hier unbedingt herausfinden wollen?",
+  "Welche Person hier hat eine Seite, die dich heimlich anzieht?",
+  "Welche Berührung verrät bei dir sofort, dass du mehr als Freundschaft willst?",
+  "Wie würdest du reagieren, wenn dein bester Freund dir eine gemeinsame Nacht vorschlüge?",
+  "Was hat dir ein früherer Bettpartner beigebracht, das du heute noch wichtig findest?",
+  "Welchen Urlaub würdest du gern nur wegen einer einzigen Nacht wiederholen?",
+  "Wen würdest du anrufen, wenn du nach einem peinlichen Sexdate abgeholt werden müsstest?",
+  "Welche Nachricht nach einer gemeinsamen Nacht hätte dich besonders glücklich gemacht?",
+  "Wann hast du aus Angst vor Gefühlen einen richtig guten Flirt beendet?",
+  "Mit welchem Menschen war der Abschied intensiver als die ganze Beziehung?",
+  "Welche deiner Vorlieben würdest du beim dritten Date schon erwähnen?",
+  "Wann hast du dich zuletzt in einem völlig unpassenden Moment sexy gefühlt?",
+  "Was war der seltsamste Grund, aus dem du jemanden nicht mehr küssen wolltest?",
+  "Was würdest du als Erstes ändern, wenn ihr für eine Nacht die Rollen tauschen könntet?",
+  "Wer hier könnte dich mit einer einzigen ehrlichen Frage zum Schweigen bringen?",
+  "Was war deine kühnste Einladung, die als Scherz durchging?",
+  "Welche Art von Kuss hast du erst mit der Zeit schätzen gelernt?",
+  "Was war bei deiner letzten Übernachtung zu zweit der intimste Moment außerhalb des Betts?",
+  "Bei welchem Ex würdest du einen Rückfall am ehesten vor dir selbst rechtfertigen?",
+  "Was hast du beim Dating früher als Abenteuer gesehen und findest es heute anstrengend?",
+  "Welche Seite deines Liebeslebens würde deine Freunde hier am meisten überraschen?",
+  "Was würdest du dir nach dem Sex wünschen, fragst aber selten danach?",
+  "Wann war dir ein Blick auf einer Party intimer als ein Kuss?",
+  "Welche Art von Nähe fällt dir mit einem neuen Menschen am schwersten?",
+  "Was ist deine ehrlichste Meinung zu Sex mit Freunden, die danach Freunde bleiben wollen?",
+  "Welches Detail in einem Schlafzimmer sagt für dich am meisten über die Person aus?",
+  "Welchen Satz würdest du beim Dirty Talk garantiert nie wieder benutzen?",
+  "Wie oft hast du nach einer vermeintlich einmaligen Nacht doch ein Wiedersehen gewollt?",
+  "Welche Art von Berührung vermisst du zuerst, wenn du länger Single bist?",
+  "Welche sexuelle Unsicherheit konntest du erst durch ein offenes Gespräch ablegen?",
+  "Was war der schlechteste Zeitpunkt für die Frage „Was sind wir eigentlich“?",
+  "Wann hast du gemerkt, dass du beim Sex etwas nur für dein Gegenüber getan hast?",
+  "Welche Frage über deine Fantasien könntest du per Nachricht leichter beantworten?",
+  "Womit könnte dich dein Partner nach vielen Jahren im Bett noch überraschen?",
+  "Welche erotische Szene aus einem Film würdest du im echten Leben sofort abbrechen?",
+  "Was war der kürzeste Weg von „Wir sind nur Freunde“ zu einem Kuss?",
+  "Welche Form von Eifersucht hast du einmal mit sexueller Anziehung verwechselt?",
+  "Welches Geheimnis über dein Sexleben hast du viel zu früh ausgeplaudert?",
+  "Wann hast du zuletzt eine Grenze im Bett klarer formuliert, als du es dir zugetraut hättest?",
+  "Welche Rolle in einem erotischen Rollenspiel wäre das genaue Gegenteil von dir im Alltag?",
+  "Was war die erstaunlichste Reaktion auf einen offen ausgesprochenen Wunsch im Bett?",
+  "Welche Person aus deiner Vergangenheit kennt deine Vorlieben noch immer besser als du denkst?",
+  "Welche Fantasie würdest du gern gemeinsam planen, statt sie spontan auszuprobieren?",
+  "Was macht den Unterschied zwischen einem aufregenden und einem unangenehmen Machtspiel für dich aus?",
+  "Welche Art von Sexting macht dich sofort verlegen?",
+  "In welcher Situation hast du dich schon einmal in Unterwäsche selbstbewusster gefühlt als angezogen?",
+  "Was würdest du heute vor dem ersten Sex mit einer neuen Person unbedingt besprechen?",
+  "Was hat dich beim ersten Besuch eines Erotikshops am meisten überrascht?",
+  "Wessen Fantasie hat dich neugierig gemacht, obwohl du zuerst skeptisch warst?",
+  "Was würdest du dir bei einer Nacht zu dritt auf keinen Fall nehmen lassen?",
+  "Welches intime Erlebnis war in deiner Vorstellung heißer als in Wirklichkeit?",
+  "Was würdest du nach einem misslungenen ersten Mal sagen, wenn du unbedingt ein zweites willst?",
+  "Was war der riskanteste Ort, an dem du jemanden beinahe geküsst hättest?",
+  "Welche Vorliebe hast du bei einem früheren Partner entdeckt und erst später selbst ausprobiert?",
+  "Worin bist du beim Verführen besser, als du öffentlich zugibst?",
+  "Welche direkte Frage vor dem Sex hat dich richtig angemacht?",
+  "Hast du schon einmal wegen der körperlichen Anziehung eine Beziehung künstlich verlängert?",
+  "Was war der merkwürdigste Gegenstand auf einem Nachttisch nach einem One-Night-Stand?",
+  "Bei welchem Menschen hast du erst nach dem Sex gemerkt, dass du verliebt bist?",
+  "Was war der heißeste Moment, in dem ihr beide vollständig angezogen geblieben seid?",
+  "Was würdest du einem Flirt schreiben, wenn du für eine Nacht jede Schüchternheit verlieren könntest?",
+  "Wem hier würdest du zutrauen, eine deiner geheimen Fantasien zu erraten?",
+  "Was hat dich beim letzten Sex mehr beschäftigt, als du deinem Gegenüber gesagt hast?",
+  "Welcher Wunsch im Bett ist dir heute wichtiger als ein Orgasmus?",
+  "Wie würdest du einem Date verraten, dass du gerade lieber knutschen als reden würdest?",
+  "Welche Absprache bräuchtest du, um mit einer Person hier eine Nacht ohne Erwartungen zu verbringen?",
+  "Was war das größte Missverständnis über ein intimes Foto, das du freiwillig verschickt hast?",
+  "Welche sexuelle Erfahrung würdest du gern noch einmal zum ersten Mal machen?",
+  "Was hat dich bei einer Person, die du zunächst gar nicht attraktiv fandest, plötzlich angemacht?",
+  "Wie würdest du einer früheren Affäre erklären, was sie im Bett unvergesslich gemacht hat?",
+  "Welche Wahrheit würdest du lieber direkt nach einem Kuss als davor erfahren?",
+  "Wer war für dich die größte Versuchung, obwohl du bereits vergeben warst?",
+  "Welche Frage nach einer gemeinsamen Nacht möchtest du nie wieder mit einer Lüge beantworten?",
+  "Was würdest du deinem letzten Bettpartner jetzt sagen, wenn du nur zehn Sekunden hättest?"
+ ],
+ "dare": [
+  "Spielt das Wiedersehen nach einem heimlichen Kuss im Freundeskreis. Beginne mit „Das bleibt unter uns“.",
+  "Spielt das Wiedersehen nach einem heimlichen Kuss im Freundeskreis. Benutzt jeweils nur fünf Wörter.",
+  "Spielt das Wiedersehen nach einem heimlichen Kuss im Freundeskreis. Ein Blick muss eure letzte Antwort sein.",
+  "Spielt das Wiedersehen nach einem heimlichen Kuss im Freundeskreis. Lass die andere Person den ersten Satz sagen und antworte mit einer Frage.",
+  "Spielt das Wiedersehen nach einem heimlichen Kuss im Freundeskreis. Beende die Szene mit einem offenen Geständnis.",
+  "Spielt zwei Singles, die sich nach einer gemeinsamen Nacht im Büro begegnen. Beginne mit „Das bleibt unter uns“.",
+  "Spielt zwei Singles, die sich nach einer gemeinsamen Nacht im Büro begegnen. Benutzt jeweils nur fünf Wörter.",
+  "Spielt zwei Singles, die sich nach einer gemeinsamen Nacht im Büro begegnen. Ein Blick muss eure letzte Antwort sein.",
+  "Spielt zwei Singles, die sich nach einer gemeinsamen Nacht im Büro begegnen. Lass die andere Person den ersten Satz sagen und antworte mit einer Frage.",
+  "Spielt zwei Singles, die sich nach einer gemeinsamen Nacht im Büro begegnen. Beende die Szene mit einem offenen Geständnis.",
+  "Spielt das Ende eines Dates, bei dem beide mit nach oben wollen. Beginne mit „Das bleibt unter uns“.",
+  "Spielt das Ende eines Dates, bei dem beide mit nach oben wollen. Benutzt jeweils nur fünf Wörter.",
+  "Spielt das Ende eines Dates, bei dem beide mit nach oben wollen. Ein Blick muss eure letzte Antwort sein.",
+  "Spielt das Ende eines Dates, bei dem beide mit nach oben wollen. Lass die andere Person den ersten Satz sagen und antworte mit einer Frage.",
+  "Spielt das Ende eines Dates, bei dem beide mit nach oben wollen. Beende die Szene mit einem offenen Geständnis.",
+  "Spielt ein Ex-Paar, das zufällig im selben Hotelzimmer landet. Beginne mit „Das bleibt unter uns“.",
+  "Spielt ein Ex-Paar, das zufällig im selben Hotelzimmer landet. Benutzt jeweils nur fünf Wörter.",
+  "Spielt ein Ex-Paar, das zufällig im selben Hotelzimmer landet. Ein Blick muss eure letzte Antwort sein.",
+  "Spielt ein Ex-Paar, das zufällig im selben Hotelzimmer landet. Lass die andere Person den ersten Satz sagen und antworte mit einer Frage.",
+  "Spielt ein Ex-Paar, das zufällig im selben Hotelzimmer landet. Beende die Szene mit einem offenen Geständnis.",
+  "Spielt zwei Flirts, die sich seit Wochen nur heiße Nachrichten schreiben und sich jetzt treffen. Beginne mit „Das bleibt unter uns“.",
+  "Spielt zwei Flirts, die sich seit Wochen nur heiße Nachrichten schreiben und sich jetzt treffen. Benutzt jeweils nur fünf Wörter.",
+  "Spielt zwei Flirts, die sich seit Wochen nur heiße Nachrichten schreiben und sich jetzt treffen. Ein Blick muss eure letzte Antwort sein.",
+  "Spielt zwei Flirts, die sich seit Wochen nur heiße Nachrichten schreiben und sich jetzt treffen. Lass die andere Person den ersten Satz sagen und antworte mit einer Frage.",
+  "Spielt zwei Flirts, die sich seit Wochen nur heiße Nachrichten schreiben und sich jetzt treffen. Beende die Szene mit einem offenen Geständnis.",
+  "Bitte eine freiwillige Person um einen Kuss auf den Handrücken. Nur bei zwei klaren Ja. Sag vorher, was dich an der Person neugierig macht.",
+  "Bitte eine freiwillige Person um einen Kuss auf den Handrücken. Nur bei zwei klaren Ja. Lass dein Gegenüber vorher den passenden Song nennen.",
+  "Bitte eine freiwillige Person um einen Kuss auf den Handrücken. Nur bei zwei klaren Ja. Lade dein Gegenüber mit einer einzigen höflichen Frage ein.",
+  "Bitte eine freiwillige Person um einen Kuss auf den Handrücken. Nur bei zwei klaren Ja. Sagt euch vorher beide, was euch am anderen zuerst aufgefallen ist.",
+  "Bitte eine freiwillige Person um einen Kuss auf den Handrücken. Nur bei zwei klaren Ja. Beschreibt danach den Moment mit je einem Wort.",
+  "Frag jemanden nach einem gemeinsamen langsamen Tanz. Nur bei zwei klaren Ja. Sag vorher, was dich an der Person neugierig macht.",
+  "Frag jemanden nach einem gemeinsamen langsamen Tanz. Nur bei zwei klaren Ja. Lass dein Gegenüber vorher den passenden Song nennen.",
+  "Frag jemanden nach einem gemeinsamen langsamen Tanz. Nur bei zwei klaren Ja. Lade dein Gegenüber mit einer einzigen höflichen Frage ein.",
+  "Frag jemanden nach einem gemeinsamen langsamen Tanz. Nur bei zwei klaren Ja. Sagt euch vorher beide, was euch am anderen zuerst aufgefallen ist.",
+  "Frag jemanden nach einem gemeinsamen langsamen Tanz. Nur bei zwei klaren Ja. Beschreibt danach den Moment mit je einem Wort.",
+  "Frag eine Person nach einem kurzen Kuss auf die Wange. Nur bei zwei klaren Ja. Sag vorher, was dich an der Person neugierig macht.",
+  "Frag eine Person nach einem kurzen Kuss auf die Wange. Nur bei zwei klaren Ja. Lass dein Gegenüber vorher den passenden Song nennen.",
+  "Frag eine Person nach einem kurzen Kuss auf die Wange. Nur bei zwei klaren Ja. Lade dein Gegenüber mit einer einzigen höflichen Frage ein.",
+  "Frag eine Person nach einem kurzen Kuss auf die Wange. Nur bei zwei klaren Ja. Sagt euch vorher beide, was euch am anderen zuerst aufgefallen ist.",
+  "Frag eine Person nach einem kurzen Kuss auf die Wange. Nur bei zwei klaren Ja. Beschreibt danach den Moment mit je einem Wort.",
+  "Frag jemanden, ob ihr 15 Sekunden Händchen halten möchtet. Nur bei zwei klaren Ja. Sag vorher, was dich an der Person neugierig macht.",
+  "Frag jemanden, ob ihr 15 Sekunden Händchen halten möchtet. Nur bei zwei klaren Ja. Lass dein Gegenüber vorher den passenden Song nennen.",
+  "Frag jemanden, ob ihr 15 Sekunden Händchen halten möchtet. Nur bei zwei klaren Ja. Lade dein Gegenüber mit einer einzigen höflichen Frage ein.",
+  "Frag jemanden, ob ihr 15 Sekunden Händchen halten möchtet. Nur bei zwei klaren Ja. Sagt euch vorher beide, was euch am anderen zuerst aufgefallen ist.",
+  "Frag jemanden, ob ihr 15 Sekunden Händchen halten möchtet. Nur bei zwei klaren Ja. Beschreibt danach den Moment mit je einem Wort.",
+  "Frag eine Person, ob ihr euch kurz auf die Lippen küssen möchtet. Nur bei zwei klaren Ja. Sag vorher, was dich an der Person neugierig macht.",
+  "Frag eine Person, ob ihr euch kurz auf die Lippen küssen möchtet. Nur bei zwei klaren Ja. Lass dein Gegenüber vorher den passenden Song nennen.",
+  "Frag eine Person, ob ihr euch kurz auf die Lippen küssen möchtet. Nur bei zwei klaren Ja. Lade dein Gegenüber mit einer einzigen höflichen Frage ein.",
+  "Frag eine Person, ob ihr euch kurz auf die Lippen küssen möchtet. Nur bei zwei klaren Ja. Sagt euch vorher beide, was euch am anderen zuerst aufgefallen ist.",
+  "Frag eine Person, ob ihr euch kurz auf die Lippen küssen möchtet. Nur bei zwei klaren Ja. Beschreibt danach den Moment mit je einem Wort.",
+  "Erfinde eine Nachricht, die aus einem Flirt eine Übernachtung machen könnte. Sprich sie wie eine Sprachnachricht, ohne etwas aufzunehmen.",
+  "Erfinde eine Nachricht, die aus einem Flirt eine Übernachtung machen könnte. Lass die Runde ein Wort vorgeben, das vorkommen muss.",
+  "Erfinde eine Nachricht, die aus einem Flirt eine Übernachtung machen könnte. Gib ihr mit einer Pause mitten im Satz eine zweite Bedeutung.",
+  "Erfinde eine Nachricht, die aus einem Flirt eine Übernachtung machen könnte. Sag sie zweimal, erst unsicher und dann mit voller Überzeugung.",
+  "Erfinde eine Nachricht, die aus einem Flirt eine Übernachtung machen könnte. Verwende weder „ich“ noch „du“.",
+  "Formuliere eine Einladung zu einem Date im privaten Spa. Sprich sie wie eine Sprachnachricht, ohne etwas aufzunehmen.",
+  "Formuliere eine Einladung zu einem Date im privaten Spa. Lass die Runde ein Wort vorgeben, das vorkommen muss.",
+  "Formuliere eine Einladung zu einem Date im privaten Spa. Gib ihr mit einer Pause mitten im Satz eine zweite Bedeutung.",
+  "Formuliere eine Einladung zu einem Date im privaten Spa. Sag sie zweimal, erst unsicher und dann mit voller Überzeugung.",
+  "Formuliere eine Einladung zu einem Date im privaten Spa. Verwende weder „ich“ noch „du“.",
+  "Erfinde eine Nachricht für die Person, die du nach einer einzigen Nacht vermisst. Sprich sie wie eine Sprachnachricht, ohne etwas aufzunehmen.",
+  "Erfinde eine Nachricht für die Person, die du nach einer einzigen Nacht vermisst. Lass die Runde ein Wort vorgeben, das vorkommen muss.",
+  "Erfinde eine Nachricht für die Person, die du nach einer einzigen Nacht vermisst. Gib ihr mit einer Pause mitten im Satz eine zweite Bedeutung.",
+  "Erfinde eine Nachricht für die Person, die du nach einer einzigen Nacht vermisst. Sag sie zweimal, erst unsicher und dann mit voller Überzeugung.",
+  "Erfinde eine Nachricht für die Person, die du nach einer einzigen Nacht vermisst. Verwende weder „ich“ noch „du“.",
+  "Formuliere einen Vorschlag für eine Freundschaft plus. Sprich sie wie eine Sprachnachricht, ohne etwas aufzunehmen.",
+  "Formuliere einen Vorschlag für eine Freundschaft plus. Lass die Runde ein Wort vorgeben, das vorkommen muss.",
+  "Formuliere einen Vorschlag für eine Freundschaft plus. Gib ihr mit einer Pause mitten im Satz eine zweite Bedeutung.",
+  "Formuliere einen Vorschlag für eine Freundschaft plus. Sag sie zweimal, erst unsicher und dann mit voller Überzeugung.",
+  "Formuliere einen Vorschlag für eine Freundschaft plus. Verwende weder „ich“ noch „du“.",
+  "Erfinde eine Antwort auf „Ich kann immer noch deinen Kuss spüren“. Sprich sie wie eine Sprachnachricht, ohne etwas aufzunehmen.",
+  "Erfinde eine Antwort auf „Ich kann immer noch deinen Kuss spüren“. Lass die Runde ein Wort vorgeben, das vorkommen muss.",
+  "Erfinde eine Antwort auf „Ich kann immer noch deinen Kuss spüren“. Gib ihr mit einer Pause mitten im Satz eine zweite Bedeutung.",
+  "Erfinde eine Antwort auf „Ich kann immer noch deinen Kuss spüren“. Sag sie zweimal, erst unsicher und dann mit voller Überzeugung.",
+  "Erfinde eine Antwort auf „Ich kann immer noch deinen Kuss spüren“. Verwende weder „ich“ noch „du“.",
+  "Stell dir vor, du möchtest im Bett die Führung übernehmen. Sag, wie du das Thema beim Frühstück anschneiden würdest.",
+  "Stell dir vor, du möchtest im Bett die Führung übernehmen. Formuliere eine direkte Bitte und lass ausdrücklich Platz für ein Nein.",
+  "Stell dir vor, du möchtest im Bett die Führung übernehmen. Erkläre in einem Satz, was dich daran reizt.",
+  "Stell dir vor, du möchtest im Bett die Führung übernehmen. Spiel vor, wie du eine verlegene Gesprächspause auflösen würdest.",
+  "Stell dir vor, du möchtest im Bett die Führung übernehmen. Nenne eine Grenze und eine Sache, die du dir ausdrücklich wünschst.",
+  "Stell dir vor, du möchtest beim nächsten Date ein Rollenspiel ausprobieren. Sag, wie du das Thema beim Frühstück anschneiden würdest.",
+  "Stell dir vor, du möchtest beim nächsten Date ein Rollenspiel ausprobieren. Formuliere eine direkte Bitte und lass ausdrücklich Platz für ein Nein.",
+  "Stell dir vor, du möchtest beim nächsten Date ein Rollenspiel ausprobieren. Erkläre in einem Satz, was dich daran reizt.",
+  "Stell dir vor, du möchtest beim nächsten Date ein Rollenspiel ausprobieren. Spiel vor, wie du eine verlegene Gesprächspause auflösen würdest.",
+  "Stell dir vor, du möchtest beim nächsten Date ein Rollenspiel ausprobieren. Nenne eine Grenze und eine Sache, die du dir ausdrücklich wünschst.",
+  "Stell dir vor, du möchtest eine Nacht lang nur küssen. Sag, wie du das Thema beim Frühstück anschneiden würdest.",
+  "Stell dir vor, du möchtest eine Nacht lang nur küssen. Formuliere eine direkte Bitte und lass ausdrücklich Platz für ein Nein.",
+  "Stell dir vor, du möchtest eine Nacht lang nur küssen. Erkläre in einem Satz, was dich daran reizt.",
+  "Stell dir vor, du möchtest eine Nacht lang nur küssen. Spiel vor, wie du eine verlegene Gesprächspause auflösen würdest.",
+  "Stell dir vor, du möchtest eine Nacht lang nur küssen. Nenne eine Grenze und eine Sache, die du dir ausdrücklich wünschst.",
+  "Stell dir vor, du möchtest mit deinem Flirt zusammen einen Erotikshop besuchen. Sag, wie du das Thema beim Frühstück anschneiden würdest.",
+  "Stell dir vor, du möchtest mit deinem Flirt zusammen einen Erotikshop besuchen. Formuliere eine direkte Bitte und lass ausdrücklich Platz für ein Nein.",
+  "Stell dir vor, du möchtest mit deinem Flirt zusammen einen Erotikshop besuchen. Erkläre in einem Satz, was dich daran reizt.",
+  "Stell dir vor, du möchtest mit deinem Flirt zusammen einen Erotikshop besuchen. Spiel vor, wie du eine verlegene Gesprächspause auflösen würdest.",
+  "Stell dir vor, du möchtest mit deinem Flirt zusammen einen Erotikshop besuchen. Nenne eine Grenze und eine Sache, die du dir ausdrücklich wünschst.",
+  "Stell dir vor, du möchtest beim Sex über eine neue Fantasie sprechen. Sag, wie du das Thema beim Frühstück anschneiden würdest.",
+  "Stell dir vor, du möchtest beim Sex über eine neue Fantasie sprechen. Formuliere eine direkte Bitte und lass ausdrücklich Platz für ein Nein.",
+  "Stell dir vor, du möchtest beim Sex über eine neue Fantasie sprechen. Erkläre in einem Satz, was dich daran reizt.",
+  "Stell dir vor, du möchtest beim Sex über eine neue Fantasie sprechen. Spiel vor, wie du eine verlegene Gesprächspause auflösen würdest.",
+  "Stell dir vor, du möchtest beim Sex über eine neue Fantasie sprechen. Nenne eine Grenze und eine Sache, die du dir ausdrücklich wünschst."
+ ],
+ "chaos": [
+  "Vervollständige „Wenn wir beide heute allein wären, …“ mit genau drei weiteren Wörtern.",
+  "Vervollständige „Wenn wir beide heute allein wären, …“ mit einer doppeldeutigen Pointe.",
+  "Vervollständige „Wenn wir beide heute allein wären, …“ mit einer ehrlichen oder erfundenen Beichte. Die Runde rät, was stimmt.",
+  "Vervollständige „Wenn wir beide heute allein wären, …“ so, dass es wie der Auftakt zu einer heißen Nacht klingt.",
+  "Vervollständige „Wenn wir beide heute allein wären, …“ zweimal. Erst romantisch, dann unverschämt direkt.",
+  "Vervollständige „Der letzte Kuss, den ich noch spüre, …“ mit genau drei weiteren Wörtern.",
+  "Vervollständige „Der letzte Kuss, den ich noch spüre, …“ mit einer doppeldeutigen Pointe.",
+  "Vervollständige „Der letzte Kuss, den ich noch spüre, …“ mit einer ehrlichen oder erfundenen Beichte. Die Runde rät, was stimmt.",
+  "Vervollständige „Der letzte Kuss, den ich noch spüre, …“ so, dass es wie der Auftakt zu einer heißen Nacht klingt.",
+  "Vervollständige „Der letzte Kuss, den ich noch spüre, …“ zweimal. Erst romantisch, dann unverschämt direkt.",
+  "Vervollständige „Ich verliere beim Flirten den Faden, sobald …“ mit genau drei weiteren Wörtern.",
+  "Vervollständige „Ich verliere beim Flirten den Faden, sobald …“ mit einer doppeldeutigen Pointe.",
+  "Vervollständige „Ich verliere beim Flirten den Faden, sobald …“ mit einer ehrlichen oder erfundenen Beichte. Die Runde rät, was stimmt.",
+  "Vervollständige „Ich verliere beim Flirten den Faden, sobald …“ so, dass es wie der Auftakt zu einer heißen Nacht klingt.",
+  "Vervollständige „Ich verliere beim Flirten den Faden, sobald …“ zweimal. Erst romantisch, dann unverschämt direkt.",
+  "Vervollständige „Was ich morgens im fremden Bett zuerst suche, …“ mit genau drei weiteren Wörtern.",
+  "Vervollständige „Was ich morgens im fremden Bett zuerst suche, …“ mit einer doppeldeutigen Pointe.",
+  "Vervollständige „Was ich morgens im fremden Bett zuerst suche, …“ mit einer ehrlichen oder erfundenen Beichte. Die Runde rät, was stimmt.",
+  "Vervollständige „Was ich morgens im fremden Bett zuerst suche, …“ so, dass es wie der Auftakt zu einer heißen Nacht klingt.",
+  "Vervollständige „Was ich morgens im fremden Bett zuerst suche, …“ zweimal. Erst romantisch, dann unverschämt direkt.",
+  "Vervollständige „Mein verräterischster Gedanke beim ersten Date …“ mit genau drei weiteren Wörtern.",
+  "Vervollständige „Mein verräterischster Gedanke beim ersten Date …“ mit einer doppeldeutigen Pointe.",
+  "Vervollständige „Mein verräterischster Gedanke beim ersten Date …“ mit einer ehrlichen oder erfundenen Beichte. Die Runde rät, was stimmt.",
+  "Vervollständige „Mein verräterischster Gedanke beim ersten Date …“ so, dass es wie der Auftakt zu einer heißen Nacht klingt.",
+  "Vervollständige „Mein verräterischster Gedanke beim ersten Date …“ zweimal. Erst romantisch, dann unverschämt direkt.",
+  "Verwandle „Das Taxi wartet“ in eine Einladung für eine zweite Nacht.",
+  "Verwandle „Das Taxi wartet“ in den ersten Satz eines erotischen Hörspiels.",
+  "Verwandle „Das Taxi wartet“ in einen Flirt mit einer Person an der Hotelbar.",
+  "Verwandle „Das Taxi wartet“ in einen letzten Versuch, deinen Urlaubsschwarm wiederzusehen.",
+  "Verwandle „Das Taxi wartet“ in eine Nachricht an eine alte Affäre, die dich vergessen wollte.",
+  "Verwandle „Das Licht ist noch an“ in eine Einladung für eine zweite Nacht.",
+  "Verwandle „Das Licht ist noch an“ in den ersten Satz eines erotischen Hörspiels.",
+  "Verwandle „Das Licht ist noch an“ in einen Flirt mit einer Person an der Hotelbar.",
+  "Verwandle „Das Licht ist noch an“ in einen letzten Versuch, deinen Urlaubsschwarm wiederzusehen.",
+  "Verwandle „Das Licht ist noch an“ in eine Nachricht an eine alte Affäre, die dich vergessen wollte.",
+  "Verwandle „Wir haben nur noch fünf Minuten“ in eine Einladung für eine zweite Nacht.",
+  "Verwandle „Wir haben nur noch fünf Minuten“ in den ersten Satz eines erotischen Hörspiels.",
+  "Verwandle „Wir haben nur noch fünf Minuten“ in einen Flirt mit einer Person an der Hotelbar.",
+  "Verwandle „Wir haben nur noch fünf Minuten“ in einen letzten Versuch, deinen Urlaubsschwarm wiederzusehen.",
+  "Verwandle „Wir haben nur noch fünf Minuten“ in eine Nachricht an eine alte Affäre, die dich vergessen wollte.",
+  "Verwandle „Ich habe deinen Schlüssel“ in eine Einladung für eine zweite Nacht.",
+  "Verwandle „Ich habe deinen Schlüssel“ in den ersten Satz eines erotischen Hörspiels.",
+  "Verwandle „Ich habe deinen Schlüssel“ in einen Flirt mit einer Person an der Hotelbar.",
+  "Verwandle „Ich habe deinen Schlüssel“ in einen letzten Versuch, deinen Urlaubsschwarm wiederzusehen.",
+  "Verwandle „Ich habe deinen Schlüssel“ in eine Nachricht an eine alte Affäre, die dich vergessen wollte.",
+  "Verwandle „Du sitzt auf meinem Hemd“ in eine Einladung für eine zweite Nacht.",
+  "Verwandle „Du sitzt auf meinem Hemd“ in den ersten Satz eines erotischen Hörspiels.",
+  "Verwandle „Du sitzt auf meinem Hemd“ in einen Flirt mit einer Person an der Hotelbar.",
+  "Verwandle „Du sitzt auf meinem Hemd“ in einen letzten Versuch, deinen Urlaubsschwarm wiederzusehen.",
+  "Verwandle „Du sitzt auf meinem Hemd“ in eine Nachricht an eine alte Affäre, die dich vergessen wollte.",
+  "Nenne reihum mit einer freiwilligen Person Orte für einen heimlichen Kuss. Ihr habt zusammen 10 Sekunden für vier Ideen.",
+  "Nenne reihum mit einer freiwilligen Person Orte für einen heimlichen Kuss. Nach jeder Idee wechselt ihr zwischen Flüstern und normaler Stimme. Drei Ideen reichen.",
+  "Nenne reihum mit einer freiwilligen Person Orte für einen heimlichen Kuss. Jede Antwort darf nur zwei Wörter haben. Schafft ihr vier?",
+  "Nenne reihum mit einer freiwilligen Person Orte für einen heimlichen Kuss. Findet zwei gute und eine absichtlich katastrophale Antwort.",
+  "Nenne reihum mit einer freiwilligen Person Orte für einen heimlichen Kuss. Nennt je eine Idee und kombiniert beide zu einer Geschichte in einem Satz.",
+  "Nenne reihum mit einer freiwilligen Person Ausreden für einen Knutschfleck. Ihr habt zusammen 10 Sekunden für vier Ideen.",
+  "Nenne reihum mit einer freiwilligen Person Ausreden für einen Knutschfleck. Nach jeder Idee wechselt ihr zwischen Flüstern und normaler Stimme. Drei Ideen reichen.",
+  "Nenne reihum mit einer freiwilligen Person Ausreden für einen Knutschfleck. Jede Antwort darf nur zwei Wörter haben. Schafft ihr vier?",
+  "Nenne reihum mit einer freiwilligen Person Ausreden für einen Knutschfleck. Findet zwei gute und eine absichtlich katastrophale Antwort.",
+  "Nenne reihum mit einer freiwilligen Person Ausreden für einen Knutschfleck. Nennt je eine Idee und kombiniert beide zu einer Geschichte in einem Satz.",
+  "Nenne reihum mit einer freiwilligen Person Dinge, die nach einem One-Night-Stand verschwinden. Ihr habt zusammen 10 Sekunden für vier Ideen.",
+  "Nenne reihum mit einer freiwilligen Person Dinge, die nach einem One-Night-Stand verschwinden. Nach jeder Idee wechselt ihr zwischen Flüstern und normaler Stimme. Drei Ideen reichen.",
+  "Nenne reihum mit einer freiwilligen Person Dinge, die nach einem One-Night-Stand verschwinden. Jede Antwort darf nur zwei Wörter haben. Schafft ihr vier?",
+  "Nenne reihum mit einer freiwilligen Person Dinge, die nach einem One-Night-Stand verschwinden. Findet zwei gute und eine absichtlich katastrophale Antwort.",
+  "Nenne reihum mit einer freiwilligen Person Dinge, die nach einem One-Night-Stand verschwinden. Nennt je eine Idee und kombiniert beide zu einer Geschichte in einem Satz.",
+  "Nenne reihum mit einer freiwilligen Person Komplimente nach einem heißen Date. Ihr habt zusammen 10 Sekunden für vier Ideen.",
+  "Nenne reihum mit einer freiwilligen Person Komplimente nach einem heißen Date. Nach jeder Idee wechselt ihr zwischen Flüstern und normaler Stimme. Drei Ideen reichen.",
+  "Nenne reihum mit einer freiwilligen Person Komplimente nach einem heißen Date. Jede Antwort darf nur zwei Wörter haben. Schafft ihr vier?",
+  "Nenne reihum mit einer freiwilligen Person Komplimente nach einem heißen Date. Findet zwei gute und eine absichtlich katastrophale Antwort.",
+  "Nenne reihum mit einer freiwilligen Person Komplimente nach einem heißen Date. Nennt je eine Idee und kombiniert beide zu einer Geschichte in einem Satz.",
+  "Nenne reihum mit einer freiwilligen Person mögliche Titel für einen Erotikroman. Ihr habt zusammen 10 Sekunden für vier Ideen.",
+  "Nenne reihum mit einer freiwilligen Person mögliche Titel für einen Erotikroman. Nach jeder Idee wechselt ihr zwischen Flüstern und normaler Stimme. Drei Ideen reichen.",
+  "Nenne reihum mit einer freiwilligen Person mögliche Titel für einen Erotikroman. Jede Antwort darf nur zwei Wörter haben. Schafft ihr vier?",
+  "Nenne reihum mit einer freiwilligen Person mögliche Titel für einen Erotikroman. Findet zwei gute und eine absichtlich katastrophale Antwort.",
+  "Nenne reihum mit einer freiwilligen Person mögliche Titel für einen Erotikroman. Nennt je eine Idee und kombiniert beide zu einer Geschichte in einem Satz.",
+  "Du hast 15 Sekunden für einen Flirt mit deinem fiktiven Nachbarn. Der letzte Satz muss eine Frage sein.",
+  "Du hast 15 Sekunden für einen Flirt mit deinem fiktiven Nachbarn. Benutze dabei die Wörter „Bademantel“ und „später“.",
+  "Du hast 15 Sekunden für einen Flirt mit deinem fiktiven Nachbarn. Fang betont sachlich an und ende verführerisch.",
+  "Du hast 15 Sekunden für einen Flirt mit deinem fiktiven Nachbarn. Baue ein Kompliment ein, das nichts mit dem Aussehen zu tun hat.",
+  "Du hast 15 Sekunden für einen Flirt mit deinem fiktiven Nachbarn. Die Runde darf dir ein einziges Wort verbieten.",
+  "Du hast 15 Sekunden für einen Anruf bei deiner letzten Affäre. Spiel ihn nur vor. Der letzte Satz muss eine Frage sein.",
+  "Du hast 15 Sekunden für einen Anruf bei deiner letzten Affäre. Spiel ihn nur vor. Benutze dabei die Wörter „Bademantel“ und „später“.",
+  "Du hast 15 Sekunden für einen Anruf bei deiner letzten Affäre. Spiel ihn nur vor. Fang betont sachlich an und ende verführerisch.",
+  "Du hast 15 Sekunden für einen Anruf bei deiner letzten Affäre. Spiel ihn nur vor. Baue ein Kompliment ein, das nichts mit dem Aussehen zu tun hat.",
+  "Du hast 15 Sekunden für einen Anruf bei deiner letzten Affäre. Spiel ihn nur vor. Die Runde darf dir ein einziges Wort verbieten.",
+  "Du hast 15 Sekunden für eine Einladung zum gemeinsamen Nacktbaden. Der letzte Satz muss eine Frage sein.",
+  "Du hast 15 Sekunden für eine Einladung zum gemeinsamen Nacktbaden. Benutze dabei die Wörter „Bademantel“ und „später“.",
+  "Du hast 15 Sekunden für eine Einladung zum gemeinsamen Nacktbaden. Fang betont sachlich an und ende verführerisch.",
+  "Du hast 15 Sekunden für eine Einladung zum gemeinsamen Nacktbaden. Baue ein Kompliment ein, das nichts mit dem Aussehen zu tun hat.",
+  "Du hast 15 Sekunden für eine Einladung zum gemeinsamen Nacktbaden. Die Runde darf dir ein einziges Wort verbieten.",
+  "Du hast 15 Sekunden für einen Heiratsantrag nach einer einzigen Nacht. Der letzte Satz muss eine Frage sein.",
+  "Du hast 15 Sekunden für einen Heiratsantrag nach einer einzigen Nacht. Benutze dabei die Wörter „Bademantel“ und „später“.",
+  "Du hast 15 Sekunden für einen Heiratsantrag nach einer einzigen Nacht. Fang betont sachlich an und ende verführerisch.",
+  "Du hast 15 Sekunden für einen Heiratsantrag nach einer einzigen Nacht. Baue ein Kompliment ein, das nichts mit dem Aussehen zu tun hat.",
+  "Du hast 15 Sekunden für einen Heiratsantrag nach einer einzigen Nacht. Die Runde darf dir ein einziges Wort verbieten.",
+  "Du hast 15 Sekunden für eine Verabredung mit deinem heimlichen Schwarm. Der letzte Satz muss eine Frage sein.",
+  "Du hast 15 Sekunden für eine Verabredung mit deinem heimlichen Schwarm. Benutze dabei die Wörter „Bademantel“ und „später“.",
+  "Du hast 15 Sekunden für eine Verabredung mit deinem heimlichen Schwarm. Fang betont sachlich an und ende verführerisch.",
+  "Du hast 15 Sekunden für eine Verabredung mit deinem heimlichen Schwarm. Baue ein Kompliment ein, das nichts mit dem Aussehen zu tun hat.",
+  "Du hast 15 Sekunden für eine Verabredung mit deinem heimlichen Schwarm. Die Runde darf dir ein einziges Wort verbieten."
+ ],
+ "roulette": [
+  "Verrate deinen gewagtesten Gedanken bei einem ersten Kuss. Erfinde eine zweite Version und lass die Runde die echte erraten.",
+  "Verrate deinen gewagtesten Gedanken bei einem ersten Kuss. Lass dabei Namen und Ort weg und nenne nur drei Stichwörter.",
+  "Verrate deinen gewagtesten Gedanken bei einem ersten Kuss. Erzähl es aus der Perspektive deines zukünftigen Ichs.",
+  "Verrate deinen gewagtesten Gedanken bei einem ersten Kuss. Fang mit dem Ende an. Die Runde darf eine freiwillige Nachfrage stellen.",
+  "Verrate deinen gewagtesten Gedanken bei einem ersten Kuss. Gib dem Ganzen zuerst einen provokanten Filmtitel.",
+  "Verrate eine Fantasie, die dich selbst überrascht hat. Erfinde eine zweite Version und lass die Runde die echte erraten.",
+  "Verrate eine Fantasie, die dich selbst überrascht hat. Lass dabei Namen und Ort weg und nenne nur drei Stichwörter.",
+  "Verrate eine Fantasie, die dich selbst überrascht hat. Erzähl es aus der Perspektive deines zukünftigen Ichs.",
+  "Verrate eine Fantasie, die dich selbst überrascht hat. Fang mit dem Ende an. Die Runde darf eine freiwillige Nachfrage stellen.",
+  "Verrate eine Fantasie, die dich selbst überrascht hat. Gib dem Ganzen zuerst einen provokanten Filmtitel.",
+  "Verrate einen Fehler, den du beim Sexting gemacht hast. Erfinde eine zweite Version und lass die Runde die echte erraten.",
+  "Verrate einen Fehler, den du beim Sexting gemacht hast. Lass dabei Namen und Ort weg und nenne nur drei Stichwörter.",
+  "Verrate einen Fehler, den du beim Sexting gemacht hast. Erzähl es aus der Perspektive deines zukünftigen Ichs.",
+  "Verrate einen Fehler, den du beim Sexting gemacht hast. Fang mit dem Ende an. Die Runde darf eine freiwillige Nachfrage stellen.",
+  "Verrate einen Fehler, den du beim Sexting gemacht hast. Gib dem Ganzen zuerst einen provokanten Filmtitel.",
+  "Verrate eine kleine Lüge nach einer langen Nacht zu zweit. Erfinde eine zweite Version und lass die Runde die echte erraten.",
+  "Verrate eine kleine Lüge nach einer langen Nacht zu zweit. Lass dabei Namen und Ort weg und nenne nur drei Stichwörter.",
+  "Verrate eine kleine Lüge nach einer langen Nacht zu zweit. Erzähl es aus der Perspektive deines zukünftigen Ichs.",
+  "Verrate eine kleine Lüge nach einer langen Nacht zu zweit. Fang mit dem Ende an. Die Runde darf eine freiwillige Nachfrage stellen.",
+  "Verrate eine kleine Lüge nach einer langen Nacht zu zweit. Gib dem Ganzen zuerst einen provokanten Filmtitel.",
+  "Verrate, was dich beim letzten intensiven Flirt nervös gemacht hat. Erfinde eine zweite Version und lass die Runde die echte erraten.",
+  "Verrate, was dich beim letzten intensiven Flirt nervös gemacht hat. Lass dabei Namen und Ort weg und nenne nur drei Stichwörter.",
+  "Verrate, was dich beim letzten intensiven Flirt nervös gemacht hat. Erzähl es aus der Perspektive deines zukünftigen Ichs.",
+  "Verrate, was dich beim letzten intensiven Flirt nervös gemacht hat. Fang mit dem Ende an. Die Runde darf eine freiwillige Nachfrage stellen.",
+  "Verrate, was dich beim letzten intensiven Flirt nervös gemacht hat. Gib dem Ganzen zuerst einen provokanten Filmtitel.",
+  "Entscheide dich zwischen einem Kuss mit dem Ex und einem Blind Date mit Übernachtung. Verteidige deine Wahl in einem Satz vor der Runde.",
+  "Entscheide dich zwischen einem Kuss mit dem Ex und einem Blind Date mit Übernachtung. Nenne die eine Bedingung, unter der du dich anders entscheiden würdest.",
+  "Entscheide dich zwischen einem Kuss mit dem Ex und einem Blind Date mit Übernachtung. Spiele den ersten Satz der Szene, für die du dich entschieden hast.",
+  "Entscheide dich zwischen einem Kuss mit dem Ex und einem Blind Date mit Übernachtung. Erfinde einen peinlichen Ausgang für die abgelehnte Variante.",
+  "Entscheide dich zwischen einem Kuss mit dem Ex und einem Blind Date mit Übernachtung. Lass die Runde zuerst deine Wahl vorhersagen und löse dann auf.",
+  "Wähle zwischen einem gemeinsamen Bad und einer gegenseitigen Massage. Verteidige deine Wahl in einem Satz vor der Runde.",
+  "Wähle zwischen einem gemeinsamen Bad und einer gegenseitigen Massage. Nenne die eine Bedingung, unter der du dich anders entscheiden würdest.",
+  "Wähle zwischen einem gemeinsamen Bad und einer gegenseitigen Massage. Spiele den ersten Satz der Szene, für die du dich entschieden hast.",
+  "Wähle zwischen einem gemeinsamen Bad und einer gegenseitigen Massage. Erfinde einen peinlichen Ausgang für die abgelehnte Variante.",
+  "Wähle zwischen einem gemeinsamen Bad und einer gegenseitigen Massage. Lass die Runde zuerst deine Wahl vorhersagen und löse dann auf.",
+  "Wähle zwischen einer offenen Beziehung und einer geheimen Romanze. Verteidige deine Wahl in einem Satz vor der Runde.",
+  "Wähle zwischen einer offenen Beziehung und einer geheimen Romanze. Nenne die eine Bedingung, unter der du dich anders entscheiden würdest.",
+  "Wähle zwischen einer offenen Beziehung und einer geheimen Romanze. Spiele den ersten Satz der Szene, für die du dich entschieden hast.",
+  "Wähle zwischen einer offenen Beziehung und einer geheimen Romanze. Erfinde einen peinlichen Ausgang für die abgelehnte Variante.",
+  "Wähle zwischen einer offenen Beziehung und einer geheimen Romanze. Lass die Runde zuerst deine Wahl vorhersagen und löse dann auf.",
+  "Entscheide dich zwischen einem Dreier und einer privaten Stripshow als reiner Fantasie. Verteidige deine Wahl in einem Satz vor der Runde.",
+  "Entscheide dich zwischen einem Dreier und einer privaten Stripshow als reiner Fantasie. Nenne die eine Bedingung, unter der du dich anders entscheiden würdest.",
+  "Entscheide dich zwischen einem Dreier und einer privaten Stripshow als reiner Fantasie. Spiele den ersten Satz der Szene, für die du dich entschieden hast.",
+  "Entscheide dich zwischen einem Dreier und einer privaten Stripshow als reiner Fantasie. Erfinde einen peinlichen Ausgang für die abgelehnte Variante.",
+  "Entscheide dich zwischen einem Dreier und einer privaten Stripshow als reiner Fantasie. Lass die Runde zuerst deine Wahl vorhersagen und löse dann auf.",
+  "Wähle zwischen einer heißen Nacht mit einem Freund und einem Jahr voller Flirts ohne Kuss. Verteidige deine Wahl in einem Satz vor der Runde.",
+  "Wähle zwischen einer heißen Nacht mit einem Freund und einem Jahr voller Flirts ohne Kuss. Nenne die eine Bedingung, unter der du dich anders entscheiden würdest.",
+  "Wähle zwischen einer heißen Nacht mit einem Freund und einem Jahr voller Flirts ohne Kuss. Spiele den ersten Satz der Szene, für die du dich entschieden hast.",
+  "Wähle zwischen einer heißen Nacht mit einem Freund und einem Jahr voller Flirts ohne Kuss. Erfinde einen peinlichen Ausgang für die abgelehnte Variante.",
+  "Wähle zwischen einer heißen Nacht mit einem Freund und einem Jahr voller Flirts ohne Kuss. Lass die Runde zuerst deine Wahl vorhersagen und löse dann auf.",
+  "Erfinde einen riskanten Flirt im letzten Zug nach Hause. Mittendrin fällt der Satz „Das sieht mein Ex anders“.",
+  "Erfinde einen riskanten Flirt im letzten Zug nach Hause. Die Pointe muss einen verräterischen Lippenstiftabdruck erklären.",
+  "Erfinde einen riskanten Flirt im letzten Zug nach Hause. Die Geschichte endet mit einer unerwarteten Einladung ins Schlafzimmer.",
+  "Erfinde einen riskanten Flirt im letzten Zug nach Hause. Die Runde bestimmt, wer im unpassendsten Moment anruft.",
+  "Erfinde einen riskanten Flirt im letzten Zug nach Hause. Erzähl die Szene in genau zwei Sätzen und verschweige das pikanteste Detail.",
+  "Erfinde eine Szene mit zwei alten Affären am selben Frühstückstisch. Mittendrin fällt der Satz „Das sieht mein Ex anders“.",
+  "Erfinde eine Szene mit zwei alten Affären am selben Frühstückstisch. Die Pointe muss einen verräterischen Lippenstiftabdruck erklären.",
+  "Erfinde eine Szene mit zwei alten Affären am selben Frühstückstisch. Die Geschichte endet mit einer unerwarteten Einladung ins Schlafzimmer.",
+  "Erfinde eine Szene mit zwei alten Affären am selben Frühstückstisch. Die Runde bestimmt, wer im unpassendsten Moment anruft.",
+  "Erfinde eine Szene mit zwei alten Affären am selben Frühstückstisch. Erzähl die Szene in genau zwei Sätzen und verschweige das pikanteste Detail.",
+  "Erfinde einen heimlichen Kuss bei einer Hochzeit. Mittendrin fällt der Satz „Das sieht mein Ex anders“.",
+  "Erfinde einen heimlichen Kuss bei einer Hochzeit. Die Pointe muss einen verräterischen Lippenstiftabdruck erklären.",
+  "Erfinde einen heimlichen Kuss bei einer Hochzeit. Die Geschichte endet mit einer unerwarteten Einladung ins Schlafzimmer.",
+  "Erfinde einen heimlichen Kuss bei einer Hochzeit. Die Runde bestimmt, wer im unpassendsten Moment anruft.",
+  "Erfinde einen heimlichen Kuss bei einer Hochzeit. Erzähl die Szene in genau zwei Sätzen und verschweige das pikanteste Detail.",
+  "Erfinde eine Verwechslung nach einer Nacht im Hotel. Mittendrin fällt der Satz „Das sieht mein Ex anders“.",
+  "Erfinde eine Verwechslung nach einer Nacht im Hotel. Die Pointe muss einen verräterischen Lippenstiftabdruck erklären.",
+  "Erfinde eine Verwechslung nach einer Nacht im Hotel. Die Geschichte endet mit einer unerwarteten Einladung ins Schlafzimmer.",
+  "Erfinde eine Verwechslung nach einer Nacht im Hotel. Die Runde bestimmt, wer im unpassendsten Moment anruft.",
+  "Erfinde eine Verwechslung nach einer Nacht im Hotel. Erzähl die Szene in genau zwei Sätzen und verschweige das pikanteste Detail.",
+  "Erfinde ein Doppeldate, bei dem plötzlich alle die Partner wechseln wollen. Mittendrin fällt der Satz „Das sieht mein Ex anders“.",
+  "Erfinde ein Doppeldate, bei dem plötzlich alle die Partner wechseln wollen. Die Pointe muss einen verräterischen Lippenstiftabdruck erklären.",
+  "Erfinde ein Doppeldate, bei dem plötzlich alle die Partner wechseln wollen. Die Geschichte endet mit einer unerwarteten Einladung ins Schlafzimmer.",
+  "Erfinde ein Doppeldate, bei dem plötzlich alle die Partner wechseln wollen. Die Runde bestimmt, wer im unpassendsten Moment anruft.",
+  "Erfinde ein Doppeldate, bei dem plötzlich alle die Partner wechseln wollen. Erzähl die Szene in genau zwei Sätzen und verschweige das pikanteste Detail.",
+  "Bitte die Runde um einen fiktiven Spitznamen für deine geheime Affäre. Benutze den Vorschlag in einer vermeintlich harmlosen Bestellung an der Bar.",
+  "Bitte die Runde um einen fiktiven Spitznamen für deine geheime Affäre. Bau den Vorschlag in eine fiktive Nachricht am Morgen danach ein.",
+  "Bitte die Runde um einen fiktiven Spitznamen für deine geheime Affäre. Erkläre mit ernster Miene, warum der Vorschlag deine Beziehung gerettet hat.",
+  "Bitte die Runde um einen fiktiven Spitznamen für deine geheime Affäre. Baue den Vorschlag in einen Flirt ein, ohne dabei zu lachen.",
+  "Bitte die Runde um einen fiktiven Spitznamen für deine geheime Affäre. Sag einen Satz damit, den du vor deinen Eltern sofort bereuen würdest.",
+  "Bitte die Runde um einen Code für „Komm zu mir“. Benutze den Vorschlag in einer vermeintlich harmlosen Bestellung an der Bar.",
+  "Bitte die Runde um einen Code für „Komm zu mir“. Bau den Vorschlag in eine fiktive Nachricht am Morgen danach ein.",
+  "Bitte die Runde um einen Code für „Komm zu mir“. Erkläre mit ernster Miene, warum der Vorschlag deine Beziehung gerettet hat.",
+  "Bitte die Runde um einen Code für „Komm zu mir“. Baue den Vorschlag in einen Flirt ein, ohne dabei zu lachen.",
+  "Bitte die Runde um einen Code für „Komm zu mir“. Sag einen Satz damit, den du vor deinen Eltern sofort bereuen würdest.",
+  "Bitte die Runde um ein erfundenes Passwort für eine erotische Party. Benutze den Vorschlag in einer vermeintlich harmlosen Bestellung an der Bar.",
+  "Bitte die Runde um ein erfundenes Passwort für eine erotische Party. Bau den Vorschlag in eine fiktive Nachricht am Morgen danach ein.",
+  "Bitte die Runde um ein erfundenes Passwort für eine erotische Party. Erkläre mit ernster Miene, warum der Vorschlag deine Beziehung gerettet hat.",
+  "Bitte die Runde um ein erfundenes Passwort für eine erotische Party. Baue den Vorschlag in einen Flirt ein, ohne dabei zu lachen.",
+  "Bitte die Runde um ein erfundenes Passwort für eine erotische Party. Sag einen Satz damit, den du vor deinen Eltern sofort bereuen würdest.",
+  "Bitte die Runde um einen Tarnnamen für dein letztes Sexspielzeug. Benutze den Vorschlag in einer vermeintlich harmlosen Bestellung an der Bar.",
+  "Bitte die Runde um einen Tarnnamen für dein letztes Sexspielzeug. Bau den Vorschlag in eine fiktive Nachricht am Morgen danach ein.",
+  "Bitte die Runde um einen Tarnnamen für dein letztes Sexspielzeug. Erkläre mit ernster Miene, warum der Vorschlag deine Beziehung gerettet hat.",
+  "Bitte die Runde um einen Tarnnamen für dein letztes Sexspielzeug. Baue den Vorschlag in einen Flirt ein, ohne dabei zu lachen.",
+  "Bitte die Runde um einen Tarnnamen für dein letztes Sexspielzeug. Sag einen Satz damit, den du vor deinen Eltern sofort bereuen würdest.",
+  "Bitte die Runde um ein unauffälliges Wort für ein Date mit Übernachtung. Benutze den Vorschlag in einer vermeintlich harmlosen Bestellung an der Bar.",
+  "Bitte die Runde um ein unauffälliges Wort für ein Date mit Übernachtung. Bau den Vorschlag in eine fiktive Nachricht am Morgen danach ein.",
+  "Bitte die Runde um ein unauffälliges Wort für ein Date mit Übernachtung. Erkläre mit ernster Miene, warum der Vorschlag deine Beziehung gerettet hat.",
+  "Bitte die Runde um ein unauffälliges Wort für ein Date mit Übernachtung. Baue den Vorschlag in einen Flirt ein, ohne dabei zu lachen.",
+  "Bitte die Runde um ein unauffälliges Wort für ein Date mit Übernachtung. Sag einen Satz damit, den du vor deinen Eltern sofort bereuen würdest."
+ ],
+ "fate": [
+  "Dein Schicksal ist ein Wiedersehen mit deinem heißesten Urlaubsflirt. Sprich den Satz, mit dem du die Spannung sofort lösen würdest.",
+  "Dein Schicksal ist ein Wiedersehen mit deinem heißesten Urlaubsflirt. Nenne eine Sache, die du diesmal anders machen würdest.",
+  "Dein Schicksal ist ein Wiedersehen mit deinem heißesten Urlaubsflirt. Spiel deine Reaktion vor, wenn die Person dich küssen möchte.",
+  "Dein Schicksal ist ein Wiedersehen mit deinem heißesten Urlaubsflirt. Erfinde die Nachricht, die du am folgenden Morgen bekommst.",
+  "Dein Schicksal ist ein Wiedersehen mit deinem heißesten Urlaubsflirt. Beschreibe die Begegnung als Tagebucheintrag in zwei Sätzen.",
+  "Dein Schicksal ist ein Date mit einer Person, die deine Fantasien kennt. Sprich den Satz, mit dem du die Spannung sofort lösen würdest.",
+  "Dein Schicksal ist ein Date mit einer Person, die deine Fantasien kennt. Nenne eine Sache, die du diesmal anders machen würdest.",
+  "Dein Schicksal ist ein Date mit einer Person, die deine Fantasien kennt. Spiel deine Reaktion vor, wenn die Person dich küssen möchte.",
+  "Dein Schicksal ist ein Date mit einer Person, die deine Fantasien kennt. Erfinde die Nachricht, die du am folgenden Morgen bekommst.",
+  "Dein Schicksal ist ein Date mit einer Person, die deine Fantasien kennt. Beschreibe die Begegnung als Tagebucheintrag in zwei Sätzen.",
+  "Dein Schicksal ist eine Nacht mit deinem früheren Schwarm. Sprich den Satz, mit dem du die Spannung sofort lösen würdest.",
+  "Dein Schicksal ist eine Nacht mit deinem früheren Schwarm. Nenne eine Sache, die du diesmal anders machen würdest.",
+  "Dein Schicksal ist eine Nacht mit deinem früheren Schwarm. Spiel deine Reaktion vor, wenn die Person dich küssen möchte.",
+  "Dein Schicksal ist eine Nacht mit deinem früheren Schwarm. Erfinde die Nachricht, die du am folgenden Morgen bekommst.",
+  "Dein Schicksal ist eine Nacht mit deinem früheren Schwarm. Beschreibe die Begegnung als Tagebucheintrag in zwei Sätzen.",
+  "Dein Schicksal ist eine Begegnung mit einer alten Affäre im Nachtclub. Sprich den Satz, mit dem du die Spannung sofort lösen würdest.",
+  "Dein Schicksal ist eine Begegnung mit einer alten Affäre im Nachtclub. Nenne eine Sache, die du diesmal anders machen würdest.",
+  "Dein Schicksal ist eine Begegnung mit einer alten Affäre im Nachtclub. Spiel deine Reaktion vor, wenn die Person dich küssen möchte.",
+  "Dein Schicksal ist eine Begegnung mit einer alten Affäre im Nachtclub. Erfinde die Nachricht, die du am folgenden Morgen bekommst.",
+  "Dein Schicksal ist eine Begegnung mit einer alten Affäre im Nachtclub. Beschreibe die Begegnung als Tagebucheintrag in zwei Sätzen.",
+  "Dein Schicksal ist ein überraschendes Geständnis nach einer Freundschaft plus. Sprich den Satz, mit dem du die Spannung sofort lösen würdest.",
+  "Dein Schicksal ist ein überraschendes Geständnis nach einer Freundschaft plus. Nenne eine Sache, die du diesmal anders machen würdest.",
+  "Dein Schicksal ist ein überraschendes Geständnis nach einer Freundschaft plus. Spiel deine Reaktion vor, wenn die Person dich küssen möchte.",
+  "Dein Schicksal ist ein überraschendes Geständnis nach einer Freundschaft plus. Erfinde die Nachricht, die du am folgenden Morgen bekommst.",
+  "Dein Schicksal ist ein überraschendes Geständnis nach einer Freundschaft plus. Beschreibe die Begegnung als Tagebucheintrag in zwei Sätzen.",
+  "Die Runde schenkt dir eine fiktive Nacht im Strandhaus. Was packst du für die Verführung ein? Nenne drei Dinge.",
+  "Die Runde schenkt dir eine fiktive Nacht im Strandhaus. Verrate deinen Plan für die ersten zehn Minuten zu zweit.",
+  "Die Runde schenkt dir eine fiktive Nacht im Strandhaus. Erfinde einen Vorwand, um den Aufenthalt bis zum nächsten Morgen zu verlängern.",
+  "Die Runde schenkt dir eine fiktive Nacht im Strandhaus. Wähle ein Lied für den ersten Kuss und begründe es.",
+  "Die Runde schenkt dir eine fiktive Nacht im Strandhaus. Erkläre, was in dieser Nacht auf keinen Fall passieren darf.",
+  "Die Runde schenkt dir einen Abend mit einem geheimen Verehrer. Was packst du für die Verführung ein? Nenne drei Dinge.",
+  "Die Runde schenkt dir einen Abend mit einem geheimen Verehrer. Verrate deinen Plan für die ersten zehn Minuten zu zweit.",
+  "Die Runde schenkt dir einen Abend mit einem geheimen Verehrer. Erfinde einen Vorwand, um den Aufenthalt bis zum nächsten Morgen zu verlängern.",
+  "Die Runde schenkt dir einen Abend mit einem geheimen Verehrer. Wähle ein Lied für den ersten Kuss und begründe es.",
+  "Die Runde schenkt dir einen Abend mit einem geheimen Verehrer. Erkläre, was in dieser Nacht auf keinen Fall passieren darf.",
+  "Die Runde schenkt dir eine Suite mit Whirlpool. Was packst du für die Verführung ein? Nenne drei Dinge.",
+  "Die Runde schenkt dir eine Suite mit Whirlpool. Verrate deinen Plan für die ersten zehn Minuten zu zweit.",
+  "Die Runde schenkt dir eine Suite mit Whirlpool. Erfinde einen Vorwand, um den Aufenthalt bis zum nächsten Morgen zu verlängern.",
+  "Die Runde schenkt dir eine Suite mit Whirlpool. Wähle ein Lied für den ersten Kuss und begründe es.",
+  "Die Runde schenkt dir eine Suite mit Whirlpool. Erkläre, was in dieser Nacht auf keinen Fall passieren darf.",
+  "Die Runde schenkt dir eine Reise zu einem alten Tinder-Match. Was packst du für die Verführung ein? Nenne drei Dinge.",
+  "Die Runde schenkt dir eine Reise zu einem alten Tinder-Match. Verrate deinen Plan für die ersten zehn Minuten zu zweit.",
+  "Die Runde schenkt dir eine Reise zu einem alten Tinder-Match. Erfinde einen Vorwand, um den Aufenthalt bis zum nächsten Morgen zu verlängern.",
+  "Die Runde schenkt dir eine Reise zu einem alten Tinder-Match. Wähle ein Lied für den ersten Kuss und begründe es.",
+  "Die Runde schenkt dir eine Reise zu einem alten Tinder-Match. Erkläre, was in dieser Nacht auf keinen Fall passieren darf.",
+  "Die Runde schenkt dir einen Besuch auf einem Maskenball für Paare. Was packst du für die Verführung ein? Nenne drei Dinge.",
+  "Die Runde schenkt dir einen Besuch auf einem Maskenball für Paare. Verrate deinen Plan für die ersten zehn Minuten zu zweit.",
+  "Die Runde schenkt dir einen Besuch auf einem Maskenball für Paare. Erfinde einen Vorwand, um den Aufenthalt bis zum nächsten Morgen zu verlängern.",
+  "Die Runde schenkt dir einen Besuch auf einem Maskenball für Paare. Wähle ein Lied für den ersten Kuss und begründe es.",
+  "Die Runde schenkt dir einen Besuch auf einem Maskenball für Paare. Erkläre, was in dieser Nacht auf keinen Fall passieren darf.",
+  "Wähle eine freiwillige Person für einen Flirt nur mit Worten. Jeder hat genau einen Satz. Du fängst an.",
+  "Wähle eine freiwillige Person für einen Flirt nur mit Worten. Ihr sprecht nur in Fragen. Nach drei Fragen ist Schluss.",
+  "Wähle eine freiwillige Person für einen Flirt nur mit Worten. Dein Gegenüber entscheidet, wer von euch heimlich verliebt ist. Spielt 15 Sekunden.",
+  "Wähle eine freiwillige Person für einen Flirt nur mit Worten. Ihr müsst beide das Wort „unschuldig“ unterbringen.",
+  "Wähle eine freiwillige Person für einen Flirt nur mit Worten. Endet mit einem gemeinsamen Satz, den ihr Wort für Wort abwechselnd bildet.",
+  "Wähle eine freiwillige Person für ein fiktives Date nach Mitternacht. Jeder hat genau einen Satz. Du fängst an.",
+  "Wähle eine freiwillige Person für ein fiktives Date nach Mitternacht. Ihr sprecht nur in Fragen. Nach drei Fragen ist Schluss.",
+  "Wähle eine freiwillige Person für ein fiktives Date nach Mitternacht. Dein Gegenüber entscheidet, wer von euch heimlich verliebt ist. Spielt 15 Sekunden.",
+  "Wähle eine freiwillige Person für ein fiktives Date nach Mitternacht. Ihr müsst beide das Wort „unschuldig“ unterbringen.",
+  "Wähle eine freiwillige Person für ein fiktives Date nach Mitternacht. Endet mit einem gemeinsamen Satz, den ihr Wort für Wort abwechselnd bildet.",
+  "Wähle eine freiwillige Person für eine gespielte Szene nach dem ersten Kuss. Jeder hat genau einen Satz. Du fängst an.",
+  "Wähle eine freiwillige Person für eine gespielte Szene nach dem ersten Kuss. Ihr sprecht nur in Fragen. Nach drei Fragen ist Schluss.",
+  "Wähle eine freiwillige Person für eine gespielte Szene nach dem ersten Kuss. Dein Gegenüber entscheidet, wer von euch heimlich verliebt ist. Spielt 15 Sekunden.",
+  "Wähle eine freiwillige Person für eine gespielte Szene nach dem ersten Kuss. Ihr müsst beide das Wort „unschuldig“ unterbringen.",
+  "Wähle eine freiwillige Person für eine gespielte Szene nach dem ersten Kuss. Endet mit einem gemeinsamen Satz, den ihr Wort für Wort abwechselnd bildet.",
+  "Wähle eine freiwillige Person für eine improvisierte Liebeserklärung im Aufzug. Jeder hat genau einen Satz. Du fängst an.",
+  "Wähle eine freiwillige Person für eine improvisierte Liebeserklärung im Aufzug. Ihr sprecht nur in Fragen. Nach drei Fragen ist Schluss.",
+  "Wähle eine freiwillige Person für eine improvisierte Liebeserklärung im Aufzug. Dein Gegenüber entscheidet, wer von euch heimlich verliebt ist. Spielt 15 Sekunden.",
+  "Wähle eine freiwillige Person für eine improvisierte Liebeserklärung im Aufzug. Ihr müsst beide das Wort „unschuldig“ unterbringen.",
+  "Wähle eine freiwillige Person für eine improvisierte Liebeserklärung im Aufzug. Endet mit einem gemeinsamen Satz, den ihr Wort für Wort abwechselnd bildet.",
+  "Wähle eine freiwillige Person für ein erfundenes Wiedersehen nach einer heißen Nacht. Jeder hat genau einen Satz. Du fängst an.",
+  "Wähle eine freiwillige Person für ein erfundenes Wiedersehen nach einer heißen Nacht. Ihr sprecht nur in Fragen. Nach drei Fragen ist Schluss.",
+  "Wähle eine freiwillige Person für ein erfundenes Wiedersehen nach einer heißen Nacht. Dein Gegenüber entscheidet, wer von euch heimlich verliebt ist. Spielt 15 Sekunden.",
+  "Wähle eine freiwillige Person für ein erfundenes Wiedersehen nach einer heißen Nacht. Ihr müsst beide das Wort „unschuldig“ unterbringen.",
+  "Wähle eine freiwillige Person für ein erfundenes Wiedersehen nach einer heißen Nacht. Endet mit einem gemeinsamen Satz, den ihr Wort für Wort abwechselnd bildet.",
+  "Du findest einen fremden Ohrring in deinem Bett. Erfinde ein Ende, das du keinem Kollegen erzählen würdest.",
+  "Du findest einen fremden Ohrring in deinem Bett. Spiele vor, wie du das deinem besten Freund am Telefon erzählst.",
+  "Du findest einen fremden Ohrring in deinem Bett. Sag laut, was du denken würdest, und dann, was du wirklich sagen würdest.",
+  "Du findest einen fremden Ohrring in deinem Bett. Mach daraus eine Schlagzeile für eine Klatschzeitung.",
+  "Du findest einen fremden Ohrring in deinem Bett. Erfinde eine romantische und eine völlig unverschämte Reaktion.",
+  "Du bekommst um drei Uhr nachts ein „Ich will dich zurück“. Erfinde ein Ende, das du keinem Kollegen erzählen würdest.",
+  "Du bekommst um drei Uhr nachts ein „Ich will dich zurück“. Spiele vor, wie du das deinem besten Freund am Telefon erzählst.",
+  "Du bekommst um drei Uhr nachts ein „Ich will dich zurück“. Sag laut, was du denken würdest, und dann, was du wirklich sagen würdest.",
+  "Du bekommst um drei Uhr nachts ein „Ich will dich zurück“. Mach daraus eine Schlagzeile für eine Klatschzeitung.",
+  "Du bekommst um drei Uhr nachts ein „Ich will dich zurück“. Erfinde eine romantische und eine völlig unverschämte Reaktion.",
+  "Dein Urlaubsflirt steht plötzlich mit einem Koffer vor der Tür. Erfinde ein Ende, das du keinem Kollegen erzählen würdest.",
+  "Dein Urlaubsflirt steht plötzlich mit einem Koffer vor der Tür. Spiele vor, wie du das deinem besten Freund am Telefon erzählst.",
+  "Dein Urlaubsflirt steht plötzlich mit einem Koffer vor der Tür. Sag laut, was du denken würdest, und dann, was du wirklich sagen würdest.",
+  "Dein Urlaubsflirt steht plötzlich mit einem Koffer vor der Tür. Mach daraus eine Schlagzeile für eine Klatschzeitung.",
+  "Dein Urlaubsflirt steht plötzlich mit einem Koffer vor der Tür. Erfinde eine romantische und eine völlig unverschämte Reaktion.",
+  "Nach einem Kuss flüstert dein Date „Das war erst der Anfang“. Erfinde ein Ende, das du keinem Kollegen erzählen würdest.",
+  "Nach einem Kuss flüstert dein Date „Das war erst der Anfang“. Spiele vor, wie du das deinem besten Freund am Telefon erzählst.",
+  "Nach einem Kuss flüstert dein Date „Das war erst der Anfang“. Sag laut, was du denken würdest, und dann, was du wirklich sagen würdest.",
+  "Nach einem Kuss flüstert dein Date „Das war erst der Anfang“. Mach daraus eine Schlagzeile für eine Klatschzeitung.",
+  "Nach einem Kuss flüstert dein Date „Das war erst der Anfang“. Erfinde eine romantische und eine völlig unverschämte Reaktion.",
+  "Dein Match schickt dir eine Einladung für ein Wochenende zu dritt. Erfinde ein Ende, das du keinem Kollegen erzählen würdest.",
+  "Dein Match schickt dir eine Einladung für ein Wochenende zu dritt. Spiele vor, wie du das deinem besten Freund am Telefon erzählst.",
+  "Dein Match schickt dir eine Einladung für ein Wochenende zu dritt. Sag laut, was du denken würdest, und dann, was du wirklich sagen würdest.",
+  "Dein Match schickt dir eine Einladung für ein Wochenende zu dritt. Mach daraus eine Schlagzeile für eine Klatschzeitung.",
+  "Dein Match schickt dir eine Einladung für ein Wochenende zu dritt. Erfinde eine romantische und eine völlig unverschämte Reaktion."
+ ],
+ "duel": [
+  "Fordere dein freiwilliges Gegenüber zum Flirtduell heraus. Thema „Eine Nacht in Paris“. Ihr habt je einen Satz. Die Runde wählt die mutigere Antwort.",
+  "Fordere dein freiwilliges Gegenüber zum Flirtduell heraus. Thema „Eine Nacht in Paris“. Wer zuerst das Wort „ich“ sagt, gibt den Punkt ab. Höchstens vier Sätze.",
+  "Fordere dein freiwilliges Gegenüber zum Flirtduell heraus. Thema „Eine Nacht in Paris“. Ihr dürft pro Person nur fünf Wörter benutzen. Stimmt über den besseren Versuch ab.",
+  "Fordere dein freiwilliges Gegenüber zum Flirtduell heraus. Thema „Eine Nacht in Paris“. Ihr sprecht je eine Antwort im Flüsterton. Wer zuerst lacht, verliert das Spaßduell.",
+  "Fordere dein freiwilliges Gegenüber zum Flirtduell heraus. Thema „Eine Nacht in Paris“. Eure Antworten müssen sich reimen. Gebt euch dafür gemeinsam 20 Sekunden.",
+  "Startet freiwillig ein Wortduell zum Thema „Die erste Nacht nach der Trennung“. Ihr habt je einen Satz. Die Runde wählt die mutigere Antwort.",
+  "Startet freiwillig ein Wortduell zum Thema „Die erste Nacht nach der Trennung“. Wer zuerst das Wort „ich“ sagt, gibt den Punkt ab. Höchstens vier Sätze.",
+  "Startet freiwillig ein Wortduell zum Thema „Die erste Nacht nach der Trennung“. Ihr dürft pro Person nur fünf Wörter benutzen. Stimmt über den besseren Versuch ab.",
+  "Startet freiwillig ein Wortduell zum Thema „Die erste Nacht nach der Trennung“. Ihr sprecht je eine Antwort im Flüsterton. Wer zuerst lacht, verliert das Spaßduell.",
+  "Startet freiwillig ein Wortduell zum Thema „Die erste Nacht nach der Trennung“. Eure Antworten müssen sich reimen. Gebt euch dafür gemeinsam 20 Sekunden.",
+  "Spielt freiwillig ein Duell um den besten Satz nach einem Kuss. Ihr habt je einen Satz. Die Runde wählt die mutigere Antwort.",
+  "Spielt freiwillig ein Duell um den besten Satz nach einem Kuss. Wer zuerst das Wort „ich“ sagt, gibt den Punkt ab. Höchstens vier Sätze.",
+  "Spielt freiwillig ein Duell um den besten Satz nach einem Kuss. Ihr dürft pro Person nur fünf Wörter benutzen. Stimmt über den besseren Versuch ab.",
+  "Spielt freiwillig ein Duell um den besten Satz nach einem Kuss. Ihr sprecht je eine Antwort im Flüsterton. Wer zuerst lacht, verliert das Spaßduell.",
+  "Spielt freiwillig ein Duell um den besten Satz nach einem Kuss. Eure Antworten müssen sich reimen. Gebt euch dafür gemeinsam 20 Sekunden.",
+  "Fordere jemanden freiwillig zum Rededuell über das perfekte Vorspiel heraus. Ihr habt je einen Satz. Die Runde wählt die mutigere Antwort.",
+  "Fordere jemanden freiwillig zum Rededuell über das perfekte Vorspiel heraus. Wer zuerst das Wort „ich“ sagt, gibt den Punkt ab. Höchstens vier Sätze.",
+  "Fordere jemanden freiwillig zum Rededuell über das perfekte Vorspiel heraus. Ihr dürft pro Person nur fünf Wörter benutzen. Stimmt über den besseren Versuch ab.",
+  "Fordere jemanden freiwillig zum Rededuell über das perfekte Vorspiel heraus. Ihr sprecht je eine Antwort im Flüsterton. Wer zuerst lacht, verliert das Spaßduell.",
+  "Fordere jemanden freiwillig zum Rededuell über das perfekte Vorspiel heraus. Eure Antworten müssen sich reimen. Gebt euch dafür gemeinsam 20 Sekunden.",
+  "Spielt freiwillig ein Duell um den frechsten Einstieg beim Sexting. Ihr habt je einen Satz. Die Runde wählt die mutigere Antwort.",
+  "Spielt freiwillig ein Duell um den frechsten Einstieg beim Sexting. Wer zuerst das Wort „ich“ sagt, gibt den Punkt ab. Höchstens vier Sätze.",
+  "Spielt freiwillig ein Duell um den frechsten Einstieg beim Sexting. Ihr dürft pro Person nur fünf Wörter benutzen. Stimmt über den besseren Versuch ab.",
+  "Spielt freiwillig ein Duell um den frechsten Einstieg beim Sexting. Ihr sprecht je eine Antwort im Flüsterton. Wer zuerst lacht, verliert das Spaßduell.",
+  "Spielt freiwillig ein Duell um den frechsten Einstieg beim Sexting. Eure Antworten müssen sich reimen. Gebt euch dafür gemeinsam 20 Sekunden.",
+  "Du und eine freiwillige Person seid Rivalen um das letzte freie Hotelzimmer. Wer bringt zuerst eine doppeldeutige Einladung unter? Spielt 15 Sekunden.",
+  "Du und eine freiwillige Person seid Rivalen um das letzte freie Hotelzimmer. Antwortet je zweimal nur mit Gegenfragen.",
+  "Du und eine freiwillige Person seid Rivalen um das letzte freie Hotelzimmer. Wer schafft es, „Seidenwäsche“ natürlich ins Gespräch einzubauen?",
+  "Du und eine freiwillige Person seid Rivalen um das letzte freie Hotelzimmer. Ihr habt je zwei Sätze, um die Runde von eurer Rolle zu überzeugen.",
+  "Du und eine freiwillige Person seid Rivalen um das letzte freie Hotelzimmer. Spielt die Szene erst ernst, dann in Zeitlupe. Kein Körperkontakt nötig.",
+  "Du und eine freiwillige Person spielt ein Paar auf einer Dating-App. Wer bringt zuerst eine doppeldeutige Einladung unter? Spielt 15 Sekunden.",
+  "Du und eine freiwillige Person spielt ein Paar auf einer Dating-App. Antwortet je zweimal nur mit Gegenfragen.",
+  "Du und eine freiwillige Person spielt ein Paar auf einer Dating-App. Wer schafft es, „Seidenwäsche“ natürlich ins Gespräch einzubauen?",
+  "Du und eine freiwillige Person spielt ein Paar auf einer Dating-App. Ihr habt je zwei Sätze, um die Runde von eurer Rolle zu überzeugen.",
+  "Du und eine freiwillige Person spielt ein Paar auf einer Dating-App. Spielt die Szene erst ernst, dann in Zeitlupe. Kein Körperkontakt nötig.",
+  "Du und eine freiwillige Person spielt zwei flirtende Fremde im Nachtzug. Wer bringt zuerst eine doppeldeutige Einladung unter? Spielt 15 Sekunden.",
+  "Du und eine freiwillige Person spielt zwei flirtende Fremde im Nachtzug. Antwortet je zweimal nur mit Gegenfragen.",
+  "Du und eine freiwillige Person spielt zwei flirtende Fremde im Nachtzug. Wer schafft es, „Seidenwäsche“ natürlich ins Gespräch einzubauen?",
+  "Du und eine freiwillige Person spielt zwei flirtende Fremde im Nachtzug. Ihr habt je zwei Sätze, um die Runde von eurer Rolle zu überzeugen.",
+  "Du und eine freiwillige Person spielt zwei flirtende Fremde im Nachtzug. Spielt die Szene erst ernst, dann in Zeitlupe. Kein Körperkontakt nötig.",
+  "Du und eine freiwillige Person spielt zwei ehemalige Bettpartner auf einem Klassentreffen. Wer bringt zuerst eine doppeldeutige Einladung unter? Spielt 15 Sekunden.",
+  "Du und eine freiwillige Person spielt zwei ehemalige Bettpartner auf einem Klassentreffen. Antwortet je zweimal nur mit Gegenfragen.",
+  "Du und eine freiwillige Person spielt zwei ehemalige Bettpartner auf einem Klassentreffen. Wer schafft es, „Seidenwäsche“ natürlich ins Gespräch einzubauen?",
+  "Du und eine freiwillige Person spielt zwei ehemalige Bettpartner auf einem Klassentreffen. Ihr habt je zwei Sätze, um die Runde von eurer Rolle zu überzeugen.",
+  "Du und eine freiwillige Person spielt zwei ehemalige Bettpartner auf einem Klassentreffen. Spielt die Szene erst ernst, dann in Zeitlupe. Kein Körperkontakt nötig.",
+  "Du und eine freiwillige Person spielt zwei Verliebte, die ihre Affäre geheim halten möchten. Wer bringt zuerst eine doppeldeutige Einladung unter? Spielt 15 Sekunden.",
+  "Du und eine freiwillige Person spielt zwei Verliebte, die ihre Affäre geheim halten möchten. Antwortet je zweimal nur mit Gegenfragen.",
+  "Du und eine freiwillige Person spielt zwei Verliebte, die ihre Affäre geheim halten möchten. Wer schafft es, „Seidenwäsche“ natürlich ins Gespräch einzubauen?",
+  "Du und eine freiwillige Person spielt zwei Verliebte, die ihre Affäre geheim halten möchten. Ihr habt je zwei Sätze, um die Runde von eurer Rolle zu überzeugen.",
+  "Du und eine freiwillige Person spielt zwei Verliebte, die ihre Affäre geheim halten möchten. Spielt die Szene erst ernst, dann in Zeitlupe. Kein Körperkontakt nötig.",
+  "Sammelt zu zweit freiwillig Ausreden für zerzauste Haare nach einem Date. Nennt abwechselnd je zwei. Wiederholungen zählen nicht.",
+  "Sammelt zu zweit freiwillig Ausreden für zerzauste Haare nach einem Date. Jede Idee beginnt mit „Vielleicht“. Wer zuerst stockt, beendet das Duell.",
+  "Sammelt zu zweit freiwillig Ausreden für zerzauste Haare nach einem Date. Die Runde gibt euch 15 Sekunden für möglichst viele unterschiedliche Ideen.",
+  "Sammelt zu zweit freiwillig Ausreden für zerzauste Haare nach einem Date. Jede Person nennt eine Antwort. Tauscht dann die Rollen und verteidigt die fremde Idee.",
+  "Sammelt zu zweit freiwillig Ausreden für zerzauste Haare nach einem Date. Jede Idee darf höchstens drei Wörter haben. Schafft ihr gemeinsam fünf?",
+  "Sammelt zu zweit freiwillig zweideutige Namen für einen Cocktail. Nennt abwechselnd je zwei. Wiederholungen zählen nicht.",
+  "Sammelt zu zweit freiwillig zweideutige Namen für einen Cocktail. Jede Idee beginnt mit „Vielleicht“. Wer zuerst stockt, beendet das Duell.",
+  "Sammelt zu zweit freiwillig zweideutige Namen für einen Cocktail. Die Runde gibt euch 15 Sekunden für möglichst viele unterschiedliche Ideen.",
+  "Sammelt zu zweit freiwillig zweideutige Namen für einen Cocktail. Jede Person nennt eine Antwort. Tauscht dann die Rollen und verteidigt die fremde Idee.",
+  "Sammelt zu zweit freiwillig zweideutige Namen für einen Cocktail. Jede Idee darf höchstens drei Wörter haben. Schafft ihr gemeinsam fünf?",
+  "Sammelt zu zweit freiwillig Titel für einen Podcast über Sex. Nennt abwechselnd je zwei. Wiederholungen zählen nicht.",
+  "Sammelt zu zweit freiwillig Titel für einen Podcast über Sex. Jede Idee beginnt mit „Vielleicht“. Wer zuerst stockt, beendet das Duell.",
+  "Sammelt zu zweit freiwillig Titel für einen Podcast über Sex. Die Runde gibt euch 15 Sekunden für möglichst viele unterschiedliche Ideen.",
+  "Sammelt zu zweit freiwillig Titel für einen Podcast über Sex. Jede Person nennt eine Antwort. Tauscht dann die Rollen und verteidigt die fremde Idee.",
+  "Sammelt zu zweit freiwillig Titel für einen Podcast über Sex. Jede Idee darf höchstens drei Wörter haben. Schafft ihr gemeinsam fünf?",
+  "Sammelt zu zweit freiwillig Gründe für ein zweites Date nach schlechtem Sex. Nennt abwechselnd je zwei. Wiederholungen zählen nicht.",
+  "Sammelt zu zweit freiwillig Gründe für ein zweites Date nach schlechtem Sex. Jede Idee beginnt mit „Vielleicht“. Wer zuerst stockt, beendet das Duell.",
+  "Sammelt zu zweit freiwillig Gründe für ein zweites Date nach schlechtem Sex. Die Runde gibt euch 15 Sekunden für möglichst viele unterschiedliche Ideen.",
+  "Sammelt zu zweit freiwillig Gründe für ein zweites Date nach schlechtem Sex. Jede Person nennt eine Antwort. Tauscht dann die Rollen und verteidigt die fremde Idee.",
+  "Sammelt zu zweit freiwillig Gründe für ein zweites Date nach schlechtem Sex. Jede Idee darf höchstens drei Wörter haben. Schafft ihr gemeinsam fünf?",
+  "Sammelt zu zweit freiwillig Dinge, die bei einem Rollenspiel schiefgehen können. Nennt abwechselnd je zwei. Wiederholungen zählen nicht.",
+  "Sammelt zu zweit freiwillig Dinge, die bei einem Rollenspiel schiefgehen können. Jede Idee beginnt mit „Vielleicht“. Wer zuerst stockt, beendet das Duell.",
+  "Sammelt zu zweit freiwillig Dinge, die bei einem Rollenspiel schiefgehen können. Die Runde gibt euch 15 Sekunden für möglichst viele unterschiedliche Ideen.",
+  "Sammelt zu zweit freiwillig Dinge, die bei einem Rollenspiel schiefgehen können. Jede Person nennt eine Antwort. Tauscht dann die Rollen und verteidigt die fremde Idee.",
+  "Sammelt zu zweit freiwillig Dinge, die bei einem Rollenspiel schiefgehen können. Jede Idee darf höchstens drei Wörter haben. Schafft ihr gemeinsam fünf?",
+  "Mach aus „Die Tür ist offen“ einen Flirt. Dein Gegenüber darf freiwillig mit einer noch frecheren Version kontern.",
+  "Mach aus „Die Tür ist offen“ einen Flirt. Ein Freiwilliger wählt für dich die Stimmung. Danach tauscht ihr die Rollen.",
+  "Mach aus „Die Tür ist offen“ einen Flirt. Wer möchte, spielt die perfekte Antwort. Ihr habt beide nur eine Chance.",
+  "Mach aus „Die Tür ist offen“ einen Flirt. Die andere Person darf dir freiwillig drei harmlose Wörter vorgeben, die vorkommen müssen.",
+  "Mach aus „Die Tür ist offen“ einen Flirt. Ein Freiwilliger versucht, dich nur mit Blicken zum Lachen zu bringen. Halte 10 Sekunden durch.",
+  "Mach aus „Wir haben ein Problem mit dem Bett“ einen Flirt. Dein Gegenüber darf freiwillig mit einer noch frecheren Version kontern.",
+  "Mach aus „Wir haben ein Problem mit dem Bett“ einen Flirt. Ein Freiwilliger wählt für dich die Stimmung. Danach tauscht ihr die Rollen.",
+  "Mach aus „Wir haben ein Problem mit dem Bett“ einen Flirt. Wer möchte, spielt die perfekte Antwort. Ihr habt beide nur eine Chance.",
+  "Mach aus „Wir haben ein Problem mit dem Bett“ einen Flirt. Die andere Person darf dir freiwillig drei harmlose Wörter vorgeben, die vorkommen müssen.",
+  "Mach aus „Wir haben ein Problem mit dem Bett“ einen Flirt. Ein Freiwilliger versucht, dich nur mit Blicken zum Lachen zu bringen. Halte 10 Sekunden durch.",
+  "Mach aus „Dein Hemd gehört mir“ einen Flirt. Dein Gegenüber darf freiwillig mit einer noch frecheren Version kontern.",
+  "Mach aus „Dein Hemd gehört mir“ einen Flirt. Ein Freiwilliger wählt für dich die Stimmung. Danach tauscht ihr die Rollen.",
+  "Mach aus „Dein Hemd gehört mir“ einen Flirt. Wer möchte, spielt die perfekte Antwort. Ihr habt beide nur eine Chance.",
+  "Mach aus „Dein Hemd gehört mir“ einen Flirt. Die andere Person darf dir freiwillig drei harmlose Wörter vorgeben, die vorkommen müssen.",
+  "Mach aus „Dein Hemd gehört mir“ einen Flirt. Ein Freiwilliger versucht, dich nur mit Blicken zum Lachen zu bringen. Halte 10 Sekunden durch.",
+  "Mach aus „Ich kann heute nicht schlafen“ einen Flirt. Dein Gegenüber darf freiwillig mit einer noch frecheren Version kontern.",
+  "Mach aus „Ich kann heute nicht schlafen“ einen Flirt. Ein Freiwilliger wählt für dich die Stimmung. Danach tauscht ihr die Rollen.",
+  "Mach aus „Ich kann heute nicht schlafen“ einen Flirt. Wer möchte, spielt die perfekte Antwort. Ihr habt beide nur eine Chance.",
+  "Mach aus „Ich kann heute nicht schlafen“ einen Flirt. Die andere Person darf dir freiwillig drei harmlose Wörter vorgeben, die vorkommen müssen.",
+  "Mach aus „Ich kann heute nicht schlafen“ einen Flirt. Ein Freiwilliger versucht, dich nur mit Blicken zum Lachen zu bringen. Halte 10 Sekunden durch.",
+  "Mach aus „Du bist viel zu früh“ einen Flirt. Dein Gegenüber darf freiwillig mit einer noch frecheren Version kontern.",
+  "Mach aus „Du bist viel zu früh“ einen Flirt. Ein Freiwilliger wählt für dich die Stimmung. Danach tauscht ihr die Rollen.",
+  "Mach aus „Du bist viel zu früh“ einen Flirt. Wer möchte, spielt die perfekte Antwort. Ihr habt beide nur eine Chance.",
+  "Mach aus „Du bist viel zu früh“ einen Flirt. Die andere Person darf dir freiwillig drei harmlose Wörter vorgeben, die vorkommen müssen.",
+  "Mach aus „Du bist viel zu früh“ einen Flirt. Ein Freiwilliger versucht, dich nur mit Blicken zum Lachen zu bringen. Halte 10 Sekunden durch."
+ ]
+}
+for(const m of ['who','never','majority'])decks[m].hot.push(...adult46[m])
 const pools=Object.fromEntries(Object.entries(decks).map(([m,d])=>[m,d.mix.concat(d.hot||[])]))
 // Reuse public card identities so one star works in every compatible game.
 const timed=new Map()
@@ -1502,6 +2779,8 @@ const dare18=selectGroup(shared.group18,[2,3,5,7,9,12,14,17,19,22,23,26,28,31,34
  timedTask(20,'Flirte 20 Sekunden lang mit einer freiwilligen Person, nur mit Blicken. Sagt euch danach, was bei euch angekommen ist.'),
  'Biete einer Person hier einen Abschiedskuss auf die Wange an. Wenn ihr beide ausdrücklich Ja sagt, dürft ihr den Kuss austauschen.'
 ])
+dare18.push(...newDares45)
+dare18.push(...adult46.dare)
 for(const text of [...dare16,...dare18]){
  const match=text.match(/(10|15|20|30|zehn)(?:-| )sek/i)
  if(match)timed.set(text,match[1]==='zehn'?10:Number(match[1]))
@@ -1590,6 +2869,59 @@ truth18.push(...[
   "Was hast du beim letzten Mal, als dich jemand verführen wollte, sofort durchschaut und trotzdem genossen?",
   "Welche ehrliche Rückmeldung über dich als Liebespartner würdest du dich heute trauen einzuholen?"
 ])
+truth18.push(...[
+  "Bei wem hier wäre „Willst du noch mit hochkommen?“ für dich die schwierigste Frage des Abends?",
+  "Wessen Stimme aus der Runde würdest du gern mal ganz nah an deinem Ohr hören?",
+  "Mit wem hier würdest du ein Hotelzimmer teilen, wenn du wüsstest, dass es nur ein Bett gibt?",
+  "Von wem hier würde dich ein „Ich will dich“ am meisten aus der Fassung bringen?",
+  "Hast du schon einmal beim Sex an jemanden aus dieser Runde gedacht?",
+  "Wen hier würdest du küssen, wenn ihr euch gerade zum ersten Mal in einer Bar getroffen hättet?",
+  "Mit wem hier hättest du am ehesten eine Affäre, wenn alle Beteiligten Single wären?",
+  "Welche Berührung von jemandem hier ist dir länger im Kopf geblieben, als du zugeben wolltest?",
+  "Hast du schon mal jemanden aus dieser Runde in einem erotischen Traum erlebt? Was kannst du davon erzählen?",
+  "Wessen Blick hast du heute schon einmal bewusst länger gehalten, um zu sehen, was passiert?",
+  "Wer hier wäre für dich eine gefährlich gute Wahl für eine Freundschaft plus?",
+  "Bei wem hier wärst du am neugierigsten, wie sich ein zweiter Kuss vom ersten unterscheiden würde?",
+  "Wem aus der Runde würdest du am ehesten die Führung bei einem intimen Rollenspiel überlassen?",
+  "Ist aus einem Spaßflirt hier für dich irgendwann echtes Verlangen geworden?",
+  "Mit welcher Person hier würdest du gerne einmal einen Abend lang so tun, als wärt ihr ein Paar?",
+  "Was würdest du einer Person in dieser Runde gerne zuflüstern, wenn alle anderen kurz taub wären?",
+  "Hast du dich schon mal extra für jemanden hier besonders sexy angezogen? Was war es?",
+  "Mit wem hier wäre es für dich schwieriger, nach einer gemeinsamen Nacht wieder ganz normal befreundet zu sein?",
+  "Wenn du mit einer Person hier sieben Minuten allein im Fahrstuhl wärst, was würdest du dich trauen zu fragen?",
+  "Welche Person hier hat dich schon einmal so nervös gemacht, dass du absichtlich besonders kühl warst?",
+  "Würdest du jemanden aus dieser Runde lieber für eine Nacht oder für eine Beziehung gewinnen? Warum?",
+  "Hast du dich schon mal gefragt, wie jemand hier beim Sex ist? Was hat den Gedanken ausgelöst?",
+  "Welches unausgesprochene Angebot zwischen dir und einer Person hier würdest du heute annehmen?",
+  "Von wem hier würdest du dir am liebsten einen Kuss auf den Hals wünschen?",
+  "Hast du heute schon überlegt, mit wem aus der Runde du am liebsten aufwachen würdest?",
+  "Welche Fantasie würdest du in einer festen Beziehung eher ausleben als mit einem One-Night-Stand?",
+  "Welchen Satz würdest du im Bett gern öfter hören, traust dich aber nicht, darum zu bitten?",
+  "Wann hast du zum letzten Mal Lust vorgespielt, obwohl du eigentlich nur Nähe wolltest?",
+  "Welcher Wunsch beim Sex hat dich selbst am meisten überrascht?",
+  "Was würdest du bei einem Dreier vorher unbedingt klären wollen?",
+  "Hast du schon einmal beim Sex fast den falschen Namen gesagt? Wie hast du dich gerettet?",
+  "Welches Detail auf einem völlig harmlosen Foto kann dich richtig anmachen?",
+  "Wann war die sexuelle Spannung mit jemandem am größten, obwohl ihr euch nie berührt habt?",
+  "Was war das gewagteste Angebot, das du tatsächlich angenommen hast?",
+  "Würdest du bei einem Rollenspiel lieber eine fremde Person an der Hotelbar oder eine alte Affäre spielen? Warum?",
+  "Was war der ehrlichste Grund, aus dem du nach dem Sex sofort nach Hause wolltest?",
+  "Welche sexuelle Vorliebe hast du lange für ungewöhnlich gehalten, bis du mit jemandem darüber gesprochen hast?",
+  "Hast du jemals einen Orgasmus vorgetäuscht und danach Tipps bekommen, die du gar nicht gebrauchen konntest?",
+  "Was war die direkteste Nachricht, die du aus purer Lust geschrieben und am nächsten Morgen bereut hast?",
+  "Welcher Ort in deiner Wohnung hat die überraschendste Geschichte aus deinem Sexleben?",
+  "Was macht dich nervöser, beim Sex die Führung zu übernehmen oder sie völlig abzugeben?",
+  "Was würdest du in einer Nacht mit verbundenen Augen am meisten vermissen?",
+  "Gab es eine Nacht, die du sofort wiederholen würdest, obwohl du die Person nie wieder daten möchtest?",
+  "Was ist das Unromantischste, das dich schon einmal richtig in Stimmung gebracht hat?",
+  "Welche Frage über deinen letzten One-Night-Stand hoffst du heute Abend nicht zu hören?",
+  "Was hast du dich beim Sexting getraut, das du von Angesicht zu Angesicht nie gesagt hättest?",
+  "Welche Grenze zwischen Flirten und Fremdgehen hast du selbst schon einmal anders ausgelegt als dein Gegenüber?",
+  "Was war das kühnste Kompliment, das du direkt nach dem Sex gemacht oder bekommen hast?",
+  "Welche Fantasie findest du gerade deshalb heiß, weil sie für dich reine Fantasie bleiben soll?",
+  "Was wäre deine ehrliche Antwort, wenn dein letzter Flirt jetzt schreiben würde, dass er vor deiner Tür steht?"
+])
+truth18.push(...adult46.truth)
 const tod={truth16,dare16,truth18,dare18}
 // Editorial levels refer to positions in the four original age-specific decks.
 const levels={
@@ -1597,6 +2929,12 @@ const levels={
  truth18:[[13,14,16,17,18,22,27,33,34,36,37,38,39,44,46,53,55,63,65,66,68,70,71,74,76,79],[0,1,3,4,5,7,9,11,12,15,19,20,24,26,28,30,32,41,49,57,61,72,73,75,78]],
  dare16:[[6,7,9,12,13,16,17,18,19,22,25,32,34],[0,1,4,8,10,11,14,20,24,29,35,38,39]],
  dare18:[[4,10,12,16,21,22,23,24,25,26,28,29,31],[0,1,2,3,5,9,14,15,32,33,37,38,39]]
+}
+levels.truth18[1].push(...[3,4,5,7,9,11,13,16,18,22,23,24,25,26,27,28,29,30,31,33,36,37,38,39,41,42,45,46,47,48,49].map(n=>79+n))
+levels.dare18[1].push(...[1,6,9,10,11,14,16,18,19,20,21,25,27,28,29,30,31,33,34,35,36,37,38,39,43,44,45,46,47,48,50].map(n=>39+n))
+for(let i=0;i<100;i++){
+ if(i>=50)levels.truth18[1].push(130+i)
+ if(i>=25&&i<50||i>=75)levels.dare18[1].push(90+i)
 }
 function todKey(kind,age){if(age==='warm')return kind+'Warm';return kind+(age==='all18'?'All':age==='hot'?'18':'Easy')}
 function tier(cat,i){
@@ -2315,6 +3653,24 @@ for(const [m,values] of Object.entries(warm)){
   catalog.push({mode:isTod?'tod':m,tod:isTod,id,text,age:'16',tags:['warm',...(isTod?[m]:[]),...(sportCards.has(value)?['sport']:[])]})
  })
 }
+// 4.6 – Eigene Aufgaben für die vier Räder, alte Favoriten bleiben gültig.
+decks.chaos={...shared}
+for(const m of ['chaos','roulette','duel','fate']){
+ const d=decks[m], extra=adult46[m]
+ d.hot=[...shared.hot,...extra]
+ if(m==='roulette'||m==='chaos'){
+  const group=m==='chaos'?extra.slice(50,75):extra.slice(75)
+  d.group18=[...shared.group18,...group]
+  d.solo18=[...shared.solo18,...extra.filter(t=>!group.includes(t))]
+ }
+ extra.forEach((text,i)=>{
+  const id='extra46-'+m+'-'+i
+  known.add(id);byCard.set(text,id)
+  catalog.push({mode:m,id,text,age:'18',tags:['hot',...(d.group18?[d.group18.includes(text)?'group18':'solo18']:[])]})
+ })
+}
+decks.duel.mix=shared.mix
+for(const m of ['fate','duel'])decks[m].all18=[...decks[m].mix,...decks[m].hot]
 // Build mixed pools after all warm-up decks exist. Keep the original card references and IDs.
 for(const m of ['who','never','majority','chaos','roulette']){
  const d=decks[m]
@@ -2373,7 +3729,7 @@ function draw(m,cat,n,bag,pref=localPrefs(),level){
    return picks
   }
  }
- const key='v4-'+(m==='tod'&&cat.startsWith('truth')?'v216-':'v212-')+m+'-'+cat+(filtered?'-'+level:''), left=bag[key]??=[], result=[]
+ const key='v46-'+(m==='tod'&&cat.startsWith('truth')?'v216-':'v212-')+m+'-'+cat+(filtered?'-'+level:''), left=bag[key]??=[], result=[]
  if(cat==='stars')left.length=0
  const seen=new Set()
  while(result.length<n){
@@ -2532,7 +3888,7 @@ Object.assign(Party,{
   const kind=this.order(['reaction','click','time','sign','memory'])[0]
   return {pair,kind,scores:{},goal:3+Math.floor(Math.random()*5),token:Math.random().toString(36).slice(2)}
  },
- score(g,d,id,value){
+ score(g,d,id,value,priority=null){
   if(!d.pair.some(p=>p.id===id)||Object.hasOwn(d.scores,id)||!Number.isInteger(value)||value<0||value>60000)return false
   if(d.kind==='sign'&&value>2||d.kind==='memory'&&value>7)return false
   d.scores[id]=value
@@ -2547,13 +3903,14 @@ Object.assign(Party,{
     ;[a,b]=d.points
     d.scores=Object.fromEntries(d.pair.map((p,i)=>[p.id,d.points[i]]))
    }
-   d.tie=a===b
+   d.handicap=priority!==null
+   d.tie=!d.handicap&&a===b
    if(!d.tie){
-    d.loser=d.pair[(['click','sign','memory'].includes(d.kind)?a<b:a>b)?0:1]
+    d.loser=d.handicap?d.pair[1-priority]:d.pair[(['click','sign','memory'].includes(d.kind)?a<b:a>b)?0:1]
     d.winner=d.pair.find(p=>p.id!==d.loser.id)
     const option=['warm','hot'].includes(g.settings.cat)?g.settings.cat:g.settings.duelWheel
-    const mode=option==='hot'?'chaos':option==='warm'?'duel':option||'chaos'
-    d.items=Decks.draw(mode,option==='hot'?'hot':mode==='duel'?'warm':mode==='chaos'?g.settings.cat||'mix':'mix',12,g.bag??={},g.starPrefs)
+    const mode=option==='hot'||option==='warm'||g.settings.cat==='all18'&&(!option||option==='chaos')?'duel':option||'chaos'
+    d.items=Decks.draw(mode,option==='hot'?'hot':mode==='duel'?(option==='warm'?'warm':'all18'):mode==='chaos'?g.settings.cat||'mix':'mix',12,g.bag??={},g.starPrefs)
     if(mode==='fate'){
      // Die interaktiven Sonderfelder gehören zum eigenständigen Schicksalsrad.
      const reserved=['Noch mal drehen','Wähle einen Mitspieler','Mini-Challenge']

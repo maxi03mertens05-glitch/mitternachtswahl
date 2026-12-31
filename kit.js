@@ -59,7 +59,7 @@ style.textContent=`
 document.head.append(style)
 function box(title){
  const d=document.createElement('dialog');d.className='mwBox';document.body.append(d)
- d.innerHTML='<button style="float:right" aria-label="Schließen">✕</button><div class="mwTag">MITTERNACHTSWAHL · 4.3</div><h2>'+title+'</h2><section></section>'
+ d.innerHTML='<button style="float:right" aria-label="Schließen">✕</button><div class="mwTag">MITTERNACHTSWAHL · 4.8</div><h2>'+title+'</h2><section></section>'
  d.querySelector('button').onclick=()=>d.close()
  d.onclose=()=>d.remove();d.showModal();return d
 }
@@ -278,7 +278,7 @@ function neverResult(g){
  const r=g.neverResult
  return `<div class="card"><span class="eyebrow">AUSWERTUNG · ${offline()?g.idx+1:g.number}/${offline()?g.queue.length:g.total}</span><h2>${safe25(offline()?question().text:g.question)}</h2>
  ${['A','B'].map(k=>`<div class="mwMix"><strong style="font-size:20px;color:${k==='A'?'#ff899e':'#8de6bd'}">${k==='A'?'Schon gemacht':'Noch nie'} · ${r[k].n}</strong><span>${r[k].names.map(safe25).join(' · ')}</span></div>`).join('')}
- <p class="tiny">${r.skip} ohne Antwort</p>${r.A.n?`<p>Für „Schon gemacht“ · ${safe25(r.task||'Ein freiwilliger Schluck.')}</p><small>Passen ist immer okay. Berührungen nur mit Zustimmung.</small>`:''}
+ <p class="tiny">${r.skip} ohne Antwort</p>${!offline()?(r.due===undefined?'':r.due?'<p>Deine freiwillige Aufgabe · '+safe25(r.task||'Ein freiwilliger Schluck.')+'</p><small>Passen ist immer okay. Berührungen nur mit Zustimmung.</small>':'<p>Du hast frei.</p>'):r.A.n?`<p>Für „Schon gemacht“ · ${safe25(r.task||'Ein freiwilliger Schluck.')}</p><small>Passen ist immer okay. Berührungen nur mit Zustimmung.</small>`:''}
  ${offline()||g.host?`<button class="btn" onclick="${offline()?'nextQuestion()':"send('next')"}">Weiter →</button>`:'Der Gastgeber geht weiter.'}</div>`
 }
 function ballot(g){
@@ -333,6 +333,7 @@ function battle(g){
  if(d.previous)body+=`<div class="mwMix">${d.previous.map(i=>signs[i]).join(' · ')}<span>Stand ${d.points.join(' zu ')}</span></div>`
  if(done){
   body+=d.pair.map(p=>`<p style="font-size:21px;color:${d.tie?'#ffe19b':d.loser.id===p.id?'#ff879e':'#78e6af'}">${safe25(p.name)} · ${d.scores[p.id]===60000?(d.kind==='reaction'?'Fehlstart':'Zeit abgelaufen'):d.scores[p.id]+(d.kind==='sign'?' Siege':d.kind==='memory'?' / 7':d.kind==='click'?' Tipps':d.kind==='time'?' ms daneben':' ms')}</p>`).join('')
+  if(d.handicap)body+='<p class="tiny">Die Sonderwertung entscheidet dieses Duell. Oben seht ihr die gespielten Werte.</p>'
   if(d.tie)body+='<h2>Gleichstand · Beide frei!</h2>'
   else{
    if(Decks.sportCards.has(d.items[d.index]))body+=sport26(d.pair.map(p=>p.name))
@@ -456,7 +457,11 @@ function catalogue(){
   catch{alert('Favoriten konnten nicht gespeichert werden.');return}
   window.dispatchEvent(new Event('mw-stars'))
  }
- function matches(e,m){return m==='tod'?e.tod:e.mode===m}
+ function matches(e,m){
+   if(m==='tod')return e.tod
+   if(e.age==='18'&&['chaos','roulette','duel','fate'].includes(m))return Decks.decks[m].hot.includes(e.text)
+   return e.mode===m||m==='roulette'&&e.mode==='chaos'&&!e.tags.includes('warm')
+  }
  function gamesForAge(){
   const previous=game.value
   game.replaceChildren()
@@ -465,7 +470,7 @@ function catalogue(){
    add(game,'','Alle Spiele · '+count(age))
    for(const m of ['never','who','majority','chaos','roulette','duel','fate','tod']){
     const n=entries.filter(x=>x.age===age&&matches(x,m)).length
-    if(n)add(game,m,(m==='roulette'?'Risiko-Roulette · Einstieg':games[m])+' · '+n)
+    if(n)add(game,m,(m==='roulette'?'Risiko-Roulette':m==='chaos'?'Countdown-Chaos':games[m])+' · '+n)
    }
    if([...game.options].some(o=>o.value===previous))game.value=previous
   }
@@ -508,7 +513,7 @@ function catalogue(){
    for(const line of e.text.split('\n')){
     const text=document.createElement('div');text.textContent=line;row.append(text)
    }
-   const caption=document.createElement('p');caption.textContent=(e.mode==='chaos'&&e.tags.includes('warm')?'Countdown-Chaos':games[e.mode])+(e.tod&&e.mode!=='tod'?' · Wahrheit oder Pflicht':'')+(e.tags.includes('locker')?' · Schicksalsrad (Mini-Challenge)':'')
+   const caption=document.createElement('p');caption.textContent=(e.age==='18'&&['chaos','roulette','duel','fate'].includes(e.mode)?(e.id.startsWith('extra46-')?(e.mode==='chaos'?'Countdown-Chaos':games[e.mode]):'Countdown-Chaos · Risiko-Roulette · Duell · Schicksalsrad'):e.mode==='chaos'&&e.tags.includes('warm')?'Countdown-Chaos':games[e.mode])+(e.tod&&e.mode!=='tod'?' · Wahrheit oder Pflicht':'')+(e.tags.includes('locker')?' · Schicksalsrad (Mini-Challenge)':'')
    row.append(caption);results.append(row)
   }
   more.hidden=list.length<=limit
@@ -726,6 +731,7 @@ function todScreen(name,age,card,canPlay,canSkip,action){
  <h2>${title}</h2>
  ${!card?canPlay?`<div class="mwChoices">${button('truth','Wahrheit')}${button('dare','Pflicht')}</div>`:wait:
  `<p class="mwPrompt">${escape(card.text)}</p>
+ ${card.extra?`<p class="tiny">${card.choose?'Wähle eine der beiden Optionen':'Zweite freiwillige Aufgabe'}</p><p class="mwPrompt">${escape(card.extra)}</p>`:''}
  ${card.until?'<div class="mwTimer" data-until="'+card.until+'"></div>':card.seconds&&canPlay?button('time',card.seconds+' Sekunden starten','secondary'):''}
  ${canPlay?button('done','Erledigt · Weiter →'):wait}`}
  ${canSkip?button('pass',canPlay?'Passen':'Zug überspringen','secondary'):''}

@@ -11,7 +11,7 @@
  dialog.innerHTML=`<form method="dialog"><button class="mwClose" aria-label="Schließen">×</button></form>
  <img src="/icon-180.png" width="72" height="72" alt="">
  <h2 id="mwTitle">Mitternachtswahl</h2>
- <p class="mwBy">Version 4.3<br>Entwickelt von <b>Maximilian Mertens</b></p>
+ <p class="mwBy">Version 4.8<br>Entwickelt von <b>Maximilian Mertens</b></p>
  <div data-ready role="status"></div>
  <section id="how27"><h3>Auf den Home-Bildschirm</h3>
  <button class="mwPrimary" id="mwNative" hidden>App installieren</button>

@@ -648,7 +648,18 @@ body[data-step=fingerPlay]{overflow:hidden}
 body[data-step=fingerPlay] main{padding:0}
 body[data-step=fingerPlay] main>:not(#app){display:none}
 #play42{display:block;position:fixed;inset:0;width:100%;height:100%;border:0;z-index:90;background:#121028}
-</style><style>.seg40.cats40{grid-template-columns:repeat(2,minmax(0,1fr))}.seg40.cats40 button{min-height:36px}.brand{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}</style></head><body><div id="mwLaunch" hidden aria-hidden="true"><img src="/icon-192.png" width="136" height="136" alt="">MITTERNACHTSWAHL</div>
+</style><style>.seg40.cats40{grid-template-columns:repeat(2,minmax(0,1fr))}.seg40.cats40 button{min-height:36px}.brand{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}</style><style>
+ #app .lobby-summary .avatars:has(>:nth-child(11)){grid-template-columns:repeat(4,minmax(0,1fr))}
+ @media(min-width:390px){#app .lobby-summary .avatars:has(>:nth-child(11)){grid-template-columns:repeat(6,minmax(0,1fr))}}
+ #app .lobby-summary .avatars:has(>:nth-child(11)) .person{min-width:0;overflow-wrap:anywhere}
+ #app .lobby-summary .avatars:has(>:nth-child(11)) .person .av{width:37px;height:37px}
+ #app .votes40:has(>:nth-child(11)) .choice{padding:5px 7px;min-height:44px;overflow-wrap:anywhere}
+ #app .votes40:has(>:nth-child(11)) .av{width:32px;height:32px;flex-shrink:0}
+ </style><style>
+ @media(min-width:350px){#app .lobby-summary .avatars:has(>:nth-child(13)){grid-template-columns:repeat(5,minmax(0,1fr))}}
+ @media(min-width:360px){#app .votes40:has(>:nth-child(13)){grid-template-columns:repeat(3,minmax(0,1fr))}
+ #app .votes40:has(>:nth-child(13)) .choice{font-size:14px;gap:4px;padding:5px 3px}}
+ </style></head><body><div id="mwLaunch" hidden aria-hidden="true"><img src="/icon-192.png" width="136" height="136" alt="">MITTERNACHTSWAHL</div>
 <script>
 try{
  if(!sessionStorage.getItem('mw-launch')&&!location.search&&!localStorage.getItem('mw-session')){
@@ -656,7 +667,7 @@ try{
   sessionStorage.setItem('mw-launch','1')
  }
 }catch{}
-</script><main><div class="top"><div class="brand"><span class="spark">✦</span> MITTERNACHTSWAHL</div><button id="globalGear" type="button" class="gear-btn" onclick="toggleGlobalSettings()" aria-label="Einstellungen öffnen" aria-expanded="false" title="Einstellungen">⚙️</button></div><div id="globalSettings" class="settings-drawer" hidden></div><div id="connection" class="connection" role="status">📶 Verbindung unterbrochen – Wiederverbinden läuft …</div><div id="app"></div><div id="error" class="alert"></div><div class="footer">Mitternachtswahl 4.3 · Mitmachen ist freiwillig<span class="author27">Entwickelt von Maximilian Mertens</span></div></main><script src="/socket.io/socket.io.js"></script><script src="/deck.js"></script><script src="/kit.js"></script><script>
+</script><main><div class="top"><div class="brand"><span class="spark">✦</span> MITTERNACHTSWAHL</div><button id="globalGear" type="button" class="gear-btn" onclick="toggleGlobalSettings()" aria-label="Einstellungen öffnen" aria-expanded="false" title="Einstellungen">⚙️</button></div><div id="globalSettings" class="settings-drawer" hidden></div><div id="connection" class="connection" role="status">📶 Verbindung unterbrochen – Wiederverbinden läuft …</div><div id="app"></div><div id="error" class="alert"></div><div class="footer">Mitternachtswahl 4.8 · Mitmachen ist freiwillig<span class="author27">Entwickelt von Maximilian Mertens</span></div></main><script src="/socket.io/socket.io.js"></script><script src="/deck.js"></script><script src="/kit.js"></script><script>
 const socket=typeof io==='function'?io({autoConnect:navigator.onLine!==false}):{connected:false,on(){},emit(){}};window.addEventListener('online',()=>{if(!socket.connected)socket.connect?.()});const app=document.querySelector('#app'),error=document.querySelector('#error');let me=JSON.parse(localStorage.getItem('mw-session')||'null'),state=null,menuOpen=false,settingsOpen=false,onlineEntryOpen=new URLSearchParams(location.search).has('room'),fateEditorOpen=false,fateDraft=null;const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Faces=(()=>{
 const styles=[
@@ -818,8 +829,8 @@ function check29(){
   if(!el.isConnected||joining||state)return
   if(err||!socket.connected)return show('Verbindung unterbrochen. Wir versuchen es erneut …')
   if(r.closed)return show('Diese Lobby ist geschlossen oder existiert nicht mehr. Bitte frag nach einem neuen Link.')
-  const full=r.count>=10
-  show('👑 '+r.host+'  ·  '+r.count+'/10 Personen'+(full?' · Lobby voll':r.running?' · Du spielst ab der nächsten Runde mit.':''),!full)
+  const limit=r.limit||15,full=r.count>=limit
+  show('👑 '+r.host+'  ·  '+r.count+'/'+limit+' Personen'+(full?' · Lobby voll':r.running?' · Du spielst ab der nächsten Runde mit.':''),!full)
  })
 }
 setInterval(()=>{if(!document.hidden&&document.getElementById('info29'))check29()},5000)
@@ -840,8 +851,8 @@ function chooseOnline(){if(!navigator.onLine)return notice('Ohne Internet bitte 
 function backToModeChoice(){onlineEntryOpen=false;settingsOpen=false;history.replaceState(null,'',location.pathname);render()}
 function welcome(){
  const code=invitation29();if(code!==null)return invitePage29(code);
- if(!onlineEntryOpen)return `<div class="home19"><div class="cast19" aria-hidden="true">${Faces.art([3,2,0,0,3,0,1,0,3,2])}${Faces.art([1,1,5,3,0,0,0,3,1,1])}${Faces.art([4,3,0,0,1,0,4,1,2,4])}</div><div class="count28"><div><strong>2.078</strong> Spielkarten</div>
-    <div class="split28"><span><b>1.395</b> Fragen, Aussagen<br> &amp; Aufgaben</span><span><b>683</b> Tabu-Begriffe</span></div></div><h1 class="hero choice-hero">Wie wollt ihr <span class="grad">spielen?</span></h1><p class="sub">8 Partyspiele, 3 Kartenspiele und 2 Offline-Extras</p><div class="choice-grid"><button type="button" class="mode-card online" onclick="chooseOnline()"><span class="mode-icon"><svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="13" width="21" height="34" rx="6" transform="rotate(-12 16 30)"/><rect x="27" y="7" width="19" height="34" rx="6" transform="rotate(10 36 24)"/><path d="M12 7q8-7 16-3M15 11q5-4 10-3M16 40h4m12-5h4"/></svg></span><span class="mode-detail"><strong>Online spielen</strong><small>2–10 Personen · Jeder am eigenen Handy</small></span><span class="mode-arrow">›</span></button><a class="mode-card" href="/offline.html"><span class="mode-icon"><svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="3"><rect x="13" y="4" width="26" height="44" rx="7"/><path d="M22 42h8M26 13l3 8 7 3-7 3-3 8-3-8-7-3 7-3z"/></svg></span><span class="mode-detail"><strong>Ein Handy / Offline</strong><small>1–10 Personen · Ein Handy weitergeben</small></span><span class="mode-arrow">›</span></a></div><div id="mwHome"><span data-ready role="status">Offline-Speicher wird geprüft …</span><button type="button" data-install>App installieren</button><button type="button" id="mwUpdate" hidden>Neue Version laden ↻</button></div></div>`;
+ if(!onlineEntryOpen)return `<div class="home19"><div class="cast19" aria-hidden="true">${Faces.art([3,2,0,0,3,0,1,0,3,2])}${Faces.art([1,1,5,3,0,0,0,3,1,1])}${Faces.art([4,3,0,0,1,0,4,1,2,4])}</div><div class="count28"><div><strong>3.178</strong> Spielinhalte</div>
+    <div class="split28"><span><b>2.395</b> Fragen, Aussagen<br> &amp; Aufgaben</span><span><b>783</b> Tabu-Begriffe</span></div></div><h1 class="hero choice-hero">Wie wollt ihr <span class="grad">spielen?</span></h1><p class="sub">8 Partyspiele, 3 Kartenspiele und 2 Offline-Extras</p><div class="choice-grid"><button type="button" class="mode-card online" onclick="chooseOnline()"><span class="mode-icon"><svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="13" width="21" height="34" rx="6" transform="rotate(-12 16 30)"/><rect x="27" y="7" width="19" height="34" rx="6" transform="rotate(10 36 24)"/><path d="M12 7q8-7 16-3M15 11q5-4 10-3M16 40h4m12-5h4"/></svg></span><span class="mode-detail"><strong>Online spielen</strong><small>2–15 Personen · Jeder am eigenen Handy</small></span><span class="mode-arrow">›</span></button><a class="mode-card" href="/offline.html"><span class="mode-icon"><svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="3"><rect x="13" y="4" width="26" height="44" rx="7"/><path d="M22 42h8M26 13l3 8 7 3-7 3-3 8-3-8-7-3 7-3z"/></svg></span><span class="mode-detail"><strong>Ein Handy / Offline</strong><small>1–10 Personen · Ein Handy weitergeben</small></span><span class="mode-arrow">›</span></a></div><div id="mwHome"><span data-ready role="status">Offline-Speicher wird geprüft …</span><button type="button" data-install>App installieren</button><button type="button" id="mwUpdate" hidden>Neue Version laden ↻</button></div></div>`;
  return `<button type="button" class="back-link" onclick="backToModeChoice()">← Spielart auswählen</button><div class="eyebrow">🌐 Online mit mehreren Handys</div><h1 class="hero">Zusammen <span class="grad">spielen.</span></h1><div class="card"><label class="tiny" for="name">DEIN SPIELERNAME</label><input id="name" class="field" maxlength="24" placeholder="Dein Name" value="${esc(me?.name||'')}"><div style="margin-top:12px">${Faces.start()}</div><p class="tiny">Dein Name und deine Figur bleiben für alle Spiele im Raum.</p>${code?'<p class="eyebrow">DEINE EINLADUNG</p>':'<button class="btn" onclick="join(true)">✨ Raum erstellen</button><p class="tiny" style="text-align:center;margin:15px 0 7px">ODER EINEM RAUM BEITRETEN</p>'}<input id="roomcode" aria-label="Sechsstelliger Raumcode" class="field" maxlength="6" inputmode="numeric" placeholder="6-stelliger Raumcode" value="${esc(code)}"><button class="btn ${code?'':'secondary'}" onclick="join(false)">${code?'Raum beitreten':'Mit Code beitreten'} →</button></div><p class="choice-caption">Für das Online-Spiel brauchst du Internet.</p>`;
 }
 function toggleGlobalSettings(){settingsOpen=!settingsOpen;refreshGlobalSettings()}
@@ -957,7 +968,21 @@ const Night=(()=>{
   '<p id="help43" class="tiny"></p><p id="err43" role="alert" style="color:#ffbfbe" hidden></p><button class="btn" onclick="Night.role(false)">Rolle setzen</button><button class="btn secondary" onclick="Night.role(true)">Alle deaktivieren</button>','private')
   const help=()=>{
    const k=$('#kind3').value,self=$('#person3').value===me.id
-   $('#help43').textContent=(self&&['safe','luck'].includes(k)?'Bei „Wer würde eher?“ schützt dich die Rolle vor '+(k==='safe'?'allen Stimmen. ':'einer Stimme. '):'')+'Die Rolle beeinflusst die Abendwertung. Startkarten ändern sich erst beim nächsten Austeilen.'
+   const good=['safe','luck'].includes(k),strong=['safe','loss'].includes(k)
+   const chance=strong?'':'25 % Chance · '
+   const info={
+    who:good?(strong?'Schutz vor allen Stimmen.':'Eine Stimme weniger.'):(strong?'Allein an der Spitze bei mindestens einer abgegebenen Stimme.':'Eine Stimme zusätzlich.'),
+    roulette:chance+(good?'Schutz vor der Niete, wenn eine andere Person sie ziehen kann.':'Niete beim eigenen Zug.'),
+    chaos:chance+(good?'Schutz beim Ablauf, wenn eine andere Person übrig ist.':'Aufgabe beim Ablauf.'),
+    majority:chance+(good?'Persönlicher Sieg':'Persönliche Niederlage')+' bei eigener Antwort. A/B bleibt unverändert.',
+    never:chance+(good?'Aufgabenfrei.':'Freiwillige Aufgabe bei eigener Antwort.'),
+    tod:chance+(good?'Eine von zwei Optionen wählen.':'Zwei freiwillige Fragen oder Aufgaben.'),
+    fate:chance+(good?'Freilos.':'Zusatzaufgabe.'),
+    duel:chance+(good?'Vorteil bei der Duellwertung.':'Nachteil bei der Duellwertung.')
+   }
+   const cards={farben:'Sonderkarten und direkt spielbare Farben oder Zahlen',rang:'hohe Karten',bus:'Treffer in der Pyramide'}
+   const m=state.phase==='battle'?'duel':state.mode
+   $('#help43').textContent=(cards[m]?'Beim nächsten Austeilen bis zu '+(strong?'3 Tauschaktionen':'1 Tausch')+' für '+(good?'mehr':'weniger')+' passende Karten. Ziel · '+cards[m]+'.':info[m]||'Die Wirkung hängt vom nächsten Spiel ab.')+(k==='loss'?' Ersetzt die bisherige private Verliererrolle.':'')
   }
   $('#person3').onchange=()=>{
    const x=list.find(x=>x.id===$('#person3').value)
@@ -1101,7 +1126,7 @@ const Tisch=(()=>{
   'Lege eine passende Farbe, Zahl oder Aktion. Pro Zug darfst du nur eine Karte ablegen. Ziehen beendet deinen Zug. Wer zuerst die Hand leert, gewinnt. +4 darf nie die letzte Karte sein.<br><br>+2 und +4 lassen die nächste Person ziehen und aussetzen. +4 und ✦ erlauben freie Farbwahl. ⇄ wechselt die Richtung, ⊘ überspringt eine Person.<br><br>⬟ wehrt die Ziehstrafe ab. ◈ schickt sie zurück und dreht die Richtung um. Beide erlauben auch ohne Strafe Farbwahl. ⇆ tauscht die Hand mit einer Person, ◎ gibt alle Hände im Uhrzeigersinn weiter. ◉ zeigt dir fünf Sekunden eine andere Hand. Beim Ablegen der letzten Karte endet das Spiel sofort.')+'</p></details>'
  }
 function busRules(){
- return '<details class="fold rules31"><summary>So spielt ihr</summary><p class="tiny">Alle erhalten vier Karten. Deckt die Pyramide von unten auf. Bei gleichem Wert kannst du pro Karte 1–5 Punkte an eine andere Person geben oder passen. Wer möchte, spielt mit freiwilligen Schlücken. Bei zehn Personen mischen wir zwei Blätter.<br><br>Wer am meisten übrig hat, fährt. Bei Gleichstand entscheidet die niedrigste Stichkarte. Nur der Fahrer tippt fünfmal höher oder tiefer. Ass ist hoch. Gleich zählt neutral, Fehler führen zum Start zurück. Nach fünf Fehlern endet die Fahrt.</p></details>'
+ return '<details class="fold rules31"><summary>So spielt ihr</summary><p class="tiny">Alle erhalten vier Karten. Deckt die Pyramide von unten auf. Bei gleichem Wert kannst du pro Karte 1–5 Punkte an eine andere Person geben oder passen. Wer möchte, spielt mit freiwilligen Schlücken. Ab zehn Personen mischen wir zwei Blätter.<br><br>Wer am meisten übrig hat, fährt. Bei Gleichstand entscheidet die niedrigste Stichkarte. Nur der Fahrer tippt fünfmal höher oder tiefer. Ass ist hoch. Gleich zählt neutral, Fehler führen zum Start zurück. Nach fünf Fehlern endet die Fahrt.</p></details>'
 }
 function busTable(){
  const t=state.table,id=me.id,host=state.host,done=state.phase==='cardsEnd',ride=t.stage==='ride'
@@ -1111,7 +1136,7 @@ function busTable(){
  const hand=t.hand.filter(x=>x.v===t.open.at(-1)?.v)
  return header()+`<section class="card board31 bus3 mat4"><div class="eyebrow">Busfahrer · ${ride?'Busfahrt 2/2':'Pyramide 1/2'}</div>
  ${ride?`<h2>${who(t.driver)} fährt</h2>${Faces.by(t.driver,68)}
- ${t.tie.length?`<p class="tiny">Stich · Kleinster Wert fährt<br>${t.tie.map(x=>who(x.p)+' '+(values[x.v]||x.v)).join(' · ')}</p>`:''}
+ ${t.tie.length?`<p class="tiny">Stich · Kleinster Wert fährt<br>${t.tie.map(x=>who(x.p)+' '+(x.lot?'Los '+(x.v-1):values[x.v]||x.v)).join(' · ')}</p>`:''}
  <div class="busLine">${Array.from({length:6},(_,i)=>face(t.route[i])).join('')}</div>
  <p>Station ${t.route.length-1}/5 · Fehler ${t.miss}/5</p>
  ${t.attempt?`<div class="busLine">${face(t.attempt.a)} ${t.attempt.auto?'Auto ':''}${t.attempt.up?'↑':'↓'} ${face(t.attempt.b)}</div>`:''}
@@ -1129,15 +1154,15 @@ function busTable(){
 function bus(cmd,target,i){send('cardMove',{cmd,target,i,rev:state.table.rev})}
 
  function settings(){
-  if(state.mode==='bus')return '<div class="card"><div class="eyebrow">Busfahrer · 2–10 Personen</div><h2>Pyramide & Busfahrt</h2>Vier Handkarten pro Person. Wer am Ende die meisten hat, fährt allein.'+busRules()+'</div>'
+  if(state.mode==='bus')return '<div class="card"><div class="eyebrow">Busfahrer · 2–15 Personen</div><h2>Pyramide & Busfahrt</h2>Vier Handkarten pro Person. Wer am Ende die meisten hat, fährt allein.'+busRules()+'</div>'
   const cfg=config(),lock=state.host?'':'disabled'
-  const controls=rank()?`<p>Blatt · ${size()} Karten</p><select aria-label="Kartendeck" class="mwPick" ${lock} onchange="send('cardsConfig',{size:+this.value})">${[0,32,52].map(x=>`<option value="${x}" ${(state.settings.size31||0)===x?'selected':''}>${x===0?'Automatisch nach Spielerzahl':x===32?'Skat · 32 Karten':'Poker · 52 Karten'}</option>`).join('')}</select><p class="tiny">3–10 Personen · Automatisch bis 4 mit Skatblatt, ab 5 mit Pokerblatt. Pik, Herz, Karo und Kreuz.</p>`:
+  const controls=rank()?`<p>Blatt · ${size()} Karten</p><select aria-label="Kartendeck" class="mwPick" ${lock} onchange="send('cardsConfig',{size:+this.value})">${[0,32,52].map(x=>`<option value="${x}" ${(state.settings.size31||0)===x?'selected':''}>${x===0?'Automatisch nach Spielerzahl':x===32?'Skat · 32 Karten':'Poker · 52 Karten'}</option>`).join('')}</select><p class="tiny">3–15 Personen · Automatisch bis 4 mit Skatblatt, ab 5 mit Pokerblatt. Pik, Herz, Karo und Kreuz.</p>`:
   `<label class="tiny" for="startCards">Startkarten pro Person</label>
   <select id="startCards" class="mwPick" ${lock} onchange="send('cardsConfig',{startCards:Number(this.value)})">
   ${[[5,'Kurz'],[7,'Standard'],[10,'Lang'],[15,'XXL']].map(([n,label])=>`<option value="${n}" ${(state.settings.startCards??7)===n?'selected':''}>${n} Karten · ${label}</option>`).join('')}</select>
   <label class="tiny" for="pack33">Kartenauswahl</label>
   <select id="pack33" aria-label="Kartenauswahl" class="mwPick" ${lock} onchange="Tisch.configure(this.value)">${[['standard','Standard'],['all','Alle Karten'],['custom','Eigene Auswahl']].map(([k,v])=>`<option value="${k}" ${cfg.preset===k?'selected':''}>${v}</option>`).join('')}</select>
-  <p class="tiny">2–10 Personen · Zahlen 0–9 in vier Farben sind immer dabei.</p><div class="opts31">${Object.entries(labels).map(([k,v])=>`<button ${lock} onclick="Tisch.configure('custom','${k}')" aria-pressed="${cfg.cards.includes(k)}">${cfg.cards.includes(k)?'✓':'＋'} ${v}</button>`).join('')}</div>`
+  <p class="tiny">2–15 Personen · Zahlen 0–9 in vier Farben sind immer dabei.</p><div class="opts31">${Object.entries(labels).map(([k,v])=>`<button ${lock} onclick="Tisch.configure('custom','${k}')" aria-pressed="${cfg.cards.includes(k)}">${cfg.cards.includes(k)?'✓':'＋'} ${v}</button>`).join('')}</div>`
   return `<section class="card"><div class="eyebrow">Eigenes Kartenspiel</div>${controls}${rules()}</section>`
  }
  function configure(preset,k){
@@ -1257,7 +1282,7 @@ function lobby(){
  return `${header()}<div class="lob19">
  <div class="card lobby-summary invite40"><div class="row"><div class="code">${state.code}</div><button class="menu-button" onclick="invite()">Link kopieren</button>${Kit.display4()}</div>
  <details class="fold" id="inviteQR"><summary>QR-Code zum Beitreten</summary>${qrCard()}</details></div>
- <div class="card lobby-summary"><div class="row"><h2>${n} von 10 online</h2><button class="avEdit" onclick="Faces.edit()">Figur ändern</button></div>${playerList()}
+ <div class="card lobby-summary"><div class="row"><h2>${n} von ${state.limit||15} online</h2><button class="avEdit" onclick="Faces.edit()">Figur ändern</button></div>${playerList()}
  ${state.host&&state.players.some(p=>!p.online)?`<button class="btn secondary" onclick="send('removeOffline')">Getrennte Spieler entfernen</button>`:''}</div>
  ${Kit.game4(state.mode,state.host)}
   ${cards?Tisch.settings():Kit.source(state.mode,state.settings,state.host)}
@@ -1286,14 +1311,15 @@ function nextLabel(){if(state.mixing&&!state.upcoming)return "Weiter →";if(sta
 function majorityResult(){
  const res=state.majorityResults||{A:{votes:0,players:[]},B:{votes:0,players:[]},winner:null,abstained:[]};
  const allVotes=res.A.votes+res.B.votes;
+ const verdict=res.good&&res.bad?`<div class="mwMix"><b>Persönliche Wertung</b><p style="color:#8de6bd">Gewonnen · ${res.good.map(id=>esc(state.players.find(p=>p.id===id)?.name||'–')).join(', ')||'–'}</p><p style="color:#ff899e">Verloren · ${res.bad.map(id=>esc(state.players.find(p=>p.id===id)?.name||'–')).join(', ')||'–'}</p></div>`:''
  const card=(letter)=>{
    const side=res[letter], winner=res.winner===letter, loser=res.winner!==null&&!winner;
-   const status=res.winner===null?'⚪ UNENTSCHIEDEN':winner?'🟢 MEHRHEIT · GEWINNER':'🔴 MINDERHEIT · VERLIERER';
+   const status=res.winner===null?'⚪ UNENTSCHIEDEN':winner?'🟢 MEHRHEIT':'🔴 MINDERHEIT';
    const css=res.winner===null?'draw':winner?'win':'lose';
    const text=state.options?.[letter.toLowerCase()]||'';
    return `<div class="split-panel ${css}"><div class="split-status">${status}</div><div class="split-count">${side.votes}</div><div class="split-question"><span class="tiny">OPTION ${letter}</span><p>${esc(text)}</p></div><div class="split-bar"><span style="width:${allVotes?side.votes/allVotes*100:0}%"></span></div><div class="names">${side.players.length?side.players.map(p=>`<div>${Faces.by(p.id,42,winner?'yay':loser?'shock':'')} ${esc(p.name)}</div>`).join(''):'<div class="tiny">Niemand</div>'}</div></div>`;
  };
- return `${header()}<div class="card"><span class="eyebrow">AUSWERTUNG · ENTSCHEIDUNG ${state.number}/${state.total}</span><h2 class="q">${esc(state.question)}</h2><div class="split-grid">${card('A')}${card('B')}</div>${res.winner?`<div class="reveal-spot"><span class="spot-icon">⚖️</span><div class="winner">Die Mehrheit hat entschieden!</div><span class="helper">${res[res.winner].votes} zu ${res[res.winner==='A'?'B':'A'].votes} Stimmen · Mehrheit grün, Minderheit rot</span></div>`:'<div class="reveal-spot"><span class="spot-icon">🤝</span><div class="winner">Gleichstand!</div><span class="helper">Keine Gewinner und keine Verlierer.</span></div>'}${res.abstained.length?`<p class="tiny">Nicht abgestimmt: ${res.abstained.map(esc).join(', ')}</p>`:''}<p class="tiny">Trinkaufgaben bleiben freiwillig; eine alkoholfreie Alternative ist immer möglich.</p>${state.host?`<button class="btn" onclick="send('next')">${nextLabel()}</button>`:'<p class="sub">Warte auf den Gastgeber …</p>'}</div>`;
+ return `${header()}<div class="card"><span class="eyebrow">AUSWERTUNG · ENTSCHEIDUNG ${state.number}/${state.total}</span><h2 class="q">${esc(state.question)}</h2><div class="split-grid">${card('A')}${card('B')}</div>${res.winner?`<div class="reveal-spot"><span class="spot-icon">⚖️</span><div class="winner">Die Mehrheit hat entschieden!</div><span class="helper">${res[res.winner].votes} zu ${res[res.winner==='A'?'B':'A'].votes} Stimmen · Mehrheit grün, Minderheit rot</span></div>`:'<div class="reveal-spot"><span class="spot-icon">🤝</span><div class="winner">Gleichstand!</div><span class="helper">Beide Seiten haben gleich viele Stimmen.</span></div>'}${verdict}${res.abstained.length?`<p class="tiny">Nicht abgestimmt: ${res.abstained.map(esc).join(', ')}</p>`:''}<p class="tiny">Trinkaufgaben bleiben freiwillig; eine alkoholfreie Alternative ist immer möglich.</p>${state.host?`<button class="btn" onclick="send('next')">${nextLabel()}</button>`:'<p class="sub">Warte auf den Gastgeber …</p>'}</div>`;
 }
 function results(){if(state.mode==='never')return header()+Kit.neverResult(state)
   if(state.mode==='majority')return majorityResult();

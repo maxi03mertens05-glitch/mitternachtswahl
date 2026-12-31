@@ -1,7 +1,8 @@
 import './deck.js';
 function connected(g){return [...g.players.values()].filter(p=>p.online)}
 function live25(g){return connected(g).filter(p=>g.active.includes(p.id))}
-function event25(g){assign3(g);Party.surprise(g,live25(g))}
+const ONLINE_LIMIT=15
+function event25(g,eligible){assign3(g,eligible);Party.surprise(g,live25(g))}
 function endPoll(g){
  if(g.phase!=='ballot')return
  g.chosen=Party.elect(g.mixQueue,[...g.poll.values()])
@@ -15,8 +16,9 @@ function between(g,go){
 }
 function fight(g){
  if(live25(g).length<2)return prepareRound(g)
- stop(g);assign3(g);g.phase='battle';g.effect=null
+ stop(g);g.phase='battle';g.effect=null
  g.duel={...Party.duel(g,live25(g)),bonus:!!g.resume25,no:g.duelNo}
+ assign3(g,g.duel.pair.map(p=>p.id))
  broadcast(g)
 }
 function publicDuel(g,id){
@@ -47,7 +49,7 @@ function nextTod(room){
  const pid=room.todQueue.find(id=>room.players.get(id)?.online)
  if(!pid)return prepareRound(room)
  room.todQueue.splice(room.todQueue.indexOf(pid),1)
- room.match26=null;event25(room);room.tod={pid,number:Party.count(room)-room.todQueue.length,card:null,turn:randomUUID(),age:['hot','all18','warm'].includes(room.settings.cat)?room.settings.cat:'mix'}
+ room.match26=null;event25(room,[pid]);room.tod={pid,number:Party.count(room)-room.todQueue.length,card:null,turn:randomUUID(),age:['hot','all18','warm'].includes(room.settings.cat)?room.settings.cat:'mix'}
  room.phase='tod'
 }
 function deal(room){
@@ -143,8 +145,8 @@ function busMove(g,t,id,d,auto=false){
    const max=Math.max(...t.seats.map(p=>t.hands[p].length))
    let pool=t.seats.filter(p=>t.hands[p].length===max)
    if(pool.length>1){
-    const ranks=shuffle(Array.from({length:13},(_,i)=>i+2))
-    t.tie=pool.map(p=>({p,v:ranks.pop()})).sort((a,b)=>a.v-b.v)
+    const ranks=shuffle(Array.from({length:Math.max(13,pool.length)},(_,i)=>i+2))
+    t.tie=pool.map(p=>({p,v:ranks.pop(),lot:pool.length>13})).sort((a,b)=>a.v-b.v)
     pool=t.tie.map(x=>x.p)
    }
    t.stage='ride';t.turn=t.driver=pool[0];t.note='Fünf Stationen bis zum Ziel.';busTrip(t)
@@ -384,12 +386,12 @@ function state(room, id) {
     sync3:room.sync3,autoAt:room.autoAt,acting:activity(room),outcome3:room.outcome3,
     role3:room.settings.visibility==='open'||room.settings.visibility==='after'&&room.outcome3?room.random3:null,
     table:Cards31.view(room,id),match26:['tod','chaosPrize','fateResult'].includes(room.phase)?room.match26:null,
-    effect:room.effect,neverResult:room.phase==='result'?room.neverResult:null,
+    effect:room.effect,neverResult:room.phase==='result'&&room.mode==='never'?{...room.neverResult,due:room.never48?.[id]}:null,
     ballot:room.phase==='ballot'?{options:room.mixQueue,voted:room.poll.has(id),count:room.poll.size}:null,
     duel:room.phase==='battle'?publicDuel(room,id):null,
     tod:room.phase==='tod'?room.tod:null,
     code: room.code,
-    host: room.host === id,
+    host: room.host === id,limit:ONLINE_LIMIT,
     phase: room.phase,
     round: room.round,
     mode: room.mode,
@@ -487,10 +489,22 @@ function startVote(room) {
   schedule(room, room.settings.seconds);
   broadcast(room);
 }
+// Private Nachteile nur bei anwesenden, aktiven Personen auswerten.
+function negative47(g,type){
+ return [g.random3,...Object.values(g.manual3||{})].filter(r=>r?.type===type&&g.active.includes(r.id)&&g.players.get(r.id)?.online)
+}
+function forced47(g){return negative47(g,'loss')[0]?.id}
 function finishVote(room) {
   if (!['vote', 'tievote'].includes(room.phase)) return;
   if(room.mode==='never'){
+    room.never48={}
+    for(const [id,v] of room.votes)if(['A','B'].includes(v)){
+      const mod=effect48(room,id)
+      room.never48[id]=mod>0?false:mod<0||v==='A'
+    }
     room.neverResult=Party.answers(room,room.active.map(id=>room.players.get(id)),room.votes)
+    if(Object.values(room.never48).includes(true)&&!room.neverResult.task&&room.settings.neverTask)
+      room.neverResult.task=Decks.draw('chaos',room.settings.cat||'mix',1,room.bag??={},room.starPrefs)[0]
     totals(room).questions++;totals(room).votes+=room.neverResult.A.n+room.neverResult.B.n
     room.votes.clear();room.phase='result';stop(room);broadcast(room);return
   }
@@ -503,10 +517,17 @@ function finishVote(room) {
       }
     }
     const a = sides.A.length, b = sides.B.length;
+    const good=[],bad=[]
+    for(const key of ['A','B'])for(const p of sides[key]){
+      const mod=effect48(room,p.id)
+      const result=mod||((key==='A'?1:-1)*Math.sign(a-b))
+      if(result>0)good.push(p.id)
+      if(result<0){bad.push(p.id);tally(room,p.id,'minority')}
+    }
     totals(room).questions++;totals(room).votes+=a+b
-    if(a!==b)for(const p of a<b?sides.A:sides.B)tally(room,p.id,'minority')
+
     room.majorityResults = {
-      A: { votes: a, players: sides.A },
+      good,bad, A: { votes: a, players: sides.A },
       B: { votes: b, players: sides.B },
       winner: a === b ? null : a > b ? 'A' : 'B',
       abstained: room.active.filter(id => !room.votes.get(id)).map(id => room.players.get(id)?.name || 'Spieler')
@@ -523,12 +544,25 @@ function finishVote(room) {
     if (counts.has(target)) counts.set(target, counts.get(target) + (room.effect?.double&&room.effect.id===voter?2:1));
   }
   if(room.effect?.shield&&counts.has(room.effect.id))counts.set(room.effect.id,Math.max(0,counts.get(room.effect.id)-1))
-  // Private Schutzrolle der Spielleitung, nur bei der Personenwahl.
-  const role=room.manual3?.[room.host]
-  if(room.mode==='who'&&role&&counts.has(room.host)){
-    const before=counts.get(room.host)
-    const saved=role.type==='safe'?before:role.type==='luck'?Math.min(before,1):0
-    if(saved)counts.set(room.host,before-saved)
+  if(room.mode==='who')for(const [id,n] of counts){
+    const type=role48(room,id)
+    if(type==='safe')counts.set(id,0)
+    if(type==='luck')counts.set(id,Math.max(0,n-1))
+  }
+  if(room.mode==='who'&&[...room.votes.values()].some(id=>counts.has(id))){
+    for(const {id} of negative47(room,'bad'))if(counts.has(id))counts.set(id,counts.get(id)+1)
+    const target=forced47(room)
+    if(counts.has(target)){
+      // So wenige Stimmen wie möglich umverteilen, ohne die Summe zu erhöhen.
+      while(true){
+        let lead=null
+        for(const [id,n] of counts)if(id!==target&&(lead===null||n>counts.get(lead)))lead=id
+        if(lead===null||counts.get(lead)<counts.get(target))break
+        if(!counts.get(lead)){counts.set(target,1);break}
+        counts.set(lead,counts.get(lead)-1)
+        counts.set(target,counts.get(target)+1)
+      }
+    }
   }
   if (!counts.size) { prepareRound(room); return; }
   totals(room).questions++
@@ -665,6 +699,12 @@ function finishChaos(room) {
   const holder = room.players.get(room.chaosHolder);
   // Bei Offline-Ausfall nicht versehentlich einen abwesenden Spieler bestrafen.
   if (!holder?.online) room.chaosHolder = pickChaosHolder(room) || room.chaosHolder;
+  const live=live25(room).map(p=>p.id)
+  const risk=live.filter(id=>effect48(room,id)<=0)
+  const bad=risk.filter(id=>effect48(room,id)<0)
+  const pool=bad.length?bad:risk.length?risk:live.filter(id=>role48(room,id)!=='safe')
+  if(pool.length&&!pool.includes(room.chaosHolder))room.chaosHolder=pool[randomInt(pool.length)]
+  room.chaosHolder=forced47(room)||room.chaosHolder
   room.loserID=room.chaosHolder;tally(room,room.loserID,"chaos");room.chaosLoserName = room.players.get(room.chaosHolder)?.name || 'Spieler';
   room.phase = 'chaosReveal';
   schedule(room, 2000 / 1000);
@@ -729,13 +769,25 @@ function chooseRoulette(room, id, index, automatic = false) {
   const name = room.players.get(id)?.name || 'Spieler';
   stop(room);
   room.rouletteLast = { index, name, automatic };
+  const forced=forced47(room)
+  const type=role48(room,id)
+  const free=Array.from({length:room.rouletteSize},(_,i)=>i).filter(i=>i!==index&&!room.rouletteOpened.includes(i))
+  const available=live25(room).filter(p=>p.id!==id&&role48(room,p.id)!=='safe')
+  const protect=available.length&&(type==='safe'||type==='luck'&&randomInt(4)===0)
+  if(forced===id||(!forced&&type==='bad'&&randomInt(4)===0))room.rouletteNiete=index
+  else if((forced||protect)&&index===room.rouletteNiete&&free.length)room.rouletteNiete=free[randomInt(free.length)]
   if (index === room.rouletteNiete) {
     room.loserID=id;tally(room,id,"roulette");room.chaosLoserName = name;
     room.phase = 'chaosReveal';
     schedule(room, 2);
   } else {
     room.rouletteOpened.push(index);
-    room.roulettePicker = nextRoulettePlayer(room);
+    room.roulettePicker = nextRoulettePlayer(room)
+    if(free.length===1){
+      const risk=live25(room).filter(p=>role48(room,p.id)!=='safe')
+      if(forced)room.roulettePicker=forced
+      else if(risk.length&&role48(room,room.roulettePicker)==='safe')room.roulettePicker=risk[randomInt(risk.length)].id
+    }
     room.phase = 'rouletteSafe';
     schedule(room, 1.5);
   }
@@ -745,7 +797,7 @@ function chooseRoulette(room, id, index, automatic = false) {
 // Jedes Handy animiert dasselbe Ergebnis anhand des gemeinsamen Zeitstempels.
 function fieldsFor(room){return room.drinkFields||room.fateItems}
 function refillDrink(room){
- room.drinkFields=Party.adultWheel(room)?Decks.draw('chaos','hot',12,room.bag??={},room.starPrefs):Party.warmWheel(room)?Decks.draw('fate','warm',12,room.bag??={},room.starPrefs):Party.drinking(room)?Decks.draw('drink','mix',12,room.bag??={},room.starPrefs):null
+ room.drinkFields=Party.adultWheel(room)?Decks.draw('fate','hot',12,room.bag??={},room.starPrefs):Party.warmWheel(room)?Decks.draw('fate','warm',12,room.bag??={},room.starPrefs):Party.drinking(room)?Decks.draw('drink','mix',12,room.bag??={},room.starPrefs):null
 }
 function prepareFateTurn(room) {
   refillDrink(room)
@@ -758,7 +810,7 @@ function prepareFateTurn(room) {
     broadcast(room);
     return;
   }
-  event25(room);room.fatePlayer = online[(room.fateOffset||0)%online.length];
+  room.fatePlayer = online[(room.fateOffset||0)%online.length];event25(room,[room.fatePlayer]);
   if (!room.players.get(room.fatePlayer)?.online) room.fatePlayer = online[0];
   room.fateSpinAt = null;
   room.fateSelectedIndex = -1;
@@ -775,6 +827,19 @@ function startFateSpin(room) {
   if (!room.fatePlayer) throw Error('Zum Drehen muss mindestens eine Person online sein.');
   if(Party.special(room))refillDrink(room)
   room.fateSelectedIndex = randomInt(0, fieldsFor(room).length);
+  if(room.mode==='fate'){
+    const mod=effect48(room,room.fatePlayer)
+    if(mod){
+      const fields=fieldsFor(room).slice()
+      if(mod>0)fields[room.fateSelectedIndex]='Freilos'
+      else{
+        const tasks=fields.map((x,i)=>['Freilos','Alle außer dir','Wähle einen Mitspieler','Noch mal drehen'].includes(x)?-1:i).filter(i=>i>=0)
+        if(tasks.length)room.fateSelectedIndex=tasks[randomInt(tasks.length)]
+        else fields[room.fateSelectedIndex]='Du bist dran'
+      }
+      room.drinkFields=fields
+    }
+  }
   room.fateSpinAt = Date.now();
   room.fateOutcome = null;
   room.fateTarget = null;
@@ -1051,7 +1116,7 @@ io.on('connection', socket => {
     if(typeof reply!=='function')return
     const room=typeof code==='string' && /^\d{6}$/.test(code) && rooms.get(code)
     if(!room)return reply({closed:true})
-    reply({host:room.players.get(room.host)?.name||'–',count:room.players.size,running:!['lobby','waiting'].includes(room.phase)})
+    reply({host:room.players.get(room.host)?.name||'–',count:room.players.size,limit:ONLINE_LIMIT,running:!['lobby','waiting'].includes(room.phase)})
   })
   socket.on('join', (data = {}, callback) => {
     if(!data||typeof callback!=='function')return
@@ -1088,7 +1153,7 @@ io.on('connection', socket => {
     let player = data.token ? [...room.players.values()].find(p=>p.token===data.token) : null;
     if(data.token&&!player)return fail(callback,'Deine Sitzung ist abgelaufen.')
     if (!player) {
-      if (room.players.size >= 10) return fail(callback, 'Dieser Raum ist voll (maximal 10).');
+      if (room.players.size >= ONLINE_LIMIT) return fail(callback, `Dieser Raum ist voll (maximal ${ONLINE_LIMIT}).`);
       player = { token:randomUUID(),id: randomUUID(), name, avatar:avatarOf(data.avatar), online: true, socket: null };
       room.players.set(player.id, player);
     }
@@ -1134,7 +1199,7 @@ io.on('connection', socket => {
     if(list.length===2)g.duel.started=true
     return
    }
-   if(!Party.score(g,g.duel,id,score))throw Error('Kein offener Versuch.')
+   if(!Party.score(g,g.duel,id,score,duel48(g,g.duel)))throw Error('Kein offener Versuch.')
   })
 
   action('tod',(room,id,data)=>{
@@ -1146,6 +1211,11 @@ io.on('connection', socket => {
     if(cmd==='pass'||(cmd==='done'&&turn.card))return between(room,()=>nextTod(room))
     if(!turn.card&&['truth','dare'].includes(cmd)){
       turn.card=Decks.todPick(turn.age,cmd,room.bag??={},room.starPrefs,room.settings.level)
+      const mod=effect48(room,id)
+      if(mod){
+        turn.card.choose=mod>0
+        turn.card.extra=Decks.todPick(turn.age,cmd,room.bag,room.starPrefs,room.settings.level).text
+      }
       room.match26=Party.match(turn.card.text,turn.pid,live25(room))
     }else if(cmd==='time'&&turn.card?.seconds&&!turn.card.until){
       turn.card.until=Date.now()+turn.card.seconds*1000
@@ -1315,7 +1385,7 @@ io.on('connection', socket => {
     if (room.votes.size === room.active.length) finishVote(room);
   });
   // Der Gastgeber kann abwesende Personen im Warteraum entfernen,
-  // damit Plätze für Nachzügler frei werden (maximal zehn Personen).
+  // damit Plätze für Nachzügler frei werden (maximal fünfzehn Personen).
   action('removeOffline', (room, id) => {
     if (room.host !== id) throw Error('Nur der Gastgeber.');
     if (!['lobby', 'waiting', 'submit'].includes(room.phase))
@@ -1643,62 +1713,110 @@ function dev3(g,id,d,socket){
  if(d.type){
   if(!types3.includes(d.type)||!g.players.has(d.id)||!['once','round','always'].includes(d.span))throw Error('Ungültige Rolle.')
   if(g.random3?.id===d.id&&!g.outcome3&&g.phase!=='lobby')throw Error('Diese Person hat bereits eine Zufallsrolle.')
+  if(d.type==='loss'){
+   if(g.random3?.type==='loss'&&!g.outcome3&&current48(g,d.id))throw Error('Für diesen Durchgang ist die Verliererrolle bereits vergeben.')
+   if(g.phase==='tievote'&&!g.candidates.includes(d.id))throw Error('Diese Person steht nicht zur Stichwahl.')
+   if(g.phase==='roulettePick'&&g.rouletteOpened.length===g.rouletteSize-1&&g.roulettePicker!==d.id)throw Error('Letztes Feld bereits vergeben. Bitte im nächsten Durchgang setzen.')
+   for(const roles of [g.dev,g.manual3])for(const x of Object.values(roles||{}))if(x.type==='loss')delete roles[x.id]
+  }
   g.dev={...g.dev,[d.id]:{type:d.type,id:d.id,span:d.span}}
-  if(g.active.includes(d.id)&&!g.outcome3&&!['lobby','submit','ballot'].includes(g.phase)&&
-     (g.mode!=='who'||['vote','tievote','battle'].includes(g.phase)))activate3(g,d.id)
+  if(g.active.includes(d.id)&&!g.outcome3&&current48(g,d.id))activate3(g,d.id)
  }
  if(d.confirm43&&(d.type||d.cancel)){
   if(d.cancel)return {cleared:true}
   const current=g.manual3?.[d.id]
-  const active=current?.type===d.type&&current.span===d.span&&!g.outcome3&&!['lobby','submit','ballot','result','resolved'].includes(g.phase)
+  const active=current?.type===d.type&&current.span===d.span&&current48(g,d.id)&&!g.outcome3&&!['lobby','submit','ballot','result','resolved'].includes(g.phase)
   return {id:d.id,type:d.type,span:d.span,active,mode:g.mode}
  }
  const list=Object.values({...g.manual3,...g.dev})
  socket.emit('private3',{...list.find(x=>x.id===d.id),list})
 }
-function activate3(g,id){
+function activate3(g,id,eligible=g.active){
  for(const d of Object.values(g.dev||{})){
   if(id&&id!==d.id)continue
   if(!g.players.has(d.id)||d.span==='round'&&d.round!=null&&d.round!==g.round){delete g.dev[d.id];continue}
-  if(!g.active.includes(d.id))continue
+  if(!eligible.includes(d.id)||!g.players.get(d.id)?.online)continue
   g.manual3={...g.manual3,[d.id]:{...d}}
   if(d.span==='once')delete g.dev[d.id]
   if(d.span==='round')d.round=g.round
  }
 }
-function assign3(g){
+function assign3(g,eligible=g.active){
+ g.rolls48={};g.never48=null
  g.outcome3=null;g.manual3=null;g.random3=null
- activate3(g)
- const s=g.settings,options=g.active.filter(p=>!g.manual3?.[p]&&g.players.get(p)?.online)
- if(options.length&&s.types?.length&&randomInt(100)<s.chance)g.random3={type:s.types[randomInt(s.types.length)],id:options[randomInt(options.length)]}
+ activate3(g,null,eligible)
+ const s=g.settings,options=eligible.filter(p=>!g.manual3?.[p]&&g.players.get(p)?.online)
+ const types=(s.types||[]).filter(k=>k!=='loss'||!Object.values(g.manual3||{}).some(r=>r.type==='loss'))
+ if(options.length&&types.length&&randomInt(100)<s.chance)g.random3={type:types[randomInt(types.length)],id:options[randomInt(options.length)]}
+}
+function role48(g,id){
+ return g.manual3?.[id]?.type||(g.random3?.id===id?g.random3.type:null)
+}
+// Ein Los pro Person und Durchgang, unabhängig von Wiederverbindungen.
+function effect48(g,id){
+ const k=role48(g,id)
+ if(!k)return 0
+ if(k==='safe')return 2
+ if(k==='loss')return -2
+ const rolls=g.rolls48??={}
+ if((rolls[id]??=randomInt(4))!==0)return 0
+ return k==='luck'?1:-1
+}
+function current48(g,id){
+ if(g.phase==='battle')return g.duel.pair.some(p=>p.id===id)&&!g.duel.tie&&!g.duel.loser
+ if(g.phase==='tod')return g.tod.pid===id&&!g.tod.card
+ if(g.phase==='fateReady')return g.mode==='fate'&&g.fatePlayer===id
+ if(g.phase==='tievote')return g.candidates.includes(id)
+ return ['vote','roulettePick','rouletteSafe','chaosAnnounce','chaosPlay'].includes(g.phase)
+}
+function duel48(g,d){
+ const [a,b]=d.pair.map(p=>effect48(g,p.id))
+ return a===b?null:a>b?0:1
 }
 function bias3(g,t){
- for(const r of [g.random3,...Object.values(g.manual3||{})]){
-  if(!r||!t.hands[r.id])continue
-  const good=['luck','safe'].includes(r.type)
-  const strength=x=>g.mode==='farben'?(typeof x.v==='number'?0:x.c===-1?3:2):x.v
-  const cmp=(a,b)=>(strength(a)-strength(b))*(good?1:-1)
-  const mine=t.hands[r.id],other=g.mode==='farben'?t.deck:t.hands[t.seats.find(p=>p!==r.id)]
-  for(let i=0;i<(['safe','loss'].includes(r.type)?3:1);i++){
-   mine.sort(cmp);other.sort(cmp)
-   if(cmp(mine[0],other.at(-1))>=0)break
-   ;[mine[0],other[other.length-1]]=[other.at(-1),mine[0]]
-  }
-  if(g.mode==='farben')shuffle3(other)
+ const bias=id=>({safe:3,luck:1,bad:-1,loss:-3})[role48(g,id)]||0
+ const bus=g.mode==='bus',color=g.mode==='farben'
+ const strength=x=>color?(x.c===-1?10:typeof x.v==='number'?(x.c===t.color||x.v===t.pile[0].v?2:0):x.c===t.color?8:6):x.v
+ // Pro Pyramidenkarte kann höchstens eine passende Handkarte abgelegt werden.
+ const hits=h=>{
+  const values=t.deck.map(c=>c.v)
+  let n=0
+  for(const c of h){const i=values.indexOf(c.v);if(i>=0){values.splice(i,1);n++}}
+  return n
  }
+ const left=new Map(t.seats.map(p=>[p,Math.abs(bias(p))]))
+ for(const p of t.seats.slice().sort((a,b)=>Math.abs(bias(b))-Math.abs(bias(a)))){
+  const dir=Math.sign(bias(p)),mine=t.hands[p]
+  while(left.get(p)>0){
+   let best=0,swap
+   for(const q of color?[null]:t.seats){
+    if(q!==null&&(q===p||bias(q)&&(Math.sign(bias(q))===dir||!left.get(q))))continue
+    const other=q===null?t.deck:t.hands[q]
+    const before=bus?hits(mine):0,theirs=bus?hits(other):0
+    for(let i=0;i<mine.length;i++)for(let j=0;j<other.length;j++){
+     let delta
+     if(bus){
+      const a=mine.slice(),b=other.slice();a[i]=other[j];b[j]=mine[i]
+      delta=dir*(hits(a)-before)
+      if(bias(q)&&dir*(hits(b)-theirs)>=0)continue
+     }else delta=dir*(strength(other[j])-strength(mine[i]))
+     if(delta>best){best=delta;swap={i,j,other,q}}
+    }
+   }
+   if(!swap)break
+   const {i,j,other,q}=swap
+   ;[mine[i],other[j]]=[other[j],mine[i]]
+   left.set(p,left.get(p)-1)
+   if(q!==null&&bias(q))left.set(q,left.get(q)-1)
+  }
+ }
+ if(color)shuffle3(t.deck)
 }
 function shuffle3(a){for(let i=a.length-1;i>0;i--){const j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]]}}
 function record3(g,wins,losses){
  if(g.outcome3)return
  const ok=p=>g.players.has(p)
  const w=new Set(wins.filter(ok)),l=new Set(losses.filter(ok))
- for(const r of [g.random3,...Object.values(g.manual3||{})]){
-  if(!r||!ok(r.id))continue
-  const plus=['safe','luck'].includes(r.type)
-  if(['luck','bad'].includes(r.type)&&randomInt(4)!==0)continue
-  if(plus){l.delete(r.id);w.add(r.id)}
-  else{w.delete(r.id);l.add(r.id)}
- }
  g.outcome3={wins:[...w],losses:[...l],uid:randomUUID()}
  for(const p of w){tally(g,p,'wins');if(g.phase==='cardsEnd')tally(g,p,'cards');if(g.phase==='battle')tally(g,p,'duels')}
  for(const p of l)tally(g,p,'losses')
@@ -1717,8 +1835,7 @@ function scored3(g){
  }
  if(g.phase==='battle'&&(d?.loser||d?.tie))return record3(g,d.winner?[d.winner.id]:[],d.loser?[d.loser.id]:[])
  if(g.phase==='result'&&g.mode==='majority'){
-  const a=g.majorityResults,k=a.winner
-  return record3(g,k?a[k].players.map(p=>p.id):[],k?a[k==='A'?'B':'A'].players.map(p=>p.id):[])
+  return record3(g,g.majorityResults.good||[],g.majorityResults.bad||[])
  }
  if(g.phase==='result'&&g.mode==='never')return record3(g,[],[])
  if((g.phase==='result'||g.phase==='resolved')&&g.mode==='who'&&g.tie.length<=1)return record3(g,g.tie.length?others(g.tie):[],g.tie)
@@ -1779,6 +1896,11 @@ case 'fateSpin':{
     else if (label === 'Mini-Challenge') room.fateOutcome = `${name}: ${Decks.draw('chaos','party',1,room.bag??={},room.starPrefs)[0]}`;
     else if (label === 'Noch mal drehen') room.fateOutcome = `${name} darf direkt noch einmal drehen!`;
     else room.fateOutcome = `${name}: ${label} (freiwillig).`;
+    if(room.mode==='fate'&&effect48(room,room.fatePlayer)<0){
+      const pool=Party.adultWheel(room)?'hot':Party.warmWheel(room)?'warm':'mix'
+      const extra=Decks.draw('chaos',pool,3,room.bag??={},room.starPrefs).find(t=>t!==label&&!Decks.sportCards.has(t))
+      room.fateOutcome+=' Zusatzaufgabe für '+name+' · '+(extra||'Erzähl von einem lustigen Versprecher.')+' (freiwillig).'
+    }
     totals(room).draws++;tally(room,room.fatePlayer,"spins");room.phase = 'fateResult';
     stop(room);
     broadcast(room);

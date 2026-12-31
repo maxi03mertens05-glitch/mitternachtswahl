@@ -81,7 +81,7 @@ details{margin-top:15px;color:var(--muted);font-size:14px}summary{cursor:pointer
       <label><span class="label">Teams</span><select id="teamCount" class="field"><option value="2">2 Teams</option><option value="3">3 Teams</option><option value="4">4 Teams</option><option value="5">5 Teams</option><option value="6">6 Teams</option></select></label>
       <label><span class="label">Sekunden pro Runde</span><select id="roundTime" class="field"><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option><option value="120">120 Sekunden</option></select></label>
     </div>
-    <label><span class="label">Runden pro Team</span><select id="roundCount" class="field"><option value="1">1 Runde</option><option value="2">2 Runden</option><option value="3" selected>3 Runden</option><option value="5">5 Runden</option><option value="10">10 Runden</option></select></label>
+    <label><span class="label">Runden pro Team</span><select id="roundCount" class="field"><option value="10">10 Runden</option><option value="12">12 Runden</option><option value="15">15 Runden</option><option value="20">20 Runden</option></select></label>
     <div id="teamNames" class="team-grid"></div>
     <details><summary>Spielregeln &amp; Punkte</summary><ul><li>Ein Teammitglied erklärt den gesuchten Begriff, ohne ihn, seine Wortbestandteile oder eines der fünf verbotenen Wörter zu sagen. Keine Übersetzungen oder Buchstabieren.</li><li>Das Team rät. Eine Person aus einem gegnerischen Team kontrolliert die Karte und bedient bei Bedarf die Knöpfe.</li><li>Richtig: +1, Regelverstoß: −1, Überspringen: 0.</li><li>Nach Ablauf der Zeit ist die nächste Mannschaft dran. Alle Teams haben gleich viele Runden.</li><li>Die Karten werden gemischt und erst nach vollständigem Durchlauf erneut gemischt.</li></ul></details>
   </div>
@@ -358,7 +358,7 @@ $('deckSubtitle').textContent=CARDS.length+' eigene Begriffskarten · 3 Schwieri
 renderModes();renderCategories();updateMode();
 if(Array.isArray(saved.teams)&&saved.teams.length>=2&&saved.teams.length<=6)$('teamCount').value=String(saved.teams.length);
 if([60,90,120].includes(saved.seconds))$('roundTime').value=String(saved.seconds);
-if([1,2,3,5,10].includes(saved.rounds))$('roundCount').value=String(saved.rounds);
+if([10,12,15,20].includes(saved.rounds))$('roundCount').value=String(saved.rounds);
 renderTeamInputs(Number($('teamCount').value),Array.isArray(saved.teams)?saved.teams:[]);
 $('teamCount').onchange=()=>renderTeamInputs(Number($('teamCount').value),teamInputs().map(e=>e.value));
 $('prepare').onclick=prepare;$('begin').onclick=startRound;

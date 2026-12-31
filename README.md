@@ -1,4 +1,25 @@
-# Mitternachtswahl 2.21
+# Mitternachtswahl 2.25
+
+## Neu in 2.25
+
+- „Ich hab noch nie“ hat 25 lockere und 25 Flirt-Aussagen ab 16 sowie 50 Aussagen ab 18. Eigene Eingaben und Vorschläge funktionieren wie bei „Wer würde eher?“. Eine Person gibt jeweils eine Aussage ein, freie Plätze werden aufgefüllt. Ihr könnt passen. Die Auswertung zeigt Namen oder nur Anzahlen. Bei kleinen Gruppen kann man Antworten trotzdem erschließen. Wer „Schon gemacht“ wählt, kann einen Schluck nehmen oder die gemeinsame Aufgabe machen.
+- Unter „Spieloptionen“ lassen sich Überraschungen und Bonusduelle einzeln aktivieren. Beide sind anfangs aus. Pro geeignetem Zug gilt für jeden Schalter eine eigene Chance von 15 %. Alle sehen die ausgeloste Person und die Regel. Bei „Wer würde eher?“ zählt ihre Stimme doppelt oder eine Stimme gegen sie verfällt. Die übrigen Spiele nutzen freiwillige Sonderregeln, die ihr selbst umsetzt.
+- Das Duell gibt es als Spiel und als Bonus. Reaktion, Zeitgefühl und fünf Sekunden Tippen werden auf dem jeweiligen Gerät gemessen. Beim Gedächtnis zählt jede richtige Position der sieben Farben. Bei Stein, Schere, Papier gewinnt, wer zuerst zwei Siege hat. Bei gleichem Endstand entfällt das Rad. Die Gruppe vertraut den Geräten der Mitspielenden. Das Duell kann übersprungen werden.
+- Im Party-Mix wählt ihr zwei bis acht Spiele und unter „Durchgänge je Spiel“ jeweils 1 bis 20 Züge. Spielblöcke laufen am Stück. Einzelzüge werden gemischt. Bei Abstimmung wählt ihr den nächsten Block aus den verbleibenden Spielen. Online habt ihr 20 Sekunden. Bei Gleichstand entscheidet das Los. Bleibt ein Spiel übrig, startet es direkt. Danach beginnt ein neuer Mix. Tabu und Finger-Auswahl bleiben separat.
+- Eine gespielte öffentliche Karte hat bei der nächsten Kartenauswahl für 24 Stunden das halbe Gewicht. Favoriten werden vorher aufgewertet. Das ist keine feste Trefferquote. Beim Drehen selbst bleiben die Felder gleich wahrscheinlich. Der Browser merkt sich Kennung und Zeitpunkt, im Online-Spiel übermittelt der Gastgeber diese Angaben für die gemeinsame Auswahl an den Spielserver. Die Mitspieler erhalten die Liste nicht. Das Speichern betrifft keine privaten Kartentexte oder Antworten. Beim Löschen der Browserdaten verschwindet auch die Liste.
+
+
+„18+ · Alles-Mix“ kombiniert die 16+ und 18+ Karten des gewählten Spiels. Nur für Erwachsene. Bei „Zufällig ziehen“ und „Eigene + Vorschläge“ unter Kategorie auswählen. Bei Wahrheit oder Pflicht und im Party-Mix unter Altersgruppe auswählen. Die Intensitätsauswahl für Wahrheit oder Pflicht gilt weiterhin. Für alle Karten „Alle Stufen“ wählen. Bei Countdown-Chaos und Risiko-Roulette gilt der Mix für das Aufgabenrad. Schicksalsrad und Trinkrad behalten ihre eigenen Felder. Die Karten werden aus einem gemeinsamen Stapel gezogen, ohne feste Quote.
+
+Für einzelne Spiele wählt ihr 10 (Standard), 12, 15 oder 20 Durchgänge pro Runde. Danach geht es weiter, im Party-Mix mit dem nächsten Spiel. Bei Tabu gilt die Auswahl pro Team. Bei der Finger-Auswahl zählt nur eine abgeschlossene Ziehung.
+
+Risiko-Roulette hat eine Niete pro Durchgang. Bei 2 / 3–4 / 5–6 / 7–8 / 9–10 Personen gibt es 9 / 12 / 16 / 20 / 25 Felder. Das anschließende Aufgabenrad behält zwölf Segmente.
+
+Aufgabenrad für Roulette und Countdown-Chaos ab 18 Jahren. Der Hardcore-Mix enthält 100 Gruppenaufgaben, 57 Solo-Aufgaben und 3 weitere Karten mit Gruppenbezug. Beide Filter sind Teilmengen des Mixes. In Version 2.22 enthielt Hardcore alle 100 Gruppenaufgaben und 50 weitere Karten.
+
+Bei Countdown-Chaos und Risiko-Roulette bietet „Rad nach dem Spiel“ das bisherige Aufgabenrad, das bearbeitbare Schicksalsrad oder das Trinkrad für Erwachsene. Die letzten beiden überspringen die Aufgabeneingabe. Die Wahl gilt auch im Party-Mix für diese beiden Spiele.
+
+Das Trinkrad ist auch einzeln unter Schicksalsrad verfügbar. Jeder Dreh zeigt 12 aus 30 Feldern. Die Positionen gelten vom Platz der Person am Rad aus. Trinken ist freiwillig. Das normale Schicksalsrad behält seine eigenen Felder. Über „12 aus 79 mischen“ stellt ihr es neu zusammen.
 
 Online einmal Namen eingeben und die vorgeschlagene Figur übernehmen, würfeln oder anpassen. Der Gastgeber tippt in jedem Spiel auf „Spiel wechseln“ und bestätigt. Die laufende Runde endet für alle. Raum, Namen, Figuren, Spielzeiten und bisherige Statistik bleiben erhalten. Dann in der Lobby das nächste Spiel wählen und starten. „Raum schließen“ beendet die gemeinsame Sitzung. Ein Serverneustart löscht aktive Räume.
 
@@ -12,7 +33,7 @@ Bei „Wer würde eher?“ zeigt die Treppe, wer die meisten Stimmen hat. Diese 
 
 ## Neu in 2.17
 
-- Party-Mix mit 2 bis 6 Spielen, online in der Lobby oder offline in der Spielauswahl. Jede Runde wird zu Ende gespielt. Die Vorschau zeigt das nächste Spiel. Das Schicksalsrad nutzt die eingestellten Felder. Wer online ein einzelnes Spiel auswählt, verlässt den Mix.
+- Party-Mix mit 2 bis 8 Spielen, online in der Lobby oder offline in der Spielauswahl. Jede Runde wird zu Ende gespielt. Bei Spielblöcken zeigt die Vorschau den nächsten Block, sofern schon bekannt. Das Schicksalsrad nutzt die eingestellten Felder. Wer online ein einzelnes Spiel auswählt, verlässt den Mix.
 - Wahrheit oder Pflicht mit zufälliger oder fester Reihenfolge und drei redaktionell eingeteilten Intensitäten je Altersgruppe. Standard ist reihum mit allen Stufen. Die Auswahl gilt auch im Mix.
 - Der Pokal zeigt den Stand beim Öffnen, inklusive Gleichständen. Bestätigte Karten, abgeschlossene Drehungen und Abstimmungen zählen. Ein neuer Raum oder eine neue Offline-Partie startet bei null.
 - Effekte und Vibration lassen sich pro Browser in den Einstellungen schalten. Herzschläge bei der Radentscheidung folgen dem Tonschalter. Die verdeckte Countdown-Zeit bleibt geheim.
@@ -23,7 +44,7 @@ Bei „Wer würde eher?“ zeigt die Treppe, wer die meisten Stimmen hat. Diese 
 1. ZIP in der Dateien-App antippen. Den entpackten Ordner öffnen.
 2. Alle zehn Dateien zusammen im Hauptverzeichnis des bisherigen GitHub-Projekts hochladen. Gleichnamige Dateien ersetzen. Keine ZIP und keinen Unterordner hochladen.
 3. Änderungen auf main speichern. Auf Render die Bereitstellung prüfen, bei Bedarf Manual Deploy → Deploy latest commit. Build mit npm install, Start mit npm start. Eine Serverinstanz verwenden. Laufende Online-Räume gehen bei einem Neustart verloren.
-4. Die bisherige Adresse mit Internet aufrufen und nach dem Laden erneut öffnen. Die Sammlung zeigt 2.21 an. Vor der Party die Offline-Seite im Flugmodus testen. Browserdaten behalten.
+4. Die bisherige Adresse mit Internet aufrufen und nach dem Laden erneut öffnen. Die Sammlung zeigt 2.25 an. Vor der Party die Offline-Seite im Flugmodus testen. Browserdaten behalten.
 
 ## Wahrheit oder Pflicht
 
@@ -35,11 +56,11 @@ Bei jeder Aufgabe gilt ein Nein sofort. Fragt vor jedem Körperkontakt und macht
 
 ## Allgemeine Sammlung
 
-Unter ⚙️ → Allgemeine Sammlung stehen 775 verschiedene vorgegebene Karten. Die Reiter 16+ und 18+ zeigen getrennte Listen ohne PIN. „Rad“ enthält die 49 altersneutralen Radfelder. Spiel, Kategorie, Suchfeld und Sternfilter lassen sich kombinieren. Die Anzeige nennt alle zugehörigen Spiele. Die Gruppenstapel sind Teil von Flirt bzw. Hardcore und werden in der Summe einmal gezählt.
+Unter ⚙️ → Allgemeine Sammlung stehen 945 verschiedene vorgegebene Karten. Die Reiter 16+ und 18+ zeigen getrennte Listen ohne PIN. „Rad“ enthält 79 Schicksalsfelder und 30 Trinkfelder. Spiel, Kategorie, Suchfeld und Sternfilter lassen sich kombinieren. Die Anzeige nennt alle zugehörigen Spiele. Die Gruppenstapel sind Teil von Flirt bzw. Hardcore und werden in der Summe einmal gezählt.
 
 Sterne sind im selben Browser für alle sichtbar, die dieses Gerät benutzen. In der Sammlung unter „Favoriten“ lässt sich die Gewichtung ändern. Bei +50 % hat eine markierte Karte 150 Lose gegenüber 100 für eine gewöhnliche Karte. Bei +30 % sind es 130, bei +90 % sind es 190 und bei +100 % sind es 200. Neue Geräte starten mit +100 %. Gespeicherte Einstellungen bleiben erhalten. Der tatsächliche Anteil hängt von der Auswahl und der Zahl der Sterne ab. Bei gemischter Gewichtung können Karten in späteren Ziehungen wiederkommen. Innerhalb einer Ziehung gibt es keine doppelten Einträge. Ohne Bonus oder bei gleichen Gewichten wird der Stapel wie bisher durchgemischt.
 
-Gemeinsame Online-Ziehungen verwenden die Sterne des Gastgebers. Der Server erhält die Kennungen der markierten allgemeinen Karten und den Bonus für den Raum. Die Liste wird nicht an Mitspieler verteilt. Lokale Vorschläge und „12 aus 49 mischen“ nutzen die Sterne auf dem jeweiligen Gerät. Der Bonus gilt für die Kartenauswahl. Bereits belegte Glücksradfelder bleiben beim Drehen gleich wahrscheinlich. Eigene Eingaben und die private Sammlung nehmen an der Gewichtung nicht teil.
+Gemeinsame Online-Ziehungen verwenden die Sterne des Gastgebers. Der Server erhält die Kennungen der markierten allgemeinen Karten und den Bonus für den Raum. Die Liste wird nicht an Mitspieler verteilt. Lokale Vorschläge und „12 aus 79 mischen“ nutzen die Sterne auf dem jeweiligen Gerät. Der Bonus gilt für die Kartenauswahl. Bereits belegte Glücksradfelder bleiben beim Drehen gleich wahrscheinlich. Eigene Eingaben und die private Sammlung nehmen an der Gewichtung nicht teil.
 
 ## Eigene Ideen aufheben
 
@@ -61,19 +82,19 @@ Der fortsetzbare Offline-Spielstand enthält aktuelle Spieltexte im Klartext bis
 
 Offline ein Spiel wählen, bei Bedarf Namen übernehmen und starten. Online Raum erstellen und Link oder QR-Code teilen. In der Lobby stellt der Gastgeber die Inhalte ein. Die Kurzanleitung erscheint beim ersten Start auf dem startenden Gerät. Über „So geht’s“ lässt sie sich wiederholen.
 
-Für Wer würde eher, Mehrheit oder Minderheit, Countdown-Chaos und Risiko-Roulette stehen eigene Eingaben, automatisches Ziehen oder eigene Eingaben mit Vorschlägen zur Wahl. Pro Runde gibt es eine Karte je aktiver Person. 162 Fragen, 188 A/B-Paare und 280 gemeinsame Aufgaben. Die 18+-Kategorie bleibt separat. Online ist die Bestätigung eine Gruppenabsprache durch den Gastgeber. Enthalten ist erlaubt. Aufgaben und Trinken sind freiwillig.
+Für Wer würde eher, Mehrheit oder Minderheit, Countdown-Chaos und Risiko-Roulette stehen eigene Eingaben, automatisches Ziehen oder eigene Eingaben mit Vorschlägen zur Wahl. Bei eigenen Fragen schreibt jede Person eine Karte. Freie Plätze werden aus „16+ · Party“ oder bei Vorschlägen aus der gewählten Kategorie ergänzt. 162 Fragen, 188 A/B-Paare und 290 gemeinsame Aufgaben. Die 18+-Kategorie bleibt separat. Online ist die Bestätigung eine Gruppenabsprache durch den Gastgeber. Enthalten ist erlaubt. Aufgaben und Trinken sind freiwillig.
 
-Im Schicksalsrad eigene Felder bearbeiten oder 12 aus 49 mischen und das Rad speichern. Finger-Auswahl und Sag’s anders haben eigene Regeln und laufen auf einem Handy.
+Im Schicksalsrad eigene Felder bearbeiten oder 12 aus 79 mischen und das Rad speichern. Finger-Auswahl und Sag’s anders haben eigene Regeln und laufen auf einem Handy.
 
 
 ## Gruppenaufgaben und Räder in Version 2.17
 
 Countdown-Chaos oder Risiko-Roulette wählen. Unter „Zufällig ziehen“ oder „Eigene + Vorschläge“ gibt es „Nur Gruppenflirts“ und „18+ · Nur Gruppenaufgaben“. 100 Gruppenflirts und 100 Gruppenaufgaben ab 18. Die erste Auswahl steckt auch in Flirt und im normalen Mix, die zweite nur im Hardcore-Stapel und in der eigenen Erwachsenen-Kategorie. Alle Beteiligten können ohne Konsequenzen passen.
 
-Pro Durchgang gibt es zwölf verschiedene Felder. Eigene Aufgaben bleiben auf dem Rad, bis sie gezogen werden oder die Runde endet. Gleiche Texte zählen nur einmal. Im Modus „Selbst schreiben“ füllen Karten aus „Locker“ das Rad auf. Bei Zufall und Vorschlägen kommen die Ergänzungen aus der gewählten Kategorie. Zwei Personen spielen zwei Durchgänge pro Runde. Dadurch wird nicht zwangsläufig jede eigene Aufgabe gezogen.
+Pro Durchgang gibt es zwölf verschiedene Felder. Eigene Aufgaben bleiben auf dem Rad, bis sie gezogen werden oder die Runde endet. Gleiche Texte zählen nur einmal. Im Modus „Selbst schreiben“ füllen Karten aus „Locker“ das Rad auf. Bei Zufall und Vorschlägen kommen die Ergänzungen aus der gewählten Kategorie. Die Länge ist unabhängig von der Personenzahl. Dadurch wird nicht zwangsläufig jede eigene Aufgabe gezogen.
 
 Beim separaten Schicksalsrad werden weniger als zehn Felder für die Partie auf zwölf ergänzt. Eigene Sets mit zehn bis zwölf Feldern bleiben unverändert. Die private Sammlung behält die ursprüngliche Eingabe.
 
 Die Kategorien sind mit 16+ und 18+ beschriftet. Der Gastgeber bestätigt für die Gruppe, dass alle für eine 18+-Kategorie volljährig sind. Dies ist eine Selbstauskunft. Eigene Texte werden nicht altersbezogen gefiltert.
 
-Version 2.12 ergänzte 70 Gruppenflirts und 53 Gruppenaufgaben ab 18. Beide Gruppenstapel sind in den 280 Aufgaben bereits enthalten. Die Mini-Challenges ziehen aus „Locker“. Eine bereits laufende Offline-Runde kann noch zuvor gezogene Karten enthalten. Für die neue Auswahl eine neue Partie starten. Eigene Inhalte und die Sammlung bleiben erhalten.
+Version 2.12 ergänzte 70 Gruppenflirts und 53 Gruppenaufgaben ab 18. Beide Gruppenstapel sind in den 290 Aufgaben bereits enthalten. Die Mini-Challenges ziehen aus „Locker“. Eine bereits laufende Offline-Runde kann noch zuvor gezogene Karten enthalten. Für die neue Auswahl eine neue Partie starten. Eigene Inhalte und die Sammlung bleiben erhalten.

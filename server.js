@@ -1,4 +1,37 @@
 import './deck.js';
+function connected(g){return [...g.players.values()].filter(p=>p.online)}
+function live25(g){return connected(g).filter(p=>g.active.includes(p.id))}
+function event25(g){Party.surprise(g,live25(g))}
+function endPoll(g){
+ if(g.phase!=='ballot')return
+ g.chosen=Party.elect(g.mixQueue,[...g.poll.values()])
+ prepareRound(g,false,true)
+}
+function between(g,go){
+ if(!g.settings.bonus||live25(g).length<2||Math.random()>=.15)return go()
+ const phase=g.phase
+ g.resume25=()=>{g.phase=phase;go()}
+ fight(g)
+}
+function fight(g){
+ if(live25(g).length<2)return prepareRound(g)
+ stop(g);g.phase='battle';g.effect=null
+ g.duel={...Party.duel(g,live25(g)),bonus:!!g.resume25,no:g.duelNo}
+ broadcast(g)
+}
+function publicDuel(g,id){
+ const d=g.duel
+ return d.loser||d.tie?d:{...d,scores:{},sent:Object.hasOwn(d.scores,id),count:Object.keys(d.scores).length}
+}
+function afterFight(g){
+ const go=g.resume25
+ g.resume25=null;g.duel=null
+ if(go)go()
+ else if(++g.duelNo>Party.count(g))prepareRound(g)
+ else fight(g)
+ broadcast(g)
+}
+
 function avatarOf(data){
  const sizes=[6,6,8,4,5,4,5,6,4,8]
  return sizes.map((n,i)=>Array.isArray(data)&&Number.isInteger(data[i])&&data[i]>=0&&data[i]<n?data[i]:randomInt(0,n))
@@ -13,16 +46,17 @@ function tally(room,id,key,n=1){
 function nextTod(room){
  const pid=room.todQueue.find(id=>room.players.get(id)?.online)
  if(!pid)return prepareRound(room)
- room.todQueue=room.todQueue.filter(x=>x!==pid)
- room.tod={pid,card:null,turn:randomUUID(),age:room.settings.cat==='hot'?'hot':'mix'}
+ room.todQueue.splice(room.todQueue.indexOf(pid),1)
+ event25(room);room.tod={pid,number:Party.count(room)-room.todQueue.length,card:null,turn:randomUUID(),age:['hot','all18'].includes(room.settings.cat)?room.settings.cat:'mix'}
  room.phase='tod'
 }
 function deal(room){
+  if(room.mode==='duel'){room.duelNo=1;return fight(room)}
+  if(Party.special(room))return startQuestions(room)
   if(room.mode==='tod'){room.todQueue=Party.turns(room,[...room.active]);return nextTod(room)}
   if(room.settings.source!=='auto'){room.phase='submit';return}
-  const cards=Decks.draw(room.mode,room.settings.cat,room.active.length,room.bag??={},room.starPrefs)
-  room.active.forEach((id,i)=>room.questions.set(id,cards[i]))
-  startQuestions(room)
+  const cards=Decks.draw(room.mode,room.settings.cat,['chaos','roulette'].includes(room.mode)?12:Party.count(room),room.bag??={},room.starPrefs)
+  startQuestions(room,cards)
 }
 import express from 'express';
 import { createServer } from 'node:http';
@@ -69,6 +103,9 @@ const FATE_FIELDS = Object.freeze([
 
 function state(room, id) {
   return {
+    effect:room.effect,neverResult:room.phase==='result'?room.neverResult:null,
+    ballot:room.phase==='ballot'?{options:room.mixQueue,voted:room.poll.has(id),count:room.poll.size}:null,
+    duel:room.phase==='battle'?publicDuel(room,id):null,
     tod:room.phase==='tod'?room.tod:null,
     code: room.code,
     host: room.host === id,
@@ -130,8 +167,8 @@ function state(room, id) {
     roulettePicker: room.roulettePicker,
     roulettePickerName: room.players.get(room.roulettePicker)?.name || null,
     rouletteCanPick: room.phase === 'roulettePick' && room.roulettePicker === id,
-    rouletteRemaining: 6 - room.rouletteOpened.length,
-    fateItems: [...room.fateItems],
+    rouletteSize:room.rouletteSize, rouletteRemaining: (room.rouletteSize||0) - room.rouletteOpened.length,
+    fateItems: [...fieldsFor(room)], standardFields:room.fateItems,
     fatePlayerId: room.fatePlayer,
     fatePlayerName: room.players.get(room.fatePlayer)?.name || null,
     fateTurn: room.fateTurns + 1,
@@ -139,8 +176,8 @@ function state(room, id) {
     fateSpinAt: room.fateSpinAt,
     fateOutcome: room.phase === 'fateResult' ? room.fateOutcome : null,
     fateTarget: room.phase === 'fateResult' ? room.fateTarget : null,
-    fateCanChoose: room.phase === 'fateResult' && room.fateItems[room.fateSelectedIndex] === 'Wähle einen Mitspieler' && !room.fateTarget && (id === room.fatePlayer || id === room.host),
-    fateNeedChoice: room.phase === 'fateResult' && room.fateItems[room.fateSelectedIndex] === 'Wähle einen Mitspieler' && !room.fateTarget
+    fateCanChoose: room.phase === 'fateResult' && fieldsFor(room)[room.fateSelectedIndex] === 'Wähle einen Mitspieler' && !room.fateTarget && (id === room.fatePlayer || id === room.host),
+    fateNeedChoice: room.phase === 'fateResult' && fieldsFor(room)[room.fateSelectedIndex] === 'Wähle einen Mitspieler' && !room.fateTarget
   };
 }
 function broadcast(room) {
@@ -162,13 +199,18 @@ function schedule(room, seconds, callback) {
   room.timer = setTimeout(callback, seconds * 1000);
 }
 function startVote(room) {
-  room.phase = 'vote';
+  event25(room);room.phase = 'vote';
   room.votes.clear();
   schedule(room, room.settings.seconds, () => finishVote(room));
   broadcast(room);
 }
 function finishVote(room) {
   if (!['vote', 'tievote'].includes(room.phase)) return;
+  if(room.mode==='never'){
+    room.neverResult=Party.answers(room,room.active.map(id=>room.players.get(id)),room.votes)
+    totals(room).questions++;totals(room).votes+=room.neverResult.A.n+room.neverResult.B.n
+    room.votes.clear();room.phase='result';stop(room);broadcast(room);return
+  }
   if (room.mode === 'majority') {
     // Erst bei Ende der Abstimmung Namen und Entscheidungen offenlegen.
     const sides = { A: [], B: [] };
@@ -194,9 +236,10 @@ function finishVote(room) {
     return;
   }
   const counts = new Map(room.candidates.map(id => [id, 0]));
-  for (const target of room.votes.values()) {
-    if (counts.has(target)) counts.set(target, counts.get(target) + 1);
+  for (const [voter,target] of room.votes) {
+    if (counts.has(target)) counts.set(target, counts.get(target) + (room.effect?.double&&room.effect.id===voter?2:1));
   }
+  if(room.effect?.shield&&counts.has(room.effect.id))counts.set(room.effect.id,Math.max(0,counts.get(room.effect.id)-1))
   if (!counts.size) { prepareRound(room); return; }
   totals(room).questions++
   for(const [pid,n] of counts){totals(room).votes+=n;tally(room,pid,'selected',n)}
@@ -310,9 +353,9 @@ function passChaos(room, automatic = false) {
   broadcast(room);
 }
 function beginChaos(room) {
-  if (!room.chaosPool.length) { prepareRound(room); return; }
+  if (!room.turnsLeft) { prepareRound(room); return; }
   stop(room);
-  room.chaosRound++;
+  event25(room);room.chaosRound++;
   room.chaosHolder = pickChaosHolder(room);
   if (!room.chaosHolder) { prepareRound(room); return; }
   room.chaosPasses = 0;
@@ -348,9 +391,14 @@ function finishChaos(room) {
 }
 function startChaosWheel(room) {
   if (room.phase !== 'chaosReveal') return;
+  if(Party.special(room)){
+    room.fatePlayer=room.loserID
+    room.phase='fateReady'
+    return startFateSpin(room)
+  }
   room.phase = 'chaosWheel';
   room.chaosWheelItems = Decks.wheel(room.chaosPool,room.mode,room.settings,room.drawnTasks,room.bag??={},room.starPrefs);
-  room.chaosWheelIndex = randomInt(0, room.chaosWheelItems.length);
+  room.chaosWheelIndex = Party.winner(room.chaosWheelItems,room.drawnTasks,n=>randomInt(0,n));
   room.chaosTask = room.chaosWheelItems[room.chaosWheelIndex];
   room.chaosWheelAt = Date.now();
   schedule(room, 5.2, () => {
@@ -391,17 +439,17 @@ function startRouletteTurn(room) {
         return;
       }
     }
-    const available = Array.from({length:6}, (_, i) => i)
+    const available = Array.from({length:room.rouletteSize}, (_, i) => i)
       .filter(i => !room.rouletteOpened.includes(i));
     if (available.length) chooseRoulette(room, room.roulettePicker, available[randomInt(0, available.length)], true);
   });
   broadcast(room);
 }
 function beginRouletteBoard(room) {
-  if (!room.chaosPool.length) { prepareRound(room); return; }
+  if (!room.turnsLeft) { prepareRound(room); return; }
   stop(room);
-  room.rouletteBoard++;
-  room.rouletteNiete = randomInt(0, 6);
+  event25(room);room.rouletteBoard++;
+  room.rouletteSize=Party.tiles(room.active.length);room.rouletteNiete = randomInt(0, room.rouletteSize);
   room.rouletteOpened = [];
   room.rouletteLast = null;
   room.roulettePicker = nextRoulettePlayer(room);
@@ -416,7 +464,7 @@ function beginRouletteBoard(room) {
 function chooseRoulette(room, id, index, automatic = false) {
   if (room.phase !== 'roulettePick') throw Error('Gerade kann kein Feld gewählt werden.');
   if (room.roulettePicker !== id) throw Error('Du bist nicht an der Reihe.');
-  if (!Number.isInteger(index) || index < 0 || index >= 6 || room.rouletteOpened.includes(index))
+  if (!Number.isInteger(index) || index < 0 || index >= room.rouletteSize || room.rouletteOpened.includes(index))
     throw Error('Dieses Feld kann nicht gewählt werden.');
   const name = room.players.get(id)?.name || 'Spieler';
   stop(room);
@@ -435,7 +483,12 @@ function chooseRoulette(room, id, index, automatic = false) {
 }
 // Schicksalsrad: Der Server bestimmt, auf welchem Feld das Rad landet.
 // Jedes Handy animiert dasselbe Ergebnis anhand des gemeinsamen Zeitstempels.
+function fieldsFor(room){return room.drinkFields||room.fateItems}
+function refillDrink(room){
+ room.drinkFields=Party.drinking(room)?Decks.draw('drink','mix',12,room.bag??={},room.starPrefs):null
+}
 function prepareFateTurn(room) {
+  refillDrink(room)
   stop(room);
   if (room.mode !== 'fate') return;
   const online = room.active.filter(id => room.players.get(id)?.online);
@@ -445,7 +498,7 @@ function prepareFateTurn(room) {
     broadcast(room);
     return;
   }
-  room.fatePlayer = room.active[room.fateTurns % room.active.length];
+  event25(room);room.fatePlayer = online[(room.fateOffset||0)%online.length];
   if (!room.players.get(room.fatePlayer)?.online) room.fatePlayer = online[0];
   room.fateSpinAt = null;
   room.fateSelectedIndex = -1;
@@ -456,10 +509,12 @@ function prepareFateTurn(room) {
 }
 function startFateSpin(room) {
   if (room.phase !== 'fateReady') throw Error('Das Schicksalsrad ist gerade nicht bereit.');
-  if (!room.fatePlayer || !room.players.get(room.fatePlayer)?.online)
+  if (!room.fatePlayer || (!Party.special(room)&&!room.players.get(room.fatePlayer)?.online))
     room.fatePlayer = room.active.find(id => room.players.get(id)?.online) || null;
+  if(!room.fatePlayer&&Party.special(room))return prepareRound(room);
   if (!room.fatePlayer) throw Error('Zum Drehen muss mindestens eine Person online sein.');
-  room.fateSelectedIndex = randomInt(0, room.fateItems.length);
+  if(Party.special(room))refillDrink(room)
+  room.fateSelectedIndex = randomInt(0, fieldsFor(room).length);
   room.fateSpinAt = Date.now();
   room.fateOutcome = null;
   room.fateTarget = null;
@@ -468,7 +523,7 @@ function startFateSpin(room) {
     if (room.phase !== 'fateSpin') return;
     const name = room.players.get(room.fatePlayer)?.name || 'Spieler';
     const index = room.fateSelectedIndex;
-    const label = room.fateItems[index];
+    const label = fieldsFor(room)[index];
     if (label === 'Du bist dran') room.fateOutcome = `${name} kann freiwillig einen Schluck trinken (auch alkoholfrei) oder eine kleine Aufgabe machen.`;
     else if (label === 'Alle außer dir') room.fateOutcome = `Alle außer ${name} können freiwillig einen Schluck trinken oder eine lustige Aufgabe machen.`;
     else if (label === 'Freilos') room.fateOutcome = `${name} hat Freilos – keine Aufgabe!`;
@@ -484,27 +539,44 @@ function startFateSpin(room) {
 }
 function nextFate(room) {
   if (room.phase !== 'fateResult') throw Error('Erst das Ergebnis abwarten.');
-  if (room.fateItems[room.fateSelectedIndex] === 'Wähle einen Mitspieler' && !room.fateTarget)
+  if (fieldsFor(room)[room.fateSelectedIndex] === 'Wähle einen Mitspieler' && !room.fateTarget)
     throw Error('Bitte erst einen Mitspieler auswählen.');
+  if(Party.special(room)){
+    if(fieldsFor(room)[room.fateSelectedIndex]==='Noch mal drehen'){
+      room.phase='fateReady'
+      return startFateSpin(room)
+    }
+    room.turnsLeft--
+    if(room.turnsLeft<=0||room.nextMode!==room.mode)return prepareRound(room)
+    return room.mode==='roulette'?beginRouletteBoard(room):beginChaos(room)
+  }
   // „Noch mal drehen“ gehört noch zur selben Person.
-  if (room.fateItems[room.fateSelectedIndex] !== 'Noch mal drehen') room.fateTurns++;
-  if (room.nextMode !== room.mode || room.fateTurns >= room.active.length) prepareRound(room);
+  if (fieldsFor(room)[room.fateSelectedIndex] !== 'Noch mal drehen') {room.fateTurns++;room.fateOffset=(room.fateOffset||0)+1}
+  if (room.nextMode !== room.mode || room.fateTurns >= Party.count(room)) prepareRound(room);
   else prepareFateTurn(room);
 }
 // Nach der letzten Frage direkt zur neuen anonymen Frageneingabe –
 // der Raum bleibt bestehen und niemand muss "Runde starten" drücken.
-function prepareRound(room, increment = true) {
+function prepareRound(room, increment = true, elected=false) {
   stop(room);
   if (increment) room.round++;
   // Moduswechsel gelten immer zum nächsten abgeschlossenen Rundenwechsel.
   if(room.mode!==room.nextMode)room.settings.cat='mix'
   room.mode = room.nextMode;
-  if(room.mode==='mix'){room.mixing=true;room.settings.source='auto';if(room.settings.cat!=='hot')room.settings.cat='mix'}
-  if(room.mixing&&[...room.players.values()].filter(p=>p.online).length>=2)room.mode=room.nextMode=Party.next(room)
+  if(room.mode==='mix'){room.mixing=true;room.settings.source='auto';if(!['hot','all18'].includes(room.settings.cat))room.settings.cat='mix'}
+  if(room.mixing&&connected(room).length>=2){
+    if(!elected&&room.settings.mixStyle==='vote'&&Party.choices(room).length>1){
+      resetRound(room);room.active=connected(room).map(p=>p.id);room.phase='ballot';room.poll=new Map()
+      schedule(room,20,()=>endPoll(room));broadcast(room);return
+    }
+    room.mode=room.nextMode=Party.next(room)
+  }
   resetRound(room)
   startForConnected(room)
 }
 function resetRound(room){
+  room.duel=null;room.resume25=null;room.effect=null;room.neverResult=null;
+  room.drinkFields=null
   room.tod=null;room.todQueue=[];room.drawnTasks=[];room.loserID=null;room.chaosAutoPass=false
   room.active=[]
   room.questions.clear();
@@ -579,10 +651,10 @@ function nextQuestion(room) {
     prepareRound(room);
   }
 }
-function startQuestions(room) {
+function startQuestions(room,entries=[...room.questions.values()]) {
   if (['chaos','roulette'].includes(room.mode)) {
-    room.chaosPool = [...room.questions.values()].sort(() => Math.random() - .5);
-    room.chaosTotal = room.turnsLeft = room.chaosPool.length;
+    room.chaosPool = entries.sort(() => Math.random() - .5);
+    room.chaosTotal = room.turnsLeft = Party.count(room);
     room.drawnTasks=[];
     room.chaosRound = 0;
     if (room.mode === 'roulette') {
@@ -591,7 +663,7 @@ function startQuestions(room) {
     } else beginChaos(room);
     return;
   }
-  room.queue = [...room.questions.values()]
+  room.queue = Party.complete(room,entries,room.starPrefs)
     .map(value => room.mode === 'majority'
       ? { text: 'Wofür würdest du dich eher entscheiden?', options: value, order: Math.random() }
       : { text: value, order: Math.random() })
@@ -672,6 +744,8 @@ function removePlayer(socket, room, id) {
     return;
   }
   if (!wasActive) { broadcast(room); return; }
+  if(room.phase==='ballot')room.poll.delete(id)
+  if(room.phase==='battle'&&room.duel.pair.some(p=>p.id===id)&&room.active.length>=2)return afterFight(room)
   if(room.phase==='tod'&&room.active.length>=2){
     room.todQueue=room.todQueue.filter(x=>x!==id)
     if(room.tod.pid===id)nextTod(room)
@@ -777,13 +851,24 @@ io.on('connection', socket => {
       catch (error) { fail(ack, error.message); }
     });
   }
+  action('elect',(g,id,{mode})=>{
+   if(g.phase!=='ballot'||!g.active.includes(id)||g.poll.has(id)||!g.mixQueue.includes(mode))throw Error('Diese Wahl ist vorbei.')
+   g.poll.set(id,mode)
+   if(live25(g).every(p=>g.poll.has(p.id)))endPoll(g)
+  })
+  action('duel25',(g,id,{token,score,next})=>{
+   if(g.phase!=='battle'||g.duel.token!==token)throw Error('Dieses Duell ist vorbei.')
+   if(next&&g.host===id)return afterFight(g)
+   if(!Party.score(g,g.duel,id,score))throw Error('Kein offener Versuch.')
+  })
+
   action('tod',(room,id,data)=>{
     const turn=room.tod
     if(room.phase!=='tod'||!turn||data.turn!==turn.turn)throw Error('Dieser Zug ist vorbei.')
     const cmd=data.cmd
     if(id!==turn.pid&&!(room.host===id&&cmd==='pass'))throw Error('Du bist noch nicht dran.')
     if(cmd==='done'&&turn.card)tally(room,id,turn.card.kind)
-    if(cmd==='pass'||(cmd==='done'&&turn.card))return nextTod(room)
+    if(cmd==='pass'||(cmd==='done'&&turn.card))return between(room,()=>nextTod(room))
     if(!turn.card&&['truth','dare'].includes(cmd)){
       turn.card=Decks.todPick(turn.age,cmd,room.bag??={},room.starPrefs,room.settings.level)
     }else if(cmd==='time'&&turn.card?.seconds&&!turn.card.until){
@@ -813,7 +898,7 @@ io.on('connection', socket => {
   })
   action('mode', (room, id, data) => {
     if (room.host !== id) throw Error('Nur der Gastgeber kann den Spielmodus wechseln.');
-    if (!['who', 'majority', 'chaos', 'roulette', 'fate','tod','mix'].includes(data.mode)) throw Error('Ungültiger Spielmodus.');
+    if (!['duel','never','who', 'majority', 'chaos', 'roulette', 'fate','tod','mix'].includes(data.mode)) throw Error('Ungültiger Spielmodus.');
     if(data.mode==='mix'&&room.phase!=='lobby')throw Error('Party-Mix bitte in der Lobby auswählen.')
     room.mixing=false;room.mixQueue=[]
     if(room.nextMode!==data.mode&&room.phase==='lobby')room.settings.cat='mix'
@@ -843,19 +928,36 @@ io.on('connection', socket => {
   });
   action('settings', (room, id, data) => {
     if (id !== room.host) throw Error('Nur der Gastgeber kann Einstellungen ändern.');
-    if(['rotation','randomTurn','level'].some(k=>Object.hasOwn(data,k))){
+    const allowed25={mixStyle:['blocks','shuffle','vote'],duelWheel:['chaos','fate','drink'],bonus:[true,false],surprises:[true,false],neverTask:[true,false],anonymous:[true,false]}
+    const option=Object.keys(allowed25).find(k=>Object.hasOwn(data,k))
+    if(option||Object.hasOwn(data,'amounts')){
+     if(room.phase!=='lobby')throw Error('Nur vor dem Start.')
+     if(option&&allowed25[option].includes(data[option]))room.settings[option]=data[option]
+     else if(!option&&data.amounts&&typeof data.amounts==='object'&&Object.entries(data.amounts).every(([m,n])=>Party.modes.includes(m)&&Number.isInteger(n)&&n>=1&&n<=20))room.settings.amounts=data.amounts
+     else throw Error('Ungültige Spieloption.')
+     return
+    }
+
+    if(Object.hasOwn(data,'penaltyWheel')||Object.hasOwn(data,'singleWheel')){
+      if(room.phase!=='lobby')throw Error('Das Rad wird vor dem Start gewählt.')
+      const key=Object.hasOwn(data,'penaltyWheel')?'penaltyWheel':'singleWheel'
+      if(!['fate','drink'].includes(data[key])&&!(key==='penaltyWheel'&&data[key]==='task'))throw Error('Unbekanntes Rad.')
+      room.settings[key]=data[key];return
+    }
+    if(['rotation','randomTurn','level','turnCount'].some(k=>Object.hasOwn(data,k))){
       if(room.phase!=='lobby')throw Error('Bitte vor dem Start einstellen.')
-      if(Array.isArray(data.rotation)&&data.rotation.length>=2&&data.rotation.length<=6&&new Set(data.rotation).size===data.rotation.length&&data.rotation.every(m=>Party.modes.includes(m)))room.settings.rotation=data.rotation
+      if(Party.lengths.includes(data.turnCount))room.settings.turnCount=data.turnCount
+      else if(Array.isArray(data.rotation)&&data.rotation.length>=2&&data.rotation.length<=8&&new Set(data.rotation).size===data.rotation.length&&data.rotation.every(m=>Party.modes.includes(m)))room.settings.rotation=data.rotation
       else if(typeof data.randomTurn==='boolean')room.settings.randomTurn=data.randomTurn
       else if(['all','soft','mid','bold'].includes(data.level))room.settings.level=data.level
       else throw Error('Bitte mindestens zwei verschiedene Spiele wählen.')
       return
     }
-    if (['own','auto','both'].includes(data.source)||['mix','party','flirt','hot','group','group18'].includes(data.cat)){
+    if (['own','auto','both'].includes(data.source)||['mix','party','flirt','hot','group','group18','solo18','all18'].includes(data.cat)){
       if(room.phase!=='lobby')throw Error('Inhalte bitte vor dem Start wählen.')
       if(['own','auto','both'].includes(data.source)){room.settings.source=data.source;if(data.source==='own')room.settings.cat='mix'}
       else {
-        if(['group','group18'].includes(data.cat)&&!['chaos','roulette'].includes(room.mode))throw Error('Nur für das Aufgabenrad.')
+        if(['group','group18','solo18'].includes(data.cat)&&!['chaos','roulette'].includes(room.mode))throw Error('Nur für das Aufgabenrad.')
         room.settings.cat=data.cat
       }
     } else if (Object.hasOwn(data, 'rpsSeconds')) {
@@ -920,7 +1022,7 @@ io.on('connection', socket => {
       throw Error('Abstimmung nicht offen.');
     if (room.votes.has(id)) throw Error('Du hast schon abgestimmt.');
     if(data.target===null){room.votes.set(id,null);if(room.votes.size===room.active.length)finishVote(room);return}
-    if (room.mode === 'majority') {
+    if (['majority','never'].includes(room.mode)) {
       if (!['A', 'B'].includes(data.target)) throw Error('Bitte A oder B wählen.');
     } else if (!room.candidates.includes(data.target)) throw Error('Ungültige Auswahl.');
     room.votes.set(id, data.target);
@@ -944,14 +1046,19 @@ io.on('connection', socket => {
   });
   action('next', (room, id) => {
     if (id !== room.host) throw Error('Nur Gastgeber.');
-    if (room.phase === 'fateResult') nextFate(room);
-    else if (room.phase === 'chaosPrize') {
+    if(room.phase==='fateResult'){
+      const label=fieldsFor(room)[room.fateSelectedIndex]
+      if(label==='Noch mal drehen'||label==='Wähle einen Mitspieler'&&!room.fateTarget)return nextFate(room)
+      return between(room,()=>nextFate(room))
+    }
+    else if (room.phase === 'chaosPrize') return between(room,()=>{
       if (room.nextMode !== room.mode || room.turnsLeft === 0) prepareRound(room);
       else if (room.mode === 'roulette') beginRouletteBoard(room);
       else beginChaos(room);
-    } else if (room.phase === 'result') {
+    })
+    else if (room.phase === 'result') {
       if (room.mode === 'who' && room.tie.length > 1) beginTie(room);
-      else nextQuestion(room);
+      else between(room,()=>nextQuestion(room));
     } else if (room.phase === 'rpsresult') {
       if (room.rpsTarget) {
         room.tie = [room.rpsTarget];
@@ -962,7 +1069,7 @@ io.on('connection', socket => {
         room.rpsRound++;
         startRps(room);
       }
-    } else if (room.phase === 'resolved') nextQuestion(room);
+    } else if (room.phase === 'resolved') between(room,()=>nextQuestion(room));
     else throw Error('Gerade nicht möglich.');
   });
   action('fateSpin', (room, id) => {
@@ -970,7 +1077,7 @@ io.on('connection', socket => {
     startFateSpin(room);
   });
   action('fateChoose', (room, id, data) => {
-    if (room.phase !== 'fateResult' || room.fateItems[room.fateSelectedIndex] !== 'Wähle einen Mitspieler' || room.fateTarget)
+    if (room.phase !== 'fateResult' || fieldsFor(room)[room.fateSelectedIndex] !== 'Wähle einen Mitspieler' || room.fateTarget)
       throw Error('Gerade kann niemand ausgewählt werden.');
     if (id !== room.fatePlayer && id !== room.host) throw Error('Nur die drehende Person oder der Gastgeber darf auswählen.');
     if (!room.active.includes(data.target) || !room.players.has(data.target) || data.target === room.fatePlayer)

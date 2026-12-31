@@ -1286,7 +1286,193 @@ function build({party,flirt,hot,group,group18}){
  return result
 }
 const shared=build(cards.tasks)
-const decks={who:build(cards.who),majority:build(cards.majority),chaos:shared,roulette:shared,fate:{mix:cards.fate}}
+const extraSolo=[
+ 'Sprich eine verführerische Sprachnachricht für ein fiktives Date ein, ohne sie aufzunehmen.',
+ 'Halte 20 Sekunden lang eine Hochzeitsrede für deine letzte Fehlentscheidung beim Dating.',
+ 'Spiele vor, wie du nach einem One-Night-Stand unauffällig nach dem Namen fragen würdest.',
+ 'Erfinde einen Filmtitel für dein Liebesleben und sprich den Trailer dazu.',
+ 'Formuliere eine Einladung für eine zweite Nacht, ganz ohne Emojis und Ausreden.',
+ 'Sag einen einzigen Satz zweimal. Erst als Flirt, dann als endgültige Abfuhr.',
+ 'Lies einen imaginären Liebesbrief vor, den du morgens lieber wieder löschen würdest.',
+ 'Zeig deine Reaktion, wenn dein Ex beim ersten Date am Nebentisch sitzt.',
+ 'Mach aus deiner größten Dating-Macke einen überzeugenden Werbespot.',
+ 'Vervollständige ehrlich den Satz „Was ich mich beim ersten Kuss nie zu fragen traue, ist …“'
+]
+shared.solo18=cards.tasks.hot.filter(t=>!t.includes('hier')&&!t.includes('Die Gruppe')).concat(extraSolo)
+shared.hot.push(...extraSolo)
+cards.fate.push(...[
+  "Du bestimmst den nächsten Song.",
+  "Tausche mit jemandem den Platz.",
+  "Wähle den nächsten Toast.",
+  "Prost auf einen gemeinsamen Insider!",
+  "Erzählt euch den besten Moment des Abends.",
+  "Starte eine Runde Komplimente.",
+  "Such dir ein Lied für Mitternacht aus.",
+  "Dein Gegenüber darf den nächsten Song überspringen.",
+  "Stoß mit der Person an, die du am längsten kennst.",
+  "Gib deinen nächsten Musikwunsch nach links ab.",
+  "Alle, die heute getanzt haben, stoßen an.",
+  "Prost auf die erste gemeinsame Party!",
+  "Wähle das Motto für das nächste Treffen.",
+  "Du bekommst ein Freilos für die nächste Aufgabe.",
+  "Wer heute gekocht hat, wird gefeiert.",
+  "Erfindet einen Namen für euren Gruppenchat.",
+  "Die Person rechts von dir bestimmt die nächste Tanzpause.",
+  "Prost auf den besten spontanen Plan!",
+  "Nenne einen Ort für euren nächsten Ausflug.",
+  "Alle mit einem gemeinsamen Urlaubserlebnis stoßen an.",
+  "Such dir jemanden für ein Erinnerungsfoto aus.",
+  "Die Runde stimmt über den nächsten Snack ab.",
+  "Stoßt auf eine Person an, die heute fehlt.",
+  "Jeder nennt einen Wunsch für das nächste Jahr.",
+  "Wer als Letztes gelacht hat, darf sich ein Lied wünschen.",
+  "Erzähle, wie du die Person links von dir kennengelernt hast.",
+  "Wählt gemeinsam die Hymne des Abends.",
+  "Prost auf eine neue Bekanntschaft!",
+  "Alle mit demselben Geburtsmonat stoßen an.",
+  "Du darfst die nächste Spielidee vorschlagen."
+])
+const drink=[
+  "Nur die Person rechts von dir trinkt einen Schluck.",
+  "Nur die Person links von dir trinkt einen Schluck.",
+  "Die Person dir gegenüber trinkt einen Schluck.",
+  "Nimm selbst einen Schluck.",
+  "Nimm selbst zwei Schlücke.",
+  "Verteile zwei Schlücke nach deiner Wahl.",
+  "Verteile einen Schluck an eine Person deiner Wahl.",
+  "Du und die Person links von dir trinken je einen Schluck.",
+  "Du und die Person rechts von dir trinken je einen Schluck.",
+  "Stoß mit deinem Gegenüber an. Ihr trinkt je einen Schluck.",
+  "Beide Sitznachbarn trinken je einen Schluck. Zu zweit zählt das nur einmal.",
+  "Alle außer dir trinken einen Schluck.",
+  "Alle stoßen an und trinken je einen Schluck.",
+  "Wer zuletzt zur Party kam, trinkt einen Schluck.",
+  "Wer heute zuerst da war, trinkt einen Schluck.",
+  "Wer als Nächstes Geburtstag hat, trinkt einen Schluck.",
+  "Wer am weitesten angereist ist, trinkt einen Schluck.",
+  "Wer am nächsten wohnt, trinkt einen Schluck.",
+  "Wer heute am frühesten aufgestanden ist, trinkt einen Schluck.",
+  "Wer heute am längsten geschlafen hat, trinkt einen Schluck.",
+  "Wer den nächsten Song aussucht, trinkt einen Schluck.",
+  "Wer den kürzesten Vornamen hat, trinkt einen Schluck.",
+  "Wer den längsten Vornamen hat, trinkt einen Schluck.",
+  "Wer dich am längsten kennt, trinkt einen Schluck.",
+  "Wer dich zuletzt kennengelernt hat, trinkt einen Schluck.",
+  "Wer die gleiche Getränkesorte wie du hat, trinkt mit dir einen Schluck.",
+  "Dein linker Nachbar verteilt einen Schluck.",
+  "Dein rechter Nachbar verteilt zwei Schlücke.",
+  "Nimm einen Schluck und verteile einen weiteren.",
+  "Wähle jemanden zum Anstoßen. Ihr trinkt je einen Schluck."
+]
+const neverCards={
+  "party": [
+    "Ich habe noch nie eine Party durch die Hintertür verlassen, um mich nicht zu verabschieden.",
+    "Ich habe noch nie so getan, als wäre ich schon unterwegs, obwohl ich noch im Bett lag.",
+    "Ich habe noch nie eine Nachricht absichtlich ungelesen gelassen.",
+    "Ich habe noch nie eine Sprachnachricht über die Person an die Person selbst geschickt.",
+    "Ich habe noch nie mich im Urlaub als jemand anderes ausgegeben.",
+    "Ich habe noch nie einen ganzen Abend lang den Namen meines Gegenübers vergessen.",
+    "Ich habe noch nie mich vor einer Verabredung im Gruppenchat beraten lassen.",
+    "Ich habe noch nie eine Ausrede erfunden, um eine Party früher zu verlassen.",
+    "Ich habe noch nie ein Geschenk weitergeschenkt.",
+    "Ich habe noch nie auf einer Hochzeit jemanden kennengelernt, den ich danach gedatet habe.",
+    "Ich habe noch nie meine eigene Überraschungsparty vorher entdeckt.",
+    "Ich habe noch nie heimlich ein Gespräch am Nachbartisch verfolgt.",
+    "Ich habe noch nie mich auf ein Foto einer fremden Gruppe geschlichen.",
+    "Ich habe noch nie einen peinlichen Post gleich wieder gelöscht.",
+    "Ich habe noch nie einen Geburtstag erst durch eine Story bemerkt.",
+    "Ich habe noch nie bei einer Abstimmung für mich selbst gestimmt.",
+    "Ich habe noch nie jemanden aus dieser Runde beim ersten Treffen völlig falsch eingeschätzt.",
+    "Ich habe noch nie eine ganze Nacht mit jemandem hier durchgeredet.",
+    "Ich habe noch nie eine Freundschaft wegen eines Gerüchts riskiert.",
+    "Ich habe noch nie einen Streit absichtlich angefangen, um eine Verabredung abzusagen.",
+    "Ich habe noch nie ein Geheimnis in dieser Gruppe versehentlich ausgeplaudert.",
+    "Ich habe noch nie mich für einen Freund als Alibi angeboten.",
+    "Ich habe noch nie aus Neugier einen falschen Account erstellt.",
+    "Ich habe noch nie einen fremden Akzent vorgetäuscht.",
+    "Ich habe noch nie jemanden beim Lügen erwischt und geschwiegen."
+  ],
+  "flirt": [
+    "Ich habe noch nie jemanden aus dieser Runde geküsst.",
+    "Ich habe noch nie mich heimlich in jemanden hier verliebt.",
+    "Ich habe noch nie eine Story nur für eine bestimmte Person gepostet.",
+    "Ich habe noch nie ein Treffen als freundschaftlich bezeichnet, obwohl ich mehr wollte.",
+    "Ich habe noch nie jemanden hier auf ein Date einladen wollen.",
+    "Ich habe noch nie einen alten Beitrag meines Schwarms aus Versehen gelikt.",
+    "Ich habe noch nie den Chat mit meinem Schwarm auswendig gekannt.",
+    "Ich habe noch nie ein Date vor meinen Freunden geheim gehalten.",
+    "Ich habe noch nie einen Kuss im letzten Moment abgebrochen.",
+    "Ich habe noch nie mir ein gemeinsames Leben nach nur einem Date vorgestellt.",
+    "Ich habe noch nie ein Treffen geplant, das wie Zufall aussehen sollte.",
+    "Ich habe noch nie einen Flirt erst viel später bemerkt.",
+    "Ich habe noch nie ein Kompliment tagelang im Kopf wiederholt.",
+    "Ich habe noch nie jemandem aus Eifersucht entfolgt.",
+    "Ich habe noch nie eine Nachricht an meinen Ex geschrieben und nie abgeschickt.",
+    "Ich habe noch nie mir einen Kuss um Mitternacht von jemandem hier gewünscht.",
+    "Ich habe noch nie in einer Freundschaft mehr empfunden als zugegeben.",
+    "Ich habe noch nie beim ersten Date über meine Hobbys gelogen.",
+    "Ich habe noch nie ein Lied immer wieder wegen einer bestimmten Person gehört.",
+    "Ich habe noch nie mich in dieselbe Person wie ein guter Freund verliebt.",
+    "Ich habe noch nie jemanden mit Absicht eifersüchtig gemacht.",
+    "Ich habe noch nie einen Flirt abgebrochen, weil meine Freunde dagegen waren.",
+    "Ich habe noch nie einen Liebesbrief geschrieben.",
+    "Ich habe noch nie einen Abschied absichtlich hinausgezögert.",
+    "Ich habe noch nie nach einem Korb einen zweiten Versuch gestartet."
+  ],
+  "hot": [
+    "Ich habe noch nie mit einem One-Night-Stand gefrühstückt und den Namen nicht mehr gewusst.",
+    "Ich habe noch nie eine Freundschaft mit gewissen Vorzügen gehabt.",
+    "Ich habe noch nie einen Orgasmus vorgetäuscht.",
+    "Ich habe noch nie beim Sex an eine andere Person gedacht.",
+    "Ich habe noch nie eine intime Nachricht an den falschen Chat geschickt.",
+    "Ich habe noch nie mit einem Ex geschlafen, obwohl ich es besser wusste.",
+    "Ich habe noch nie mich in eine Affäre verliebt.",
+    "Ich habe noch nie ein Sextoy verschenkt.",
+    "Ich habe noch nie einen erotischen Traum von jemandem hier gehabt.",
+    "Ich habe noch nie in einer offenen Beziehung gelebt.",
+    "Ich habe noch nie über einen Dreier nachgedacht.",
+    "Ich habe noch nie bei einem ersten Date über meine Vorlieben gesprochen.",
+    "Ich habe noch nie einen Sexshop mit einem Date besucht.",
+    "Ich habe noch nie einen Kuss in dieser Gruppe verheimlicht.",
+    "Ich habe noch nie eine gemeinsame Nacht am nächsten Morgen bereut.",
+    "Ich habe noch nie einen Flirt nur für eine Nacht angefangen.",
+    "Ich habe noch nie ein Rollenspiel im Schlafzimmer ausprobiert.",
+    "Ich habe noch nie einen Seitensprung verschwiegen.",
+    "Ich habe noch nie bei einem Date meine Unterwäsche extra passend ausgesucht.",
+    "Ich habe noch nie mit jemandem aus meinem Freundeskreis geschlafen.",
+    "Ich habe noch nie meine intimste Fantasie laut ausgesprochen.",
+    "Ich habe noch nie ein Date wegen fehlender sexueller Anziehung beendet.",
+    "Ich habe noch nie zwei Menschen am selben Tag geküsst.",
+    "Ich habe noch nie nach einer gemeinsamen Nacht heimlich auf mehr gehofft.",
+    "Ich habe noch nie einen Urlaub nur wegen einer Affäre gebucht.",
+    "Ich habe noch nie jemanden nach dem Sex geghostet.",
+    "Ich habe noch nie jemandem eine erotische Sprachnachricht geschickt.",
+    "Ich habe noch nie eine Nacht im Hotel nur für ein Date gebucht.",
+    "Ich habe noch nie mich beim Küssen nach einer anderen Person gesehnt.",
+    "Ich habe noch nie nackt für ein privates Foto posiert.",
+    "Ich habe noch nie eine Beziehung nur wegen des guten Sex fortgeführt.",
+    "Ich habe noch nie über die Anzahl meiner Sexualpartner gelogen.",
+    "Ich habe noch nie mich zu jemandem hingezogen gefühlt, der vergeben war.",
+    "Ich habe noch nie ein Abenteuer mit jemandem aus dem Kollegenkreis gehabt.",
+    "Ich habe noch nie ein Treffen aus einer Dating-App direkt bei mir zu Hause begonnen.",
+    "Ich habe noch nie über eine gemeinsame Nacht mit einer Person hier fantasiert.",
+    "Ich habe noch nie eine Party mit einer anderen Person verlassen als geplant.",
+    "Ich habe noch nie einen Kuss beim Feiern später als Versehen dargestellt.",
+    "Ich habe noch nie eine Affäre mit jemandem gehabt, den meine Freunde nicht leiden konnten.",
+    "Ich habe noch nie ein intimes Gespräch mit meinem Ex vor einem neuen Date verheimlicht.",
+    "Ich habe noch nie mich beim Sex so kaputtgelacht, dass wir aufhören mussten.",
+    "Ich habe noch nie eine erotische Geschichte über mich selbst geschrieben.",
+    "Ich habe noch nie eine Nacht mit jemandem verbracht, den ich gerade erst kennengelernt hatte.",
+    "Ich habe noch nie beim Dating absichtlich meinen Beziehungsstatus verschwiegen.",
+    "Ich habe noch nie mich beim Flirten als erfahrener ausgegeben, als ich bin.",
+    "Ich habe noch nie ein Date nach einem einzigen Kuss nach Hause geschickt.",
+    "Ich habe noch nie mit einer Urlaubsbekanntschaft noch monatelang intime Nachrichten ausgetauscht.",
+    "Ich habe noch nie mich nach einem Dreier erkundigt.",
+    "Ich habe noch nie eine erotische Massage ausprobiert.",
+    "Ich habe noch nie eine Vorliebe aus Angst vor der Reaktion verheimlicht."
+  ]
+}
+const decks={never:build(neverCards),drink:{mix:drink},who:build(cards.who),majority:build(cards.majority),chaos:shared,roulette:shared,fate:{mix:cards.fate}}
 const pools=Object.fromEntries(Object.entries(decks).map(([m,d])=>[m,d.mix.concat(d.hot||[])]))
 // Reuse public card identities so one star works in every compatible game.
 const timed=new Map()
@@ -1412,14 +1598,20 @@ const levels={
  dare16:[[6,7,9,12,13,16,17,18,19,22,25,32,34],[0,1,4,8,10,11,14,20,24,29,35,38,39]],
  dare18:[[4,10,12,16,21,22,23,24,25,26,28,29,31],[0,1,2,3,5,9,14,15,32,33,37,38,39]]
 }
-function tier(cat,i){const [low,high]=levels[cat];return low.includes(i)?'soft':high.includes(i)?'bold':'mid'}
+function todKey(kind,age){return kind+(age==='all18'?'All':age==='hot'?'18':'16')}
+function tier(cat,i){
+ if(cat.endsWith('All')){
+  const kind=cat.slice(0,-3),split=tod[kind+'16'].length
+  return i<split?tier(kind+'16',i):tier(kind+'18',i-split)
+ }
+ const [low,high]=levels[cat];return low.includes(i)?'soft':high.includes(i)?'bold':'mid'}
 function todPick(age,kind,bag,pref,level){
- const cat=kind+(age==='hot'?'18':'16')
+ const cat=todKey(kind,age)
  const [text]=draw('tod',cat,1,bag,pref,level)
  return {kind,text,seconds:timed.get(text)||0,until:0}
 }
 const catalog=[],byCard=new Map(),known=new Set()
-for(const mode of ['who','majority','chaos','fate']){
+for(const mode of ['never','who','majority','chaos','fate','drink']){
  const d=decks[mode]
  for(const value of pools[mode]){
   const text=typeof value==='string'?value:'A · '+value.a+'\nB · '+value.b
@@ -1429,8 +1621,8 @@ for(const mode of ['who','majority','chaos','fate']){
   const id=mode+'-'+(hash>>>0).toString(36)
   if(known.has(id))throw Error('Doppelte Kartenkennung')
   known.add(id);byCard.set(value,id)
-  const tags=['party','flirt','group','hot','group18'].filter(k=>d[k]?.includes(value)).map(k=>mode==='chaos'&&k==='party'?'locker':k)
-  catalog.push({mode,id,text,tags,age:mode==='fate'?'all':tags.includes('hot')?'18':'16'})
+  const tags=['party','flirt','group','hot','group18','solo18'].filter(k=>d[k]?.includes(value)).map(k=>mode==='chaos'&&k==='party'?'locker':k)
+  catalog.push({mode,id,text,tags,age:['fate','drink'].includes(mode)?'all':tags.includes('hot')?'18':'16'})
  }
 }
 decks.tod=tod
@@ -1448,9 +1640,16 @@ for(const [cat,values] of Object.entries(tod)){
    entry.tod=true
  })
 }
+// Erst nach der Katalogisierung zusammenführen. So behalten Karten ihre IDs und Altersgruppen.
+for(const mode of ['never','who','majority','chaos','roulette'])decks[mode].all18=pools[mode]
+for(const kind of ['truth','dare'])tod[kind+'All']=tod[kind+'16'].concat(tod[kind+'18'])
 function preferences(raw){
  const ids=new Set(Array.isArray(raw?.ids)?raw.ids.slice(0,catalog.length).filter(x=>known.has(x)):[])
- return {ids,boost:[0,30,50,90,100].includes(raw?.boost)?raw.boost:100}
+ const recent=new Map()
+ for(const [key,t] of Object.entries(raw?.recent||{}).slice(0,catalog.length)){
+  if(known.has(key)&&Number.isFinite(t)&&Date.now()-t<86400000&&t<=Date.now()+60000)recent.set(key,Math.min(t,Date.now()))
+ }
+ return {ids,recent,boost:[0,30,50,90,100].includes(raw?.boost)?raw.boost:100}
 }
 function localPrefs(){return globalThis.Decks?.local?.()}
 function draw(m,cat,n,bag,pref=localPrefs(),level){
@@ -1460,9 +1659,12 @@ function draw(m,cat,n,bag,pref=localPrefs(),level){
  if(filtered)subset=subset.filter((_,i)=>tier(cat,i)===level)
  if(!Number.isInteger(n)||n<0||n>subset.length)throw RangeError('Ungültige Kartenanzahl')
  // Weighted sampling without replacement inside each draw.
- if(pref?.boost&&pref.ids.size){
-  const pool=subset.map(card=>({card,weight:pref.ids.has(byCard.get(card))?100+pref.boost:100}))
-  if(pool.some(x=>x.weight>100)&&pool.some(x=>x.weight===100)){
+ if(pref?.recent?.size||pref?.boost&&pref.ids.size){
+  const pool=subset.map(card=>{
+   const id=byCard.get(card),recent=Date.now()-pref.recent?.get(id)<86400000
+   return {card,weight:(pref.ids.has(id)?100+pref.boost:100)*(recent ? 0.5 : 1)}
+  })
+  if(pool.some(x=>x.weight!==pool[0].weight)){
    let total=pool.reduce((a,x)=>a+x.weight,0)
    const picks=[]
    while(picks.length<n){
@@ -1495,7 +1697,14 @@ function wheel(items,mode,settings={},used=[],bag={},pref=localPrefs()){
  }
  items.forEach(add)
  const cat=settings.source==='own'?'party':settings.cat||'mix'
- while(result.length<12) add(draw(mode,cat,1,bag,pref)[0])
+ // Nach vielen Drehungen können weniger als zwölf ungezogene Karten bleiben.
+ const pool=decks[mode][cat]||decks[mode].mix
+ for(let i=0;i<32&&result.length<12;i++) add(draw(mode,cat,1,bag,pref)[0])
+ if(result.length<12){
+   const rest=draw(mode,cat,pool.length,bag,pref)
+   for(const t of rest)if(result.length<12)add(t)
+   for(const t of rest)if(result.length<12&&!result.some(x=>key(x)===key(t)))result.push(t)
+ }
  for(let i=result.length-1;i>0;i--){
    const j=Math.floor(Math.random()*(i+1))
    ;[result[i],result[j]]=[result[j],result[i]]
@@ -1505,11 +1714,31 @@ function wheel(items,mode,settings={},used=[],bag={},pref=localPrefs()){
 function fateSet(items,pref=localPrefs()){
  return items.length>=10?items:wheel(items,'fate',{},[],{},pref)
 }
-globalThis.Decks={tier,draw,pools,wheel,fateSet,decks,catalog,preferences,todPick}
+globalThis.Decks={todKey,tier,draw,pools,wheel,fateSet,decks,catalog,preferences,todPick}
 })()
 
 globalThis.Party={
- modes:['who','majority','tod','roulette','chaos','fate'],
+ lengths:[10,12,15,20],
+
+ tiles(n){return n<=2?9:n<=4?12:n<=6?16:n<=8?20:25},
+ cols(size){return size<=12?3:size<=20?4:5},
+ winner(items,used=[],random){
+  const fresh=items.map((_,i)=>i).filter(i=>!used.includes(items[i]))
+  return fresh.length?fresh[random(fresh.length)]:random(items.length)
+ },
+ complete(game,entries,pref){
+  const missing=this.count(game)-entries.length
+  if(missing<=0)return entries
+  const cat=game.settings.source==='own'?'party':game.settings.cat
+  const key=x=>typeof x==='string'?x:x.a+'|'+x.b
+  const seen=new Set(entries.map(key))
+  const extra=Decks.draw(game.mode,cat,this.count(game),game.bag??={},pref).filter(x=>!seen.has(key(x)))
+  return entries.concat(extra.slice(0,missing))
+ },
+ special(game){return ['chaos','roulette'].includes(game.mode)&&['fate','drink'].includes(game.settings.penaltyWheel)},
+ drinking(game){return (game.mode==='fate'?game.settings.singleWheel:game.settings.penaltyWheel)==='drink'},
+ wheelName(game){return this.drinking(game)?'Trinkrad':'Schicksalsrad'},
+ modes:['who','majority','never','tod','roulette','chaos','fate','duel'],
  order(list,previous){
   const a=[...list]
   for(let i=a.length-1;i>0;i--){
@@ -1520,16 +1749,111 @@ globalThis.Party={
   return a
  },
  turns(game,ids){
-  const a=game.settings.randomTurn?this.order(ids,game.lastTurn):ids
+  const a=[]
+  if(!ids.length)return a
+  if(!game.settings.randomTurn){
+   const start=(ids.indexOf(game.lastTurn)+1)%ids.length
+   ids=ids.slice(start).concat(ids.slice(0,start))
+  }
+  while(a.length<this.count(game)){
+   const cycle=game.settings.randomTurn?this.order(ids,a.at(-1)??game.lastTurn):ids
+   a.push(...cycle.slice(0,this.count(game)-a.length))
+  }
   game.lastTurn=a.at(-1)
   return a
  },
- next(game){
-  const list=game.settings.rotation||this.modes
-  if(!game.mixQueue?.length)game.mixQueue=this.order(list,game.mode)
-  const current=game.mixQueue.shift()
-  if(!game.mixQueue.length)game.mixQueue=this.order(list,current)
-  game.upcoming=game.mixQueue[0]
-  return current
- }
+
 }
+
+Object.assign(Party,{
+ count(g){
+  const s=g.settings,n=s.turnCount
+  if(g.mixing){
+   if(s.mixStyle==='shuffle')return 1
+   if(s.amounts?.[g.mode])return s.amounts[g.mode]
+  }
+  return this.lengths.includes(n)?n:10
+ },
+ choices(g){
+  const list=g.settings.rotation||this.modes
+  if(!g.mixQueue?.length){
+   g.mixQueue=this.order(list,g.mode)
+   if(g.settings.mixStyle==='shuffle'){
+    const n=this.lengths.includes(g.settings.turnCount)?g.settings.turnCount:10
+    g.mixQueue=this.order(list.flatMap(m=>Array(g.settings.amounts?.[m]||n).fill(m)),g.mode)
+   }
+  }
+  return g.mixQueue
+ },
+ next(g){
+  const q=this.choices(g),chosen=q.includes(g.chosen)?g.chosen:q[0]
+  q.splice(q.indexOf(chosen),1);g.chosen=null
+  g.upcoming=g.settings.mixStyle==='vote'?null:q[0]||null
+  return chosen
+ },
+ elect(choices,votes){
+  const scores=choices.map(m=>votes.filter(x=>x===m).length)
+  return this.order(choices.filter((_,i)=>scores[i]===Math.max(...scores)))[0]
+ },
+ surprise(g,people){
+  g.effect=null
+  if(!g.settings.surprises||!people.length||Math.random()>=.15)return
+  const p=this.order(people)[0]
+  const rules=[
+   'Vorteil · Du darfst dir ein ehrliches Kompliment wünschen.',
+   'Nachteil · Erzähl vor dem nächsten Zug von deiner peinlichsten Ausrede.',
+   'Vorteil · Du bestimmst den nächsten Song.',
+   'Nachteil · Halte eine kurze Dankesrede für die Runde.'
+  ]
+  const double=g.mode==='who'&&Math.random()<.6
+  if(g.mode==='who'&&!double){
+   g.effect={id:p.id,name:p.name,shield:true,text:'Vorteil · Eine Stimme gegen dich verfällt.'};return
+  }
+  g.effect={id:p.id,name:p.name,double,text:double?'Vorteil · Deine Stimme zählt bei dieser Frage doppelt.':this.order(rules)[0]}
+ },
+ answers(g,people,values){
+  const side=v=>people.filter(p=>values.get(p.id)===v)
+  const result={skip:people.length-side('A').length-side('B').length}
+  for(const key of ['A','B'])result[key]={n:side(key).length,names:g.settings.anonymous?[]:side(key).map(p=>p.name)}
+  if(result.A.n&&g.settings.neverTask)result.task=Decks.draw('chaos',g.settings.cat||'mix',1,g.bag??={},g.starPrefs)[0]
+  return result
+ },
+ duel(g,people){
+  const pair=this.order(people).slice(0,2).map(({id,name})=>({id,name}))
+  const kind=this.order(['reaction','click','time','sign','memory'])[0]
+  return {pair,kind,scores:{},goal:3+Math.floor(Math.random()*5),token:Math.random().toString(36).slice(2)}
+ },
+ score(g,d,id,value){
+  if(!d.pair.some(p=>p.id===id)||Object.hasOwn(d.scores,id)||!Number.isInteger(value)||value<0||value>60000)return false
+  if(d.kind==='sign'&&value>2||d.kind==='memory'&&value>7)return false
+  d.scores[id]=value
+  if(Object.keys(d.scores).length===2){
+   let [a,b]=d.pair.map(p=>d.scores[p.id])
+   if(d.kind==='sign'){
+    d.previous=[a,b];d.points??=[0,0]
+    if(a!==b)d.points[(a-b+3)%3===1?0:1]++
+    if(Math.max(...d.points)<2){
+     d.scores={};d.token=Math.random().toString(36).slice(2);return true
+    }
+    ;[a,b]=d.points
+    d.scores=Object.fromEntries(d.pair.map((p,i)=>[p.id,d.points[i]]))
+   }
+   d.tie=a===b
+   if(!d.tie){
+    d.loser=d.pair[(['click','sign','memory'].includes(d.kind)?a<b:a>b)?0:1]
+    d.winner=d.pair.find(p=>p.id!==d.loser.id)
+    const mode=g.settings.duelWheel||'chaos'
+    d.items=Decks.draw(mode,mode==='chaos'?g.settings.cat||'mix':'mix',12,g.bag??={},g.starPrefs)
+    if(mode==='fate'){
+     // Die interaktiven Sonderfelder gehören zum eigenständigen Schicksalsrad.
+     const reserved=['Noch mal drehen','Wähle einen Mitspieler','Mini-Challenge']
+     const spare=Decks.pools.fate.filter(x=>!reserved.includes(x)&&!d.items.includes(x))
+     d.items=d.items.map(x=>reserved.includes(x)?spare.pop():x)
+    }
+    d.index=Math.floor(Math.random()*12)
+    d.at=Date.now()
+   }
+  }
+  return true
+ }
+})

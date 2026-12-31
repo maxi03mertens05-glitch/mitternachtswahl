@@ -1,11 +1,11 @@
 const Kit=(()=>{
-const titles={mix:'Party-Mix',tod:'Wahrheit oder Pflicht',who:'Wer würde eher?',majority:'Mehrheit oder Minderheit',chaos:'Countdown-Chaos',roulette:'Risiko-Roulette',fate:'Schicksalsrad',finger:'Finger-Auswahl',tabu:'Sag’s anders'}
-const tips={mix:['Wählt mindestens zwei Spiele und die Altersgruppe.','Spielt eine ganze Runde mit automatisch gezogenen Karten.','Danach wechselt das Spiel. Oben seht ihr, was als Nächstes kommt.'],
+const titles={never:'Ich hab noch nie',duel:'Duell',mix:'Party-Mix',tod:'Wahrheit oder Pflicht',who:'Wer würde eher?',majority:'Mehrheit oder Minderheit',chaos:'Countdown-Chaos',roulette:'Risiko-Roulette',fate:'Schicksalsrad',finger:'Finger-Auswahl',tabu:'Sag’s anders'}
+const tips={never:['Schreibt eine Aussage oder zieht eine Karte.','Wählt „Schon gemacht“, „Noch nie“ oder passt.','Seht das Ergebnis mit Namen oder nur als Anzahl. Alles ist freiwillig.'],duel:['Zwei Personen treten gegeneinander an.','Startet euren Versuch und folgt der Anweisung.','Vergleicht die Ergebnisse und seht, was das Rad auswählt.'],mix:['Wählt mindestens zwei Spiele und die Altersgruppe.','Wählt die Anzahl und die Reihenfolge der Durchgänge.','Bei Abstimmung wählt ihr das nächste Spiel gemeinsam.'],
  tod:['Wählt 16+ oder gemeinsam 18+. Spielt reihum oder in zufälliger Reihenfolge.','Wähle Wahrheit für eine Frage oder Pflicht für eine Aufgabe. Antworte laut oder mach die Aufgabe.','Mit „Erledigt“ oder „Passen“ geht es weiter. Körperkontakt braucht zwei klare Ja.'],
  who:['Schreibt Fragen oder zieht Karten.','Wählt geheim eine Person oder passt.','Seht nach jeder Frage die Stimmen. Bei Gleichstand gibt es ein Duell oder eine Stichwahl.'],
  majority:['Legt jeweils zwei Alternativen fest oder zieht Karten.','Stimmt für A oder B oder passt.','Die größere Gruppe gewinnt. Jetzt seht ihr die Namen.'],
- chaos:['Legt die Aufgaben fest. Die Zeit wird jedes Mal neu ausgelost und bleibt geheim.','Gebt schnell weiter. Der rote Rand pulsiert im Takt. Schnelles Piepen kann ein Fehlalarm sein.','Bei Zeitablauf zieht das Rad eine freiwillige Aufgabe.'],
- roulette:['Füllt das Aufgabenrad.','Wählt reihum ein freies Feld.','Wer die Niete aufdeckt, bekommt eine freiwillige Aufgabe.'],
+ chaos:['Wählt euer Rad. Die Zeit wird jedes Mal neu ausgelost und bleibt geheim.','Gebt schnell weiter. Der rote Rand pulsiert im Takt. Schnelles Piepen kann ein Fehlalarm sein.','Bei Zeitablauf dreht sich das gewählte Rad für die Person am Zug.'],
+ roulette:['Wählt das Rad für die Niete.','Wählt reihum ein freies Feld.','Wer die Niete aufdeckt, ist am Rad dran.'],
  fate:['Bearbeitet die Felder oder mischt ein neues Rad.','Dreht reihum.','Lest das Ergebnis vor. Ihr könnt jederzeit passen.'],
  finger:['Wählt die Dauer.','Legt je einen Finger aufs Display.','Haltet still, bis nur noch ein Finger leuchtet.'],
  tabu:['Bildet Teams und wählt die Schwierigkeit.','Erklärt den Begriff ohne die verbotenen Wörter.','Wertet die Karte und wechselt nach Ablauf der Zeit.']
@@ -59,7 +59,7 @@ style.textContent=`
 document.head.append(style)
 function box(title){
  const d=document.createElement('dialog');d.className='mwBox';document.body.append(d)
- d.innerHTML='<button style="float:right" aria-label="Schließen">✕</button><div class="mwTag">MITTERNACHTSWAHL · 2.21</div><h2>'+title+'</h2><section></section>'
+ d.innerHTML='<button style="float:right" aria-label="Schließen">✕</button><div class="mwTag">MITTERNACHTSWAHL · 2.25</div><h2>'+title+'</h2><section></section>'
  d.querySelector('button').onclick=()=>d.close()
  d.onclose=()=>d.remove();d.showModal();return d
 }
@@ -209,9 +209,186 @@ function open(mode){
  }catch{button.disabled=false;status.textContent=v?'PIN falsch oder Daten unlesbar.':'Einrichten fehlgeschlagen. Speicher prüfen.'}
  }
 }
+function safe25(value){
+ const el=document.createElement('span');el.textContent=value;return el.innerHTML
+}
+function editAmount(m,n){
+ const s=offline()?S.settings:state.settings
+ set('amounts',{...s.amounts,[m]:+n})
+}
+function extras(m,s,host){
+ const list=s.rotation||Party.modes
+ const has=x=>m===x||m==='mix'&&list.includes(x)
+ const pick=(title,k,opts,def)=>{
+  const v=String(s[k]??def)
+  return `<label class="mwField">${title}${host?`<select class="mwPick" aria-label="${title}" onchange="Kit.set('${k}',this.value==='true'?true:this.value==='false'?false:this.value)">${Object.entries(opts).map(([id,name])=>`<option value="${id}" ${v===id?'selected':''}>${name}</option>`).join('')}</select>`:`<strong>${opts[v]}</strong>`}</label>`
+ }
+ const toggle={false:'Aus',true:'Ein · 15 % pro Zug'}
+ let out=''
+ if(m==='mix'){
+  out+=pick('Reihenfolge der Spiele','mixStyle',{blocks:'Spielblöcke mischen',shuffle:'Einzelzüge mischen',vote:'Nächstes Spiel wählen'},'blocks')
+  const rows=list.map(id=>{
+   const n=s.amounts?.[id]||s.turnCount||10
+   return `<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0">${titles[id]}${host?`<select class="mwPick" style="width:76px;margin:0" aria-label="Durchgänge ${titles[id]}" onchange="Kit.editAmount('${id}',this.value)">${Array.from({length:20},(_,i)=>`<option ${i+1===n?'selected':''}>${i+1}</option>`).join('')}</select>`:n}</label>`
+  }).join('')
+  out+=`<details data-amount25 style="margin:15px 0"><summary>Durchgänge je Spiel · ${list.reduce((v,id)=>v+(s.amounts?.[id]||s.turnCount||10),0)} gesamt</summary>${rows}</details><p class="tiny">${s.mixStyle==='vote'?'Ihr wählt aus den verbleibenden Spielen. Bei Gleichstand entscheidet das Los.':s.mixStyle==='shuffle'?'Nach jedem Zug wird neu gemischt. Die eingestellten Mengen bleiben erhalten.':'Jedes Spiel läuft als eigener Block.'}</p>`
+ }
+ if(has('never'))out+=pick('Ich hab noch nie · Auswertung','anonymous',{false:'Mit Namen',true:'Anonym · nur Anzahl'},false)+pick('Schon gemacht','neverTask',{false:'Freiwilliger Schluck',true:'Gemeinsame Aufgabe'},false)
+ if(m!=='duel')out+=pick('Überraschungsrunden','surprises',toggle,false)+pick('Bonusduelle','bonus',toggle,false)
+ if(s.surprises&&m!=='duel')out+='<p class="tiny">Alle sehen den Namen und die Sonderregel. Bei „Wer würde eher?“ werden Stimmen automatisch angepasst.</p>'
+ if(s.bonus&&m!=='duel')out+='<p class="tiny">Zwei Personen spielen zwischendurch ein kurzes Duell. Danach geht es an derselben Stelle weiter.</p>'
+ if(has('duel')||s.bonus)out+=pick('Duell · Rad','duelWheel',{chaos:'Aufgabenrad',fate:'Schicksalsrad',drink:'Trinkrad · 18+'},'chaos')
+ return m==='mix'?`<div class="card compact-card"><span class="eyebrow">PARTY-MIX</span>${out}</div>`:`<details class="card compact-card" data-options25 ${m==='never'||m==='duel'?'open':''}><summary>⚙ Spieloptionen ${s.bonus?' · ⚔️':''}${s.surprises?' · ⚡':''}</summary>${out}</details>`
+}
+function history25(){
+ try{return Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem('mw-last25')||'{}')).filter(([,t])=>Date.now()-t<86400000))}catch{return {}}
+}
+let last25=''
+function remember(g){
+ const local=offline()
+ if(g.phase!=='battle'||g.duel?.token!==run25?.token)run25=null
+ if(!local&&!g.host)return
+ let text
+ if(g.phase==='vote'){
+  const opt=local?question():g.options
+  text=g.mode==='majority'?`A · ${opt.a}\nB · ${opt.b}`:local?opt.text:g.question
+ }else if(g.phase==='tod')text=local?g.todCard?.text:g.tod?.card?.text
+ else if(g.phase==='prize'||g.phase==='chaosPrize')text=local?g.selectedTask:g.chaosTask
+ else if(g.phase==='fateResult')text=local?g.spinItems?.[g.fateSelection]:g.fateItems[g.fateSelectedIndex]
+ else if(g.phase==='battle'&&g.duel?.loser)text=g.duel.items[g.duel.index]
+ else if(g.phase==='neverResult'||g.phase==='result')text=g.neverResult?.task
+ const card=text&&Decks.catalog.find(e=>e.text===text)
+ if(!card){last25='';return}
+ if(last25===card.id)return
+ last25=card.id
+ try{localStorage.setItem('mw-last25',JSON.stringify({...history25(),[card.id]:Date.now()}))}catch{return}
+ if(!local)send('starPrefs',starPayload())
+}
+function neverVote(g){
+ const local=offline(),can=local||!g.hasVoted&&g.players.some(p=>p.active&&p.id===me?.id)
+ const btn=(v,label)=>`<button class="btn ${v!=="'A'"?'secondary':''}" onclick="${local?`vote(${v})`:`send('vote',{target:${v}})`}">${label}</button>`
+ return `<div class="card"><span class="eyebrow">🙋 ICH HAB NOCH NIE · ${local?g.idx+1:g.number}/${local?g.queue.length:g.total}</span>
+ <p class="tiny">${local?safe25(g.players[g.voter].name):g.voted+' / '+g.active+' Antworten'} · ⏱ <span id="${local?'time':'clock'}"></span></p>
+ <h2>${safe25(local?question().text:g.question)}</h2><p class="sub">${g.settings.anonymous?'Nur die Anzahl wird gezeigt.':'Die Auswertung zeigt eure Namen.'}</p>
+ ${can?btn("'A'",'Schon gemacht')+btn("'B'",'Noch nie')+btn('null','Passen'):'<p>Warte auf die anderen …</p>'}
+ ${g.host?'<button class="mwBtn" onclick="send(\'finish\')">Jetzt auflösen</button>':''}</div>`
+}
+function neverResult(g){
+ const r=g.neverResult
+ return `<div class="card"><span class="eyebrow">AUSWERTUNG · ${offline()?g.idx+1:g.number}/${offline()?g.queue.length:g.total}</span><h2>${safe25(offline()?question().text:g.question)}</h2>
+ ${['A','B'].map(k=>`<div class="mwMix"><strong style="font-size:20px;color:${k==='A'?'#ff899e':'#8de6bd'}">${k==='A'?'Schon gemacht':'Noch nie'} · ${r[k].n}</strong><span>${r[k].names.map(safe25).join(' · ')}</span></div>`).join('')}
+ <p class="tiny">${r.skip} ohne Antwort</p>${r.A.n?`<p>Für „Schon gemacht“ · ${safe25(r.task||'Ein freiwilliger Schluck.')}</p><small>Passen ist immer okay. Berührungen nur mit Zustimmung.</small>`:''}
+ ${offline()||g.host?`<button class="btn" onclick="${offline()?'nextQuestion()':"send('next')"}">Weiter →</button>`:'Der Gastgeber geht weiter.'}</div>`
+}
+function ballot(g){
+ if(offline()&&!g.pollReady)return handoff(g.players[g.poll.length].name,'Nächstes Spiel wählen','Kit.cast25()')
+ const options=offline()?g.mixQueue:g.ballot.options
+ const ready=offline()||!g.ballot.voted&&g.players.some(p=>p.active&&p.id===me?.id)
+ return `<div class="card"><span class="eyebrow">PARTY-MIX · ABSTIMMUNG</span><h2>Was spielen wir jetzt?</h2>
+ <p class="tiny">${offline()?safe25(g.players[g.poll.length].name):g.ballot.count+' Stimmen · ⏱ <span id="clock"></span>'} · Bei Gleichstand entscheidet das Los.</p>
+ ${ready?options.map(m=>`<button class="btn secondary" onclick="Kit.cast25('${m}')">${titles[m]}</button>`).join(''):'Warte auf das Ergebnis …'}</div>`
+}
+function cast25(m){
+ if(!offline())return send('elect',{mode:m})
+ if(!m)S.pollReady=true
+ else{
+  S.poll.push(m);S.pollReady=false
+  if(S.poll.length===S.players.length){S.chosen=Party.elect(S.mixQueue,S.poll);S.poll=[];return newRound()}
+ }
+ save();render()
+}
+let run25
+function battle(g){
+ const d=g.duel,local=offline(),done=d.tie||d.loser
+ const player=local?d.pair[Object.keys(d.scores).length]:d.pair.find(p=>p.id===me?.id)
+ const intro={sign:'Stein, Schere, Papier · Wer zuerst zweimal gewinnt, holt das Duell.',memory:'Gedächtnis · Merke dir sieben Farben und tippe sie in der richtigen Reihenfolge an. Jeder Treffer zählt.',reaction:'Reaktion · Tippe erst bei Grün. Zu früh zählt als Fehlstart.',click:'Klickduell · Tippe fünf Sekunden lang so oft du kannst.',time:'Zeitgefühl · Stoppe nach '+d.goal+' Sekunden. Die kleinste Abweichung gewinnt.'}
+ let body=`<span class="eyebrow">${d.bonus?'⚡ BONUSDUELL':'⚔️ DUELL · '+d.no+'/'+Party.count(g)}</span><h2>${d.pair.map(p=>safe25(p.name)).join(' vs. ')}</h2><p class="sub">${intro[d.kind]}</p>`
+ const signs=['✊ Stein','📄 Papier','✌️ Schere']
+ if(d.previous)body+=`<div class="mwMix">${d.previous.map(i=>signs[i]).join(' · ')}<span>Stand ${d.points.join(' zu ')}</span></div>`
+ if(done){
+  body+=d.pair.map(p=>`<p style="font-size:21px;color:${d.tie?'#ffe19b':d.loser.id===p.id?'#ff879e':'#78e6af'}">${safe25(p.name)} · ${d.scores[p.id]===60000?'Fehlstart':d.scores[p.id]+(d.kind==='sign'?' Siege':d.kind==='memory'?' / 7':d.kind==='click'?' Tipps':d.kind==='time'?' ms daneben':' ms')}</p>`).join('')
+  if(d.tie)body+='<h2>Gleichstand · Beide frei!</h2>'
+  else{
+   body+=`<h2 style="color:#ff879e">${safe25(d.loser.name)} verliert</h2>${local?drawWheel(d.items):wheelSvg(d.items)}<h2 id="duelPrize" hidden>${safe25(d.items[d.index])}</h2><p class="tiny">Freiwillig · Passen ist immer möglich.</p>`
+   requestAnimationFrame(()=>{
+    const rotor=$('#spinRotor,#wheelRotor'),prize=$('#duelPrize')
+    if(!rotor||!prize)return
+    const ms=Math.max(0,Math.min(2900,2900-((local?Date.now():g.serverTime)-d.at)))
+    const end=1800-(d.index+.5)*360/d.items.length
+    rotor.style.transform='rotate('+end+'deg)'
+    if(ms&&!document.documentElement.classList.contains('mwStill'))rotor.animate([{transform:'rotate(0deg)'},{transform:'rotate('+end+'deg)'}],{duration:ms,easing:'cubic-bezier(.15,.7,.15,1)'})
+    setTimeout(()=>{prize.hidden=false},ms)
+   })
+  }
+ }else if(player&&(!d.sent||local)){
+  body+=`<p>${local?'Handy an ':''}<strong>${safe25(player.name)}</strong></p><button class="btn" style="min-height:110px;touch-action:manipulation" id="pad25" onclick="Kit.attempt()">Versuch starten</button>`
+  if(d.kind==='sign'){
+    body=body.slice(0,body.lastIndexOf('<button'))
+    body+=signs.map((label,i)=>`<button class="btn secondary move25" onclick="Kit.attempt(false,${i})">${label}</button>`).join('')
+  }
+  requestAnimationFrame(()=>{if(run25?.token===d.token)run25.paint()})
+ }else body+='<p>Warte auf beide Versuche …</p>'
+ if(local||g.host)body+=`<button class="btn secondary" onclick="Kit.attempt(true)">${done?'Weiter →':'Duell überspringen'}</button>`
+ return '<div class="card" style="text-align:center">'+body+'</div>'
+}
+function attempt(next=false,choice){
+ const local=offline(),g=local?S:state,d=g.duel
+ if(!d)return
+ if(next){
+  if(!d.tie&&!d.loser&&!confirm('Duell überspringen?'))return
+  run25=null
+  return local?after25():send('duel25',{token:d.token,next:true})
+ }
+ if(run25?.token===d.token)return run25.press?.(choice)
+ const id=local?d.pair[Object.keys(d.scores).length].id:me.id
+ const start=performance.now(),kind=d.kind
+ let green=0,n=0,step=0
+ const colors=['🔴','🔵','🟢','🟡']
+ const sequence=Array.from({length:7},()=>Math.floor(Math.random()*4))
+ if(kind==='sign'){run25={token:d.token};return finish(choice)}
+ function memoryPad(){
+  const pad=$('#pad25')
+  if(!pad)return
+  const wrapper=document.createElement('div')
+  wrapper.id='pad25'
+  wrapper.innerHTML=green?`<p>Farbe ${step+1} von 7</p><div class="mwGrid">${colors.map((c,i)=>`<button class="btn secondary move25" onclick="Kit.attempt(false,${i})">${c}</button>`).join('')}</div>`:`<p style="font-size:clamp(18px,5vw,25px)">${sequence.map(i=>colors[i]).join('')}</p><p>Vier Sekunden zum Einprägen …</p>`
+  pad.replaceWith(wrapper)
+ }
+ function paint(){
+  if(kind==='memory')return memoryPad()
+  const pad=$('#pad25')
+  if(!pad)return
+  pad.textContent=kind==='time'?'Stopp':kind==='reaction'?green?'JETZT!':'Warten …':'Tippen · '+n
+  pad.style.background=kind==='reaction'&&!green?'#ff939a':'#82e5b3'
+ }
+ function finish(value){
+  if(run25?.token!==d.token)return
+  run25=null
+  if(local){if(S!==g||g.duel!==d||g.phase!=='battle')return;Party.score(g,d,id,value);save();render()}
+  else if(state?.duel?.token===d.token){
+   document.querySelectorAll('#pad25,.move25').forEach(el=>{el.style.pointerEvents='none'})
+   send('duel25',{token:d.token,score:value})
+  }
+ }
+ function press(pick){
+  if(kind==='memory'){
+   if(!green||!Number.isInteger(pick))return
+   if(sequence[step++]===pick)n++
+   return step===7?finish(n):paint()
+  }
+  const ms=performance.now()-start
+  if(kind==='click'){if(ms<5000)n++;paint()}
+  else finish(kind==='reaction'?green?Math.round(performance.now()-green):60000:Math.round(Math.abs(ms-d.goal*1000)))
+ }
+ run25={token:d.token,press,paint};paint()
+ if(kind==='memory')setTimeout(()=>{if(run25?.press===press){green=1;paint()}},4000)
+ if(kind==='reaction')setTimeout(()=>{if(run25?.press===press){green=performance.now();paint();buzz(30)}},1300+Math.random()*3000)
+ setTimeout(()=>{if(run25?.press===press)finish(['click','memory'].includes(kind)?n:60000)},kind==='click'?5000:20000)
+}
+
 const starKey='mw-general-stars-v1'
 function preferences(){
- try{return Decks.preferences(JSON.parse(localStorage.getItem(starKey)))}catch{return Decks.preferences()}
+ try{return Decks.preferences({...JSON.parse(localStorage.getItem(starKey)),recent:history25()})}catch{return Decks.preferences()}
 }
 Decks.local=preferences
 function catalogue(){
@@ -224,8 +401,8 @@ function catalogue(){
  const root=d.querySelector('section')
  let age='16',starsOnly=false,limit=24
  const pref=preferences()
- const games={tod:'Wahrheit oder Pflicht',who:'Wer würde eher?',majority:'Mehrheit oder Minderheit',chaos:'Countdown-Chaos & Risiko-Roulette',fate:'Schicksalsrad'}
- const labels={truth:'Wahrheit',dare:'Pflicht',mix:'Alle',party:'Party',flirt:'Flirt',group:'Gruppenflirts',hot:'Hardcore',group18:'Gruppenaufgaben'}
+ const games={never:'Ich hab noch nie',drink:'Trinkrad · 18+',tod:'Wahrheit oder Pflicht',who:'Wer würde eher?',majority:'Mehrheit oder Minderheit',chaos:'Countdown-Chaos & Risiko-Roulette',fate:'Schicksalsrad'}
+ const labels={truth:'Wahrheit',dare:'Pflicht',mix:'Alle',party:'Party',flirt:'Flirt',group:'Gruppenflirts',hot:'Hardcore',group18:'Gruppenaufgaben',solo18:'Solo-Aufgaben'}
  const entries=Decks.catalog
  const count=(a)=>entries.filter(x=>x.age===a).length
  root.innerHTML=`
@@ -254,13 +431,13 @@ function catalogue(){
  function gamesForAge(){
   const previous=game.value
   game.replaceChildren()
-  if(age==='all')add(game,'fate','Schicksalsrad · '+count(age))
+  if(age==='all'){for(const k of ['fate','drink'])add(game,k,games[k]+' · '+Decks.pools[k].length)}
   else{
    add(game,'','Alle Spiele · '+count(age))
-   for(const m of ['who','majority','chaos','tod'])add(game,m,games[m]+' · '+entries.filter(x=>x.age===age&&matches(x,m)).length)
-   if(previous!=='fate')game.value=previous
+   for(const m of ['never','who','majority','chaos','tod'])add(game,m,games[m]+' · '+entries.filter(x=>x.age===age&&matches(x,m)).length)
+   if(!['drink','fate'].includes(previous))game.value=previous
   }
-  game.disabled=age==='all'
+  game.disabled=false
   categories()
  }
  const scope=()=>entries.filter(e=>e.age===age&&(!game.value||matches(e,game.value)))
@@ -268,7 +445,7 @@ function catalogue(){
   const list=scope()
   category.replaceChildren()
   add(category,'','Alle Kategorien · '+list.length)
-  for(const key of ['truth','dare','party','locker','flirt','group','hot','group18']){
+  for(const key of ['truth','dare','party','locker','flirt','group','hot','group18','solo18']){
    if(game.value&&(['truth','dare'].includes(key)!==(game.value==='tod')))continue
    const n=list.filter(e=>e.tags.includes(key)).length
    if(n)add(category,key,(key==='locker'?'Locker':labels[key])+' · '+n)
@@ -294,7 +471,7 @@ function catalogue(){
    star.setAttribute('aria-pressed',String(marked))
    row.append(star)
    const meta=document.createElement('small')
-   meta.textContent=(age==='all'?'Ohne Alterskategorie':age+'+ · '+e.tags.map(k=>k==='locker'?'Locker':labels[k]).join(' · '))
+   meta.textContent=(age==='all'?(e.mode==='drink'?'18+ · Trinkrad':'Schicksalsrad'):age+'+ · '+e.tags.map(k=>k==='locker'?'Locker':labels[k]).join(' · '))
    row.append(meta)
    for(const line of e.text.split('\n')){
     const text=document.createElement('div');text.textContent=line;row.append(text)
@@ -330,39 +507,63 @@ function catalogue(){
 }
 function starPayload(){
  const p=preferences()
- return {ids:[...p.ids],boost:p.boost}
+ return {ids:[...p.ids],boost:p.boost,recent:Object.fromEntries(p.recent)}
 }
 
 const bag={}
+function wheelChoice(settings,host,solo=false){
+ const key=solo?'singleWheel':'penaltyWheel'
+ const selected=settings[key]||(solo?'fate':'task')
+ const options={...(!solo?{task:'Aufgabenrad'}:{}),fate:'Schicksalsrad',drink:'Trinkrad · 18+'}
+ const label=solo?'Rad auswählen':'Rad nach dem Spiel'
+ return `<div class="card compact-card"><label class="mwField">${label}
+ ${host?`<select class="mwPick" aria-label="${label}" onchange="Kit.set('${key}',this.value)">${Object.entries(options).map(([v,t])=>`<option value="${v}" ${v===selected?'selected':''}>${t}</option>`).join('')}</select>`:`<strong>${options[selected]}</strong>`}</label>
+ ${selected==='drink'?'<p class="tiny">12 aus 30 Trinkfeldern pro Dreh. Links, rechts und gegenüber gelten aus Sicht der Person am Rad. Alle dürfen passen.</p>':selected==='fate'?`<p class="tiny">Ihr spielt mit den Feldern eures normalen Schicksalsrads.</p>${host?`<button class="mwBtn" onclick="${offline()?'openOfflineFateEditor':'openFateEditor'}()">Rad bearbeiten / mischen</button>`:''}`:'<p class="tiny">Das Rad zieht eine Aufgabe für die Person, die verliert.</p>'}
+ </div>`
+}
 function source(m,s,host=true){
+ const allMix=s.cat==='all18'&&(['mix','tod'].includes(m)||(['never','who','majority','chaos','roulette'].includes(m)&&s.source!=='own'&&!Party.special({mode:m,settings:s})))
+ const body=sourceFields(m,s,host)
+ if(['finger','tabu'].includes(m))return body
+ if(m==='mix')return extras(m,s,host)+body
+ const n=Party.count({settings:s})
+ const options=Party.lengths.map(i=>`<option value="${i}" ${n===i?'selected':''}>${i} Durchgänge</option>`).join('')
+ const info=['never','who','majority'].includes(m)&&s.source!=='auto'?'Alle geben eine Karte ein. Den Rest ziehen wir aus '+(s.source==='both'?'der gewählten Kategorie.':'„16+ · Party“.'):m==='mix'?'Danach wechselt das Spiel automatisch.':'Danach beginnt die nächste Runde.'
+ return `<div class="card compact-card"><span class="eyebrow">PRO RUNDE</span>${host?`<select class="mwPick" aria-label="Durchgänge" onchange="Kit.set('turnCount',Number(this.value))">${options}</select>`:`<p>${n} Durchgänge</p>`}<p class="tiny">${info}</p>${allMix?'<p class="tiny">Alles-Mix · Von harmlos bis intim. Alle 16+ und 18+ Karten des jeweiligen Spiels sind dabei. Nur für Erwachsene.</p>':''}</div>`+extras(m,s,host)+body
+}
+function sourceFields(m,s,host=true){
  const src=s.source||'own',cat=s.cat||'mix'
  const opts=(obj,val)=>Object.entries(obj).map(([id,t])=>`<option value="${id}" ${val===id?'selected':''}>${t}</option>`).join('')
  const modes={own:'Selbst schreiben',auto:'Zufällig ziehen',both:'Eigene + Vorschläge'}
  const stacks=Decks.decks[m]||{}
- const labels={mix:'16+ · Mix',party:['roulette','chaos'].includes(m)?'16+ · Locker':'16+ · Party',flirt:'16+ · Flirt',group:'💞 16+ · Nur Gruppenflirts',hot:'18+ · Hardcore',group18:'🔥 18+ · Nur Gruppenaufgaben'}
+ const labels={all18:'18+ · Alles-Mix',mix:'16+ · Mix',party:['roulette','chaos'].includes(m)?'16+ · Locker':'16+ · Party',flirt:'16+ · Flirt',group:'💞 16+ · Nur Gruppenflirts',hot:['chaos','roulette'].includes(m)?'18+ · Hardcore-Mix':'18+ · Hardcore',solo18:'18+ · Nur Solo-Aufgaben',group18:'🔥 18+ · Nur Gruppenaufgaben'}
  const cats=Object.fromEntries(Object.keys(labels).filter(k=>stacks[k]).map(k=>[k,labels[k]+' · '+stacks[k].length]))
  const isTask=['chaos','roulette'].includes(m)
  const help=`<button class="mwBtn" onclick="Kit.tutorial('${m}',undefined,true)">? So geht’s</button>`
+ const wheel=isTask?wheelChoice(s,host):''
+ if(isTask&&['drink','fate'].includes(s.penaltyWheel))return wheel+help
  if(m==='tod'||m==='mix'){
   const list=s.rotation||Party.modes
   const picker=(label,key,values,value)=>`<label class="mwField">${label}${host?`<select class="mwPick" aria-label="${label}" onchange="Kit.set('${key}',${key==='randomTurn'?"this.value==='yes'":"this.value"})">${opts(values,value)}</select>`:`<strong>${values[value]}</strong>`}</label>`
   const level=s.level||'all'
-  const counts=kind=>{const key=kind+(cat==='hot'?'18':'16');return Decks.decks.tod[key].filter((_,i)=>level==='all'||Decks.tier(key,i)===level).length}
+  const counts=kind=>{const key=Decks.todKey(kind,cat);return Decks.decks.tod[key].filter((_,i)=>level==='all'||Decks.tier(key,i)===level).length}
   return `<div class="card compact-card">
-  ${m==='mix'?`<div class="mwTag">SPIELAUSWAHL · ${list.length} / 6</div><div class="mwGrid">${Party.modes.map(id=>`<button class="mwChip" aria-pressed="${list.includes(id)}" ${!host||list.length===2&&list.includes(id)?'disabled':''} onclick="Kit.set('rotation',${JSON.stringify(list.includes(id)?list.filter(x=>x!==id):[...list,id]).replaceAll('"',"'")})">${list.includes(id)?'✓ ':''}${titles[id]}</button>`).join('')}</div><p class="tiny">Mindestens zwei Spiele. Jedes kommt einmal dran, dann mischen wir neu. Karten werden automatisch gezogen.</p>`:''}
-  ${picker('Altersgruppe','cat',{mix:'16+ · Flirt & Gefühle',hot:'18+ · Intim'},cat==='hot'?'hot':'mix')}
+  ${m==='mix'?`<div class="mwTag">SPIELAUSWAHL · ${list.length} / 8</div><div class="mwGrid">${Party.modes.map(id=>`<button class="mwChip" aria-pressed="${list.includes(id)}" ${!host||list.length===2&&list.includes(id)?'disabled':''} onclick="Kit.set('rotation',${JSON.stringify(list.includes(id)?list.filter(x=>x!==id):[...list,id]).replaceAll('"',"'")})">${list.includes(id)?'✓ ':''}${titles[id]}</button>`).join('')}</div><p class="tiny">Mindestens zwei Spiele. Die Reihenfolge bestimmst du oben. Karten werden automatisch gezogen.</p>`:''}
+  ${picker('Altersgruppe','cat',{mix:'16+ · Flirt & Gefühle',hot:'18+ · Intim',all18:'18+ · Alles-Mix'},['hot','all18'].includes(cat)?cat:'mix')}
   ${m==='tod'||list.includes('tod')?`<div class="mwTag" style="margin-top:16px">WAHRHEIT ODER PFLICHT</div>
-  ${picker('Reihenfolge','randomTurn',{no:'Reihum',yes:'Zufällig · alle einmal'},s.randomTurn?'yes':'no')}
+  ${picker('Reihenfolge','randomTurn',{no:'Reihum',yes:'Zufällig · reihum gemischt'},s.randomTurn?'yes':'no')}
   ${picker('Intensität','level',{all:'Alle Stufen',soft:'Locker',mid:'Persönlich',bold:'Mutig'},level)}
   <p class="tiny">${counts('truth')} Fragen · ${counts('dare')} Aufgaben · Passen jederzeit möglich</p>`:''}
-  ${help}</div>`
+  ${help}</div>${m==='mix'&&list.some(x=>['chaos','roulette'].includes(x))?wheelChoice(s,host):''}`
  }
  if(['tabu','finger'].includes(m))return help
- if(m==='fate')return help+(host?`<button class="mwBtn" onclick="${offline()?'openOfflineFateEditor':'openFateEditor'}()">Rad bearbeiten / mischen</button>`:'')
- return `<div class="card compact-card"><span class="eyebrow">SPIELINHALTE</span>${host?`<select class="mwPick" aria-label="Inhalte" onchange="Kit.set('source',this.value)">${opts(modes,src)}</select>${src==='own'?'':`<select class="mwPick" aria-label="Kategorie" onchange="Kit.set('cat',this.value)">${opts(cats,cat)}</select>`}`:`<p>${modes[src]} · ${src==='own'?'':cats[cat]}</p>`}${src!=='own'&&['hot','group18'].includes(cat)?'<p>Nur für Erwachsene. Alle dürfen passen. Körperkontakt nur nach einem klaren Ja von beiden.</p>':''}${isTask?'<p class="tiny">12 Felder pro Dreh. '+(src==='own'?'Eure Aufgaben werden mit Karten aus „Locker“ ergänzt.':'Freie Felder füllen wir aus der gewählten Kategorie.')+'</p>':''}${help}</div>`
+ if(m==='duel')return help
+ if(m==='fate')return wheelChoice(s,host,true)+help
+ return wheel+`<div class="card compact-card"><span class="eyebrow">SPIELINHALTE</span>${host?`<select class="mwPick" aria-label="Inhalte" onchange="Kit.set('source',this.value)">${opts(modes,src)}</select>${src==='own'?'':`<select class="mwPick" aria-label="Kategorie" onchange="Kit.set('cat',this.value)">${opts(cats,cat)}</select>`}`:`<p>${modes[src]} · ${src==='own'?'':cats[cat]}</p>`}${src!=='own'&&['hot','group18','solo18','all18'].includes(cat)?'<p>Nur für Erwachsene. Alle dürfen passen. Körperkontakt nur nach einem klaren Ja von beiden.</p>':''}${isTask?'<p class="tiny">12 Felder pro Dreh. '+(src==='own'?'Eure Aufgaben werden mit Karten aus „Locker“ ergänzt.':'Freie Felder füllen wir aus der gewählten Kategorie.')+'</p>':''}${help}</div>`
 }
 function set(key,val){
- if(['hot','group18'].includes(val)&&!confirm('Alle sind mindestens 18 und möchten intime Fragen oder Aufgaben?'))val='mix'
+ if(val==='drink'&&!confirm('Trinkrad für Erwachsene auswählen? Alle dürfen jederzeit passen.')){render();return}
+ if(['hot','group18','solo18','all18'].includes(val)&&!confirm('Alle sind mindestens 18 und möchten intime Fragen oder Aufgaben?'))val='mix'
  if(offline()){
  if(key==='source'&&val==='own')S.settings.cat='mix'
  const names=$('#names')?.value;S.settings[key]=val;save();render();if($('#names'))$('#names').value=names
@@ -381,11 +582,11 @@ function todScreen(name,age,card,canPlay,canSkip,action){
  const escape=s=>{const el=document.createElement('span');el.textContent=s;return el.innerHTML}
  const title=card?(card.kind==='truth'?'Wahrheit':'Pflicht'):'Wahrheit oder Pflicht?'
  const settings=offline()?S.settings:state.settings
- const tier=card?Decks.tier(card.kind+(age==='hot'?'18':'16'),Decks.decks.tod[card.kind+(age==='hot'?'18':'16')].indexOf(card.text)):settings.level
+ const tier=card?Decks.tier(Decks.todKey(card.kind,age),Decks.decks.tod[Decks.todKey(card.kind,age)].indexOf(card.text)):settings.level
  const toneLabel=({soft:'Locker',mid:'Persönlich',bold:'Mutig'})[tier]
  const wait=`<p class="sub">${escape(name)} ist dran.</p>`
  return `<div class="card mwTruth">
- <span class="eyebrow">${age==='hot'?'18+':'16+'} · WAHRHEIT ODER PFLICHT</span>
+ <span class="eyebrow">${age==='all18'?'18+ · Alles-Mix':age==='hot'?'18+':'16+'} · WAHRHEIT ODER PFLICHT</span>
  <div class="tiny" style="margin-top:7px">${settings.randomTurn?'Zufallsauswahl':'Reihum'}${toneLabel?' · '+toneLabel:''}</div>
  <div class="mwWho">${escape(name)}</div>
  <h2>${title}</h2>
@@ -420,7 +621,10 @@ style.textContent+=`
 .mwMix span{display:block;color:#d2c2e8;font-weight:400}
 html.mwStill .anim-enter,html.mwStill .card,html.mwStill .vote-row,html.mwStill .btn{animation:none!important;transition:none!important}
 `
-function banner(s){return s.mixing?`<div class="mwMix">🔀 Party-Mix · ${titles[s.mode]}<span>Danach · ${titles[s.upcoming]}</span></div>`:''}
+function banner(s){
+ const e=s.effect,show=!['lobby','setup','ballot','battle','submit','entryHandoff','entry'].includes(s.phase)
+ return (s.mixing&&s.phase!=='ballot'?`<div class="mwMix">🔀 Party-Mix · ${titles[s.mode]}<span>${s.settings.mixStyle==='vote'?'Ihr wählt die Reihenfolge':s.settings.mixStyle==='shuffle'?'Zufällige Einzelzüge':s.upcoming?'Danach · '+titles[s.upcoming]:'Letzter Block'}</span></div>`:'')+(show&&e?`<div class="mwMix" role="status">⚡ ${safe25(e.name)}<span>${e.text} Freiwillig.</span></div>`:'')
+}
 function stats(t,players){
  t=t||{}
  const area=box('Party-Statistik').querySelector('section')
@@ -694,5 +898,5 @@ document.addEventListener('pointerdown',e=>{
 function soundChip(){
  return `<button data-audio class="mwBtn" style="min-height:40px;width:auto;margin:5px" aria-pressed="${on()}" onclick="Kit.toggle()">${on()?'🔊 Ton an':'🔇 Ton aus'}</button>`
 }
-return {soundChip,toggle,mixer,setVolume,pulse,sfx,react,showReact,countdown,burst,buzz,stats,banner,effects,fxControls,fxToggle,todScreen,catalogue,starPayload,open,tutorial,choice,source,set,suggest,pick,wheel,collect,keep}
+return {remember,neverVote,neverResult,battle,ballot,attempt,cast25,editAmount,soundChip,toggle,mixer,setVolume,pulse,sfx,react,showReact,countdown,burst,buzz,stats,banner,effects,fxControls,fxToggle,todScreen,catalogue,starPayload,open,tutorial,choice,source,set,suggest,pick,wheel,collect,keep}
 })()

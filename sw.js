@@ -1,5 +1,5 @@
 // Mitternachtswahl: nur statische Spieloberflächen offline bereithalten.
-const CACHE='mw-static-v2.21.0';
+const CACHE='mw-static-v2.25.0';
 const ASSETS=['/','/offline.html','/finger.html','/tabu.html','/deck.js','/kit.js'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(ASSETS);self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('mw-static-')&&key!==CACHE)await caches.delete(key);await self.clients.claim()})()));

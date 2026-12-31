@@ -1598,8 +1598,9 @@ const levels={
  dare16:[[6,7,9,12,13,16,17,18,19,22,25,32,34],[0,1,4,8,10,11,14,20,24,29,35,38,39]],
  dare18:[[4,10,12,16,21,22,23,24,25,26,28,29,31],[0,1,2,3,5,9,14,15,32,33,37,38,39]]
 }
-function todKey(kind,age){return kind+(age==='all18'?'All':age==='hot'?'18':'16')}
+function todKey(kind,age){if(age==='warm')return kind+'Warm';return kind+(age==='all18'?'All':age==='hot'?'18':'16')}
 function tier(cat,i){
+ if(cat.endsWith('Warm'))return 'soft'
  if(cat.endsWith('All')){
   const kind=cat.slice(0,-3),split=tod[kind+'16'].length
   return i<split?tier(kind+'16',i):tier(kind+'18',i-split)
@@ -1643,6 +1644,672 @@ for(const [cat,values] of Object.entries(tod)){
 // Erst nach der Katalogisierung zusammenführen. So behalten Karten ihre IDs und Altersgruppen.
 for(const mode of ['never','who','majority','chaos','roulette'])decks[mode].all18=pools[mode]
 for(const kind of ['truth','dare'])tod[kind+'All']=tod[kind+'16'].concat(tod[kind+'18'])
+// Separate Einsteigerstapel, bestehende Kartennummern und Favoriten bleiben erhalten.
+const warm={
+ "who": [
+  "Wer würde eher bei einer Wanderung die schönste Abkürzung finden?",
+  "Wer würde eher einen Wochenendtrip nur mit Handgepäck organisieren?",
+  "Wer würde eher aus Resten ein richtig gutes Abendessen kochen?",
+  "Wer würde eher bei einem Pubquiz die entscheidende Antwort wissen?",
+  "Wer würde eher einen Tanzkurs anfangen und bis zum Ende durchziehen?",
+  "Wer würde eher ein Jahr lang jeden Tag ein Foto machen?",
+  "Wer würde eher bei einem Stadtlauf spontan mitmachen?",
+  "Wer würde eher im Urlaub direkt mit Einheimischen ins Gespräch kommen?",
+  "Wer würde eher einen eigenen Podcast aufnehmen?",
+  "Wer würde eher ein Festival bis auf die Minute durchplanen?",
+  "Wer würde eher bei einer Panne ruhig bleiben?",
+  "Wer würde eher eine Überraschungsparty geheim halten?",
+  "Wer würde eher auf einer langen Autofahrt die beste Playlist zusammenstellen?",
+  "Wer würde eher einen alten Schrank selbst restaurieren?",
+  "Wer würde eher bei einer Talentshow überraschend weit kommen?",
+  "Wer würde eher eine neue Sprache nur mit Serien lernen?",
+  "Wer würde eher auf dem Flohmarkt den besten Deal machen?",
+  "Wer würde eher bei einer Bergtour vor allen anderen wach sein?",
+  "Wer würde eher im Park ein spontanes Volleyballspiel starten?",
+  "Wer würde eher für ein Konzert quer durchs Land fahren?",
+  "Wer würde eher einen Kochwettbewerb mit nur fünf Zutaten gewinnen?",
+  "Wer würde eher auf einer Reise den Rückflug umbuchen und länger bleiben?",
+  "Wer würde eher in einer fremden Stadt ohne Navi zurechtkommen?",
+  "Wer würde eher einen Brettspielabend bis zum Frühstück verlängern?",
+  "Wer würde eher ein Tier aus dem Tierheim aufnehmen?",
+  "Wer würde eher ein ganzes Zimmer an einem Wochenende umgestalten?",
+  "Wer würde eher nach einem Probetraining gleich dem Verein beitreten?",
+  "Wer würde eher eine Fahrradtour entlang eines ganzen Flusses machen?",
+  "Wer würde eher bei einem Escape-Room den versteckten Hinweis entdecken?",
+  "Wer würde eher ein fremdes Lied nach zwei Sekunden erkennen?",
+  "Wer würde eher einen Monat ohne soziale Medien auskommen?",
+  "Wer würde eher auf einer Bühne frei vor hundert Leuten sprechen?",
+  "Wer würde eher ein Heimspiel bei jedem Wetter besuchen?",
+  "Wer würde eher im Restaurant etwas bestellen, das noch niemand hier kennt?",
+  "Wer würde eher ein kleines Café am Meer eröffnen?",
+  "Wer würde eher bei einer langen Zugfahrt neue Freunde finden?",
+  "Wer würde eher aus einem Hobby einen Beruf machen?",
+  "Wer würde eher ein Zelt ohne Anleitung aufbauen?",
+  "Wer würde eher beim Training die ganze Gruppe motivieren?",
+  "Wer würde eher eine Kamera überallhin mitnehmen?",
+  "Wer würde eher eine Spendenaktion auf die Beine stellen?",
+  "Wer würde eher ein Instrument nach Gehör spielen lernen?",
+  "Wer würde eher einen eigenen Sport erfinden?",
+  "Wer würde eher mit einem Van durch Europa reisen?",
+  "Wer würde eher sich an den ersten gemeinsamen Abend von uns erinnern?",
+  "Wer würde eher für einen Sonnenaufgang mitten in der Nacht aufstehen?",
+  "Wer würde eher bei einer hitzigen Diskussion einen Kompromiss finden?",
+  "Wer würde eher für uns alle einen richtig guten Teamnamen finden?",
+  "Wer würde eher eine Woche in einer Hütte ohne Empfang verbringen?",
+  "Wer würde eher ein Treffen in zehn Jahren tatsächlich organisieren?"
+ ],
+ "majority": [
+  {
+   "a": "Ein freier Montag",
+   "b": "Ein freier Freitag"
+  },
+  {
+   "a": "Sonnenaufgang am Gipfel",
+   "b": "Sonnenuntergang am Strand"
+  },
+  {
+   "a": "Ein Jahr kostenlos Zug fahren",
+   "b": "Ein Jahr kostenlos auf Konzerte gehen"
+  },
+  {
+   "a": "Einen Marathon schaffen",
+   "b": "Eine eigene Choreografie auf die Bühne bringen"
+  },
+  {
+   "a": "Beim Finale im Stadion sitzen",
+   "b": "Beim Soundcheck deiner Lieblingsband dabei sein"
+  },
+  {
+   "a": "Eine Küche wie im Restaurant",
+   "b": "Ein eigenes kleines Heimkino"
+  },
+  {
+   "a": "Eine Woche ohne Musik",
+   "b": "Eine Woche ohne Serien"
+  },
+  {
+   "a": "Mit Freunden im Zelt übernachten",
+   "b": "Allein im Luxushotel schlafen"
+  },
+  {
+   "a": "Einmal um die Welt segeln",
+   "b": "Mit dem Zug durch ganz Europa fahren"
+  },
+  {
+   "a": "Eine Sportart perfekt beherrschen",
+   "b": "Drei Sprachen fließend sprechen"
+  },
+  {
+   "a": "Jeden Tag eine Stunde mehr Zeit",
+   "b": "Jeden Monat einen zusätzlichen freien Tag"
+  },
+  {
+   "a": "Ein Wochenende in den Bergen",
+   "b": "Ein Wochenende in einer fremden Großstadt"
+  },
+  {
+   "a": "Immer den besten Platz im Zug",
+   "b": "Nie wieder an der Kasse warten"
+  },
+  {
+   "a": "Ein perfektes Frühstück",
+   "b": "Ein perfektes Abendessen"
+  },
+  {
+   "a": "Ein Jahr in der Zukunft verbringen",
+   "b": "Ein Jahr in der Vergangenheit verbringen"
+  },
+  {
+   "a": "Bei einem Quiz antreten",
+   "b": "Bei einer Kochshow antreten"
+  },
+  {
+   "a": "Alle Fotos deiner Reisen behalten",
+   "b": "Alle Nachrichten von deinen Freunden behalten"
+  },
+  {
+   "a": "Ein Konzert mit 100 Gästen",
+   "b": "Ein Festival mit 50.000 Gästen"
+  },
+  {
+   "a": "Niemals mehr den Bus verpassen",
+   "b": "Niemals mehr etwas verlegen"
+  },
+  {
+   "a": "Morgens eine Runde schwimmen",
+   "b": "Abends eine Runde Rad fahren"
+  },
+  {
+   "a": "Die Playlist bestimmen",
+   "b": "Das Essen aussuchen"
+  },
+  {
+   "a": "Eine kleine Wohnung im Zentrum",
+   "b": "Ein großes Haus auf dem Land"
+  },
+  {
+   "a": "Ein eigenes Buch veröffentlichen",
+   "b": "Einen eigenen Kurzfilm drehen"
+  },
+  {
+   "a": "Einmal als Profi auflaufen",
+   "b": "Eine Saison lang ein Team trainieren"
+  },
+  {
+   "a": "Immer zu früh ankommen",
+   "b": "Immer genau auf die Minute kommen"
+  },
+  {
+   "a": "Ein Sommer ohne Eis",
+   "b": "Ein Winter ohne warme Getränke"
+  },
+  {
+   "a": "Jeden Tag ein anderes Gericht",
+   "b": "Immer dein Lieblingsgericht"
+  },
+  {
+   "a": "Ein gemeinsamer Urlaub jedes Jahr",
+   "b": "Ein gemeinsames Abendessen jede Woche"
+  },
+  {
+   "a": "Auf dem Wasser wohnen",
+   "b": "Im Baumhaus wohnen"
+  },
+  {
+   "a": "Einen Tag lang alles kostenlos",
+   "b": "Ein Leben lang überall zehn Prozent Rabatt"
+  },
+  {
+   "a": "Alle Geburtstage auswendig wissen",
+   "b": "Dir jedes Gesicht merken können"
+  },
+  {
+   "a": "Beim Sport immer knapp gewinnen",
+   "b": "Beim Sport jedes Mal etwas Neues lernen"
+  },
+  {
+   "a": "Eine Nacht im Museum",
+   "b": "Eine Nacht im leeren Stadion"
+  },
+  {
+   "a": "Mit Freunden ein Café leiten",
+   "b": "Mit Freunden eine Band gründen"
+  },
+  {
+   "a": "Jeden Abend selbst kochen",
+   "b": "Jeden Abend für alle abspülen"
+  },
+  {
+   "a": "Ein ganzes Jahr Sommer",
+   "b": "Alle vier Jahreszeiten in jedem Monat"
+  },
+  {
+   "a": "Eine Stadt mit dem Rad erkunden",
+   "b": "Eine Stadt zu Fuß erkunden"
+  },
+  {
+   "a": "Jedes Lied sofort mitsingen können",
+   "b": "Jeden Tanz sofort mittanzen können"
+  },
+  {
+   "a": "Einen Tag als Kameramensch",
+   "b": "Einen Tag am Mikrofon"
+  },
+  {
+   "a": "Nie wieder Werbung sehen",
+   "b": "Nie wieder in einer Warteschleife hängen"
+  },
+  {
+   "a": "Drei kurze Reisen",
+   "b": "Eine lange Reise"
+  },
+  {
+   "a": "Eine Medaille im Einzel",
+   "b": "Ein Pokal mit dem Team"
+  },
+  {
+   "a": "Planen, wohin es geht",
+   "b": "Dich bis zur Ankunft überraschen lassen"
+  },
+  {
+   "a": "Ein langer Spieleabend",
+   "b": "Ein langer Spaziergang mit guten Gesprächen"
+  },
+  {
+   "a": "Alles mit den Händen bauen können",
+   "b": "Jedes technische Problem lösen können"
+  },
+  {
+   "a": "Eine eigene Dachterrasse",
+   "b": "Einen Garten mit Feuerstelle"
+  },
+  {
+   "a": "Eine wichtige Entscheidung rückgängig machen",
+   "b": "Eine zukünftige Entscheidung vorher testen"
+  },
+  {
+   "a": "Eine gute Nachricht persönlich erzählen",
+   "b": "Die Reaktion auf Video festhalten"
+  },
+  {
+   "a": "Ein Jahr lang nur Live-Musik",
+   "b": "Ein Jahr lang nur eigene Playlists"
+  },
+  {
+   "a": "Heute noch einen neuen Ort entdecken",
+   "b": "Heute einen alten Lieblingsort besuchen"
+  }
+ ],
+ "never": [
+  "Ich habe noch nie beim Sport eine neue Freundschaft geschlossen.",
+  "Ich habe noch nie einen Sonnenaufgang auf einem Berg gesehen.",
+  "Ich habe noch nie in einem anderen Land Geburtstag gefeiert.",
+  "Ich habe noch nie bei einem Turnier eine Medaille gewonnen.",
+  "Ich habe noch nie ein Möbelstück zweimal aufgebaut, weil ein Teil übrig war.",
+  "Ich habe noch nie bei einem Konzert in der ersten Reihe gestanden.",
+  "Ich habe noch nie aus Versehen den falschen Zug genommen.",
+  "Ich habe noch nie ein Wochenende ganz ohne Handy verbracht.",
+  "Ich habe noch nie an einem Tag zwei verschiedene Länder besucht.",
+  "Ich habe noch nie im Urlaub eine Postkarte an mich selbst geschrieben.",
+  "Ich habe noch nie ein Rezept komplett ohne Mengenangaben nachgekocht.",
+  "Ich habe noch nie beim Wandern den Weg verloren.",
+  "Ich habe noch nie ein Lied auf einem Instrument vorgespielt.",
+  "Ich habe noch nie bei einem Lauf eine Startnummer getragen.",
+  "Ich habe noch nie im Freien unter den Sternen geschlafen.",
+  "Ich habe noch nie einen ganzen Film im Original ohne Untertitel gesehen.",
+  "Ich habe noch nie einen bekannten Menschen zufällig auf der Straße getroffen.",
+  "Ich habe noch nie einen Tag lang ehrenamtlich mitgeholfen.",
+  "Ich habe noch nie bei einem Sportevent die Stimme verloren.",
+  "Ich habe noch nie einer fremden Person spontan den Weg gezeigt und mich dabei geirrt.",
+  "Ich habe noch nie ein Fahrrad selbst geflickt.",
+  "Ich habe noch nie einen Tanz vor Publikum aufgeführt.",
+  "Ich habe noch nie einen Ausflug nur wegen des Essens gemacht.",
+  "Ich habe noch nie beim Einkaufen die einzige wichtige Sache vergessen.",
+  "Ich habe noch nie eine Pflanze aus einem Kern gezogen.",
+  "Ich habe noch nie ein ganzes Buch auf einer Zugfahrt gelesen.",
+  "Ich habe noch nie bei einer Veranstaltung hinter den Kulissen geholfen.",
+  "Ich habe noch nie mit Freunden ein Video in einem einzigen Versuch gedreht.",
+  "Ich habe noch nie einen persönlichen Rekord beim Training aufgestellt.",
+  "Ich habe noch nie jemandem das Schwimmen oder Radfahren beigebracht.",
+  "Ich habe noch nie eine Nacht am Flughafen verbracht.",
+  "Ich habe noch nie ein Trikot mit meinem eigenen Namen getragen.",
+  "Ich habe noch nie ein Essen für mehr als zehn Personen vorbereitet.",
+  "Ich habe noch nie ein Spiel erst nach Mitternacht angefangen.",
+  "Ich habe noch nie jemanden aus der Gruppe zufällig weit weg von zu Hause getroffen.",
+  "Ich habe noch nie mich beim Joggen die Orientierung verloren.",
+  "Ich habe noch nie in einer fremden Sprache nach dem Weg gefragt.",
+  "Ich habe noch nie eine Sportart ausprobiert, deren Regeln ich kaum kannte.",
+  "Ich habe noch nie bei einem Gewinnspiel tatsächlich gewonnen.",
+  "Ich habe noch nie ein Fahrrad im Regen nach Hause geschoben.",
+  "Ich habe noch nie ein Konzertticket am Tag des Konzerts gekauft.",
+  "Ich habe noch nie einen neuen Haarschnitt direkt bereut.",
+  "Ich habe noch nie einen Gegenstand aus zweiter Hand selbst repariert.",
+  "Ich habe noch nie ein Picknick im Regen beendet.",
+  "Ich habe noch nie ein Museum ganz allein besucht.",
+  "Ich habe noch nie für ein Gruppenfoto den Selbstauslöser falsch eingestellt.",
+  "Ich habe noch nie einen Tanzschritt aus einem Video gelernt.",
+  "Ich habe noch nie eine Reise ohne festes Rückfahrdatum begonnen.",
+  "Ich habe noch nie eine Überraschung monatelang vorbereitet.",
+  "Ich habe noch nie eine Tradition im Freundeskreis ins Leben gerufen."
+ ],
+ "truth": [
+  "Welche Kleinigkeit macht einen normalen Abend für dich besonders?",
+  "Welches Lied bringt dich sofort in Urlaubsstimmung?",
+  "Was kannst du besser, als die meisten hier vermuten würden?",
+  "Für welche Sportart würdest du gern einen kostenlosen Kurs bekommen?",
+  "Welche Stadt würdest du uns für 24 Stunden empfehlen?",
+  "Wofür hast du zuletzt zum ersten Mal Mut gebraucht?",
+  "Welcher Geruch erinnert dich an einen richtig guten Tag?",
+  "Was bestellst du in einem neuen Restaurant fast immer?",
+  "Bei welchem Spiel bist du überraschend ehrgeizig?",
+  "Welche Fähigkeit hast du dir selbst beigebracht?",
+  "Was würdest du als Erstes für unsere gemeinsame WG kaufen?",
+  "Was möchtest du dieses Jahr noch zum ersten Mal ausprobieren?",
+  "Welcher Moment hat deinen letzten Urlaub besonders gemacht?",
+  "Wann hast du zuletzt laut über dich selbst gelacht?",
+  "Welche kleine Gewohnheit würdest du gern übernehmen?",
+  "Welchen Beruf würdest du gern einen Tag lang testen?",
+  "Was ist das beste Kompliment, das du für eine Leistung bekommen hast?",
+  "Welche Serie würdest du gern noch einmal zum ersten Mal sehen?",
+  "Was war das beste Schnäppchen deines Lebens?",
+  "Welcher Sport ist beim Zuschauen spannender als beim Mitmachen?",
+  "Welche drei Dinge gehören für dich in einen guten Rucksack?",
+  "Was kannst du anderen besonders gut erklären?",
+  "Welche Tradition aus deiner Familie würdest du gern weiterführen?",
+  "Wofür stehst du freiwillig früh auf?",
+  "Was war dein schönster Moment mit einem Team?",
+  "Welche Entscheidung fiel dir leichter als erwartet?",
+  "Was ist dein zuverlässigster Trick gegen schlechte Laune?",
+  "Welche Aktivität macht dir allein besonders viel Spaß?",
+  "Was ist der beste Rat, den du tatsächlich befolgt hast?",
+  "Womit könnte man dich bei einem Quiz garantiert schlagen?",
+  "Welches Essen bekommst du inzwischen richtig gut hin?",
+  "Worauf achtest du bei einem neuen Freundeskreis zuerst?",
+  "Welche Reise würdest du mit einem zusätzlichen freien Tag verlängern?",
+  "Welchen Ort in deiner Nähe kennen zu wenige Leute?",
+  "Welches Konzert würdest du gern noch einmal erleben?",
+  "Was war das Ungewöhnlichste, das du schon mal gesammelt hast?",
+  "Welche Sache schiebst du immer bis zur letzten Minute auf?",
+  "Wann hat dich ein Mensch positiv überrascht?",
+  "Welche Sportregel würdest du ändern, wenn du könntest?",
+  "Woran merkst du, dass du dich in einer Gruppe wohlfühlst?",
+  "Für welches Hobby würdest du gern mehr Zeit haben?",
+  "Was war dein bisher bestes Geburtstagsgeschenk?",
+  "Welche Erfindung fehlt dir im Alltag?",
+  "Welche Aufgabe übernimmst du gern, wenn alle zusammen verreisen?",
+  "Welchen Spitznamen würdest du dir als Sportprofi geben?",
+  "Was klingt einfach, ist aber richtig schwer, wenn man es probiert?",
+  "Welches Ziel hast du erreicht, obwohl du vorher gezweifelt hast?",
+  "Was würdest du aus einem perfekten Sonntag streichen?",
+  "Welche gemeinsame Aktivität würdest du für diese Runde planen?",
+  "Was möchtest du am Ende des Abends über jemanden hier erfahren haben?"
+ ],
+ "dare": [
+  "Zeig drei langsame Kniebeugen oder hebe im Sitzen dreimal beide Knie abwechselnd an.",
+  "Plank-Duell · Haltet gleichzeitig einen Unterarmstütz, höchstens 15 Sekunden. Wer zuerst absetzt, gratuliert. Beide geschafft? Unentschieden!",
+  "Stell eine Sportart in Zeitlupe dar. Die anderen haben zwei Versuche.",
+  "Hebe beide Fersen zehnmal an, während die Gruppe rückwärts zählt.",
+  "Balance-Duell · Steht bis zu 15 Sekunden auf einem Bein. Wer zuerst den Fuß absetzt, verliert.",
+  "Mach fünf Schulterkreise vorwärts und fünf rückwärts.",
+  "Tippe abwechselnd mit der rechten Hand ans linke Knie und umgekehrt. Schaffst du acht Wechsel?",
+  "Spiegel-Duell · Eine Person macht fünf Armbewegungen vor, die andere spiegelt sie. Wechselt. Wer schafft mehr richtige Bewegungen?",
+  "Mach im Sitzen zehn Sekunden lang die Beinbewegung beim Radfahren nach.",
+  "Stell den Zieleinlauf eines knappen Rennens in Zeitlupe dar.",
+  "Kniehebelauf · Wer schafft in zehn Sekunden mehr abwechselnde Knieheber am Platz? Das geht auch im Sitzen.",
+  "Spiele einen Sportkommentator, der das Öffnen einer Tür zum Finale erklärt.",
+  "Erkläre dein Lieblingshobby, ohne seinen Namen zu nennen.",
+  "Verkaufe der Gruppe einen Gegenstand im Raum in genau zwei Sätzen.",
+  "Pantomime-Sprint · Zeigt je drei Sportarten. Wessen drei errät die Gruppe schneller? Zu zweit ratet ihr gegenseitig.",
+  "Erfinde einen kurzen Mannschaftsruf und bring ihn allen bei.",
+  "Zeig mit beiden Händen gleichzeitig zwei verschiedene Zahlen und tausche sie fünfmal.",
+  "Erzähle in drei Sätzen von einem Ausflug. Einer davon ist erfunden.",
+  "Takt-Duell · Klatscht abwechselnd immer eine Silbe eurer Namen. Wer zuerst aus dem Takt kommt, verliert.",
+  "Gib deinem heutigen Tag eine Schlagzeile und lies sie wie in den Nachrichten vor.",
+  "Nenne in zehn Sekunden vier Sportarten ohne Ball.",
+  "Buchstabiere den Vornamen einer Person hier rückwärts.",
+  "Finde drei Wörter, die mit dem letzten Buchstaben deines Namens anfangen.",
+  "Nenne vier Dinge, die in eine Sporttasche passen und mit verschiedenen Buchstaben beginnen.",
+  "Sprich einen Satz, in dem alle Wörter mit demselben Buchstaben beginnen.",
+  "Zähle von 30 in Dreierschritten rückwärts und klatsche bei jeder zweiten Zahl.",
+  "Nenne fünf Städte und lass dabei die Buchstaben A und B als Anfang weg.",
+  "Finde zwei Reime auf „Nacht“ und mach daraus einen Zweizeiler.",
+  "Sage die Monate von Dezember bis Juli rückwärts auf.",
+  "Beschreibe dein letztes Wochenende in genau fünf Wörtern.",
+  "Starte eine Geschichte. Jede Person ergänzt einen Satz, bis ihr wieder bei dir seid.",
+  "Stimme mit einer Person ohne Absprache gleichzeitig für Berge oder Meer ab.",
+  "Lass dir ein Wort geben und baue es in einen spontanen Toast ein.",
+  "Erfinde mit der Person links von dir einen Gruß ohne Berührung.",
+  "Bitte jemanden um drei Begriffe und verbinde sie zu einer Reisegeschichte.",
+  "Führe eine imaginäre Siegerehrung für eine kleine Leistung von heute durch.",
+  "Nenne eine Stärke der Person rechts von dir und gib ein Beispiel.",
+  "Finde mit der Gruppe in 20 Sekunden etwas, das ihr alle gern esst.",
+  "Zeichne mit dem Finger eine Sehenswürdigkeit in die Luft. Die Gruppe rät.",
+  "Gib jemandem einen erfundenen Sporttitel und begründe ihn freundlich.",
+  "Sprich zehn Sekunden lang über den heutigen Abend, ohne „ich“ zu sagen.",
+  "Zeig mit deinem Gesicht drei Gefühle. Die anderen nennen sie in Reihenfolge.",
+  "Beschreibe ein Lied mit drei Hinweisen, ohne Text oder Melodie zu benutzen.",
+  "Erkläre mit Gesten, wie man ein Zelt aufbaut.",
+  "Stell eine typische Bewegung aus deinem Alltag rückwärts dar.",
+  "Wähle zwei Gegenstände im Raum und erfinde daraus eine neue Sportart.",
+  "Improvisiere eine zehnsekündige Werbung für die Stadt, in der ihr seid.",
+  "Sag denselben kurzen Satz einmal begeistert und einmal komplett gelangweilt.",
+  "Denke dir eine Frage aus, bei der möglichst alle dieselbe Antwort geben.",
+  "Schlage der Gruppe eine gemeinsame Unternehmung für unter zehn Euro vor."
+ ],
+ "chaos": [
+  "Marschiere zehn Sekunden auf der Stelle oder tippe im Sitzen mit den Füßen im Takt.",
+  "Plank auf Zeit · Versucht im Unterarmstütz genau zehn Sekunden zu treffen. Eine Person nach der anderen, die andere stoppt. Wer ist näher dran?",
+  "Zeige drei langsame Paddelzüge wie in einem Kanu.",
+  "Mache acht Schritte auf der Stelle, jeden zweiten in Zeitlupe.",
+  "Schattenboxen · Zählt eure lockeren Luftschläge in zehn Sekunden. Wer schafft mehr? Bleibt mit Abstand nebeneinander.",
+  "Zeig die Armbewegungen von drei Schwimmstilen.",
+  "Spiele zehn Sekunden lang ein imaginäres Schlagzeug.",
+  "Taktgefühl · Wer trifft in zehn Sekunden möglichst genau zehn Knieklopfer? Zählt beim Gegenüber mit.",
+  "Halte zehn Sekunden lang eine Siegerpose, während alle laut zählen.",
+  "Zeige einen Basketballwurf mit der Hand, die du sonst nicht benutzt.",
+  "Beinarbeit · Tippt abwechselnd mit den Füßen nach vorn. Wer schafft in 15 Sekunden mehr Wechsel im Sitzen?",
+  "Nenne in acht Sekunden drei Dinge, für die man einen Timer braucht.",
+  "Klatsche zehnmal möglichst gleichmäßig. Die Gruppe steigt ab Schlag fünf ein.",
+  "Nenne drei Dinge, die man in einer Minute erledigen kann.",
+  "Zeitlupe · Wer kann eine einzige Armbewegung näher an sieben Sekunden ausführen? Stoppt euch gegenseitig.",
+  "Finde vier Wörter, die mit „Zeit“ anfangen.",
+  "Sage deinen Namen so langsam, dass er ungefähr fünf Sekunden dauert.",
+  "Zeige nur mit den Händen eine Uhrzeit. Die anderen raten.",
+  "Stoppuhr · Marschiert nacheinander zehn Schritte am Platz. Wer kommt dabei näher an zwölf Sekunden?",
+  "Erkläre jemandem in zehn Sekunden, warum dein Lieblingsort einen Besuch wert ist.",
+  "Alle tippen einen Takt auf die Knie. Du gibst zwei Tempowechsel vor.",
+  "Versucht, ohne Absprache gleichzeitig einmal zu klatschen. Ihr habt drei Versuche.",
+  "Spiele eine Bewegung vor. Die Person neben dir macht sie doppelt so langsam nach.",
+  "Alle zeigen auf drei einen Sport mit den Händen. Findet zwei ähnliche Bewegungen.",
+  "Beginne eine Wortkette mit „Abend“. Jede Person hängt ein passendes Wort an.",
+  "Lasst eine La-Ola-Welle mit den Armen einmal durch die Gruppe laufen.",
+  "Wählt ohne Worte jemanden aus, der den nächsten gemeinsamen Countdown beginnt.",
+  "Sag ein Wort. Die anderen antworten gleichzeitig mit ihrem ersten Gedanken dazu.",
+  "Erfindet zusammen einen Reisetipp, wobei jeder nur zwei Wörter sagen darf.",
+  "Startet mit einem leisen Klopfen und werdet zusammen zehn Sekunden lang lauter.",
+  "Stell pantomimisch dar, wie du gerade noch einen Bus erwischst.",
+  "Erzähle von deinem hektischsten Morgen in einem Satz.",
+  "Nenne einen Moment, in dem die Zeit für dich stillstand.",
+  "Erfinde einen Namen für eine App, die dir jeden Tag zehn Minuten spart.",
+  "Was würdest du mit einer zusätzlichen Stunde heute Abend anfangen?",
+  "Zeig in drei Standbildern den Ablauf eines perfekten Tages.",
+  "Erzähle die Handlung eines bekannten Films in höchstens zehn Sekunden.",
+  "Nenne drei Gründe, warum du zu einer Verabredung pünktlich kommst.",
+  "Beschreibe deinen Morgen mit drei Geräuschen.",
+  "Sag einen Satz zuerst im Schneckentempo und dann so schnell wie möglich.",
+  "Zeig eine Sportbewegung. Die anderen rufen abwechselnd „schnell“ oder „langsam“.",
+  "Macht zu zweit fünf synchrone Handbewegungen, ohne euch zu berühren.",
+  "Beginne bei eins. Zählt gemeinsam bis acht, ohne dass zwei gleichzeitig sprechen.",
+  "Sage einen Wochentag. Die nächste Person nennt den übernächsten. Macht fünf Wechsel.",
+  "Führt ein Gespräch aus genau vier Fragen, ohne eine davon zu beantworten.",
+  "Erfinde einen Startschuss aus zwei Geräuschen. Alle machen ihn einmal nach.",
+  "Stellt mit den Händen gemeinsam einen Countdown von fünf bis null dar.",
+  "Wählt einen Gegenstand. Beschreibt ihn reihum, bis fünf verschiedene Merkmale genannt sind.",
+  "Klatsche zweimal, dann tippe dreimal auf die Knie. Alle wiederholen die Folge rückwärts.",
+  "Schätze, wie viele Minuten ihr schon zusammensitzt. Vergleicht eure Tipps."
+ ],
+ "roulette": [
+  "Zeig drei Bewegungen, mit denen man sich vor einem Spiel aufwärmen kann.",
+  "Plank-Poker · Sagt vorher fünf, zehn oder 15 Sekunden an. Wer die längere angesagte Zeit im Plank schafft, gewinnt. Spätestens nach 15 Sekunden ist Schluss.",
+  "Mach mit den Armen fünf gleichmäßige Ruderzüge.",
+  "Halte die Handflächen fünf Sekunden locker gegeneinander und löse sie wieder.",
+  "Treffsicherheit · Wer trifft mit dem Finger bei geschlossenen Augen öfter die eigene Nasenspitze? Fünf Versuche.",
+  "Mach fünfmal eine Faust und spreize danach die Finger möglichst weit.",
+  "Wirf dreimal eine imaginäre Frisbee mit wechselnder Hand.",
+  "Handwechsel · Tippt abwechselnd auf das gegenüberliegende Knie. Wer schafft in zehn Sekunden mehr saubere Treffer?",
+  "Wippe achtmal von den Fersen auf die Zehen. Das geht auch im Sitzen.",
+  "Boxe langsam die Zahlen eins bis fünf in die Luft.",
+  "Waden-Duell · Hebt und senkt die Fersen im Sitzen. Wer kommt in zehn Sekunden näher an zwölf Wiederholungen?",
+  "Was war der glücklichste Zufall in deiner letzten Woche?",
+  "Erzähl von einer Entscheidung, bei der du auf dein Bauchgefühl gehört hast.",
+  "Welches kleine Risiko hat sich für dich richtig gelohnt?",
+  "Fingerfolge · Daumen trifft Zeigefinger, Ringfinger, Mittelfinger, kleinen Finger. Wer schafft drei fehlerfreie Folgen zuerst?",
+  "Nenne eine Sache, die du lieber dem Zufall überlässt.",
+  "Erfinde einen witzigen Aberglauben für diese Spielrunde.",
+  "Welchen Gegenstand würdest du als Glücksbringer mitnehmen?",
+  "Zahlen-Duell · Zeigt mit einer Hand eine Zahl. Die andere Person ergänzt auf fünf. Wechselt nach fünf Versuchen. Wer hat mehr richtige Antworten?",
+  "Nenne einen Ort, an dem du gern einmal zufällig landen würdest.",
+  "Jemand versteckt einen kleinen Gegenstand in einer Faust. Rate, in welcher Hand er ist.",
+  "Schätze die Zahl der sichtbaren Schuhe. Zählt anschließend gemeinsam nach.",
+  "Zeige auf drei eine Zahl von eins bis fünf. Wer hat die gleiche gewählt?",
+  "Lass dir zwei Buchstaben geben und finde ein Wort, das beide enthält.",
+  "Wähle Kopf oder Zahl. Jemand entscheidet vorher heimlich, was gewinnt.",
+  "Nenne vier Begriffe, die man mit einer Reise verbindet, ohne Verkehrsmittel zu nennen.",
+  "Finde drei Dinge im Raum, die zusammen in einen Schuhkarton passen würden.",
+  "Schätze, wie viele Schritte es von deinem Platz zur Tür sind.",
+  "Rate, welches Lieblingsessen die Person links von dir hat. Sie löst auf.",
+  "Rate, ob die Person rechts von dir lieber früh oder spät trainiert.",
+  "Alle nennen reihum eine Farbe, bis ihr sechs verschiedene gesammelt habt.",
+  "Bildet zu zweit mit den Händen ein Dach, ohne euch zu berühren.",
+  "Führt eine kurze Pressekonferenz. Du bist Trainer, die anderen stellen zwei Fragen.",
+  "Erfindet als Gruppe eine Sportmannschaft mit Name, Stadt und Vereinsfarben.",
+  "Bestimmt durch gleichzeitiges Zeigen, wer am besten einen Ausflug planen könnte.",
+  "Legt gemeinsam drei Regeln für einen perfekten freien Sonntag fest.",
+  "Jede Person nennt einen Ort. Du verbindest alle zu einer Reiseroute.",
+  "Baut einen Satz, in dem jeder ein Wort ergänzt und du das letzte Wort sagst.",
+  "Alle wählen still eine Lieblingsjahreszeit. Du tippst, welche am häufigsten vorkommt.",
+  "Ihr habt 15 Sekunden, um euch auf einen Film für heute Abend zu einigen.",
+  "Spiele einen Münzwurf in Zeitlupe mit dramatischem Gesichtsausdruck.",
+  "Gib einer alltäglichen Entscheidung den Ton einer großen Finalansage.",
+  "Beschreibe dein Lieblingsspiel, ohne seinen Namen oder „gewinnen“ zu sagen.",
+  "Mach den Anfang einer Welle nur mit den Fingern. Die anderen führen sie fort.",
+  "Zeichne mit dem Ellenbogen eine Zahl in die Luft. Die Gruppe rät.",
+  "Erkläre in zwei Sätzen eine erfundene Disziplin für die nächsten Sommerspiele.",
+  "Nenne drei Sportgeräte, die nicht rund sind.",
+  "Finde einen Gegenstand, den man für zwei völlig unterschiedliche Spiele verwenden könnte.",
+  "Tu so, als hättest du gerade bei einer Verlosung einen sehr seltsamen Preis gewonnen.",
+  "Nenne drei Dinge, die diesen Abend für dich zu einem Volltreffer machen würden."
+ ],
+ "fate": [
+  "Du suchst den nächsten Song aus.",
+  "Plank-Finale · Haltet einen Plank bis zu zwölf Sekunden. Wer zuerst pausiert, verliert. Sind nach zwölf Sekunden beide dabei, gewinnt ihr gemeinsam.",
+  "Nenne zwei Dinge, die dich sofort zum Lachen bringen.",
+  "Bestimme einen gemeinsamen Teamnamen für heute.",
+  "Statuen-Duell · Nehmt eine Sportpose ein. Wer sich zuerst bewegt, verliert. Nach 15 Sekunden gilt Gleichstand.",
+  "Erfinde einen Slogan für euren Freundeskreis.",
+  "Stell eine Frage, die alle mit einem Wort beantworten können.",
+  "Armkreise · Zählt zehn Sekunden lang kleine Armkreise. Wer schafft mehr gleichmäßige Kreise?",
+  "Empfiehl der Runde ein bisher unterschätztes Hobby.",
+  "Küre den gemütlichsten Platz im Raum und begründe deine Wahl.",
+  "Koordination · Eine Hand kreist, die andere tippt auf das Knie. Wer hält beides länger durch? Nach 15 Sekunden ist Schluss.",
+  "Zeig drei imaginäre Tennisaufschläge im Sitzen.",
+  "Tippe mit jedem Finger einmal den Daumen an, dann rückwärts.",
+  "Führe die Hände langsam über den Kopf und wieder herunter.",
+  "Volley-Duell · Spielt einen imaginären Ball und nennt dabei abwechselnd eine Sportart. Wer zuerst eine wiederholt, verliert.",
+  "Spiele fünf Sekunden lang Luftgitarre.",
+  "Zeige einen entspannten Tanzschritt, den alle mitmachen können.",
+  "Mach fünf Bewegungen wie beim Skilanglauf.",
+  "Rhythmuswechsel · Klatscht zweimal und tippt dreimal auf die Knie. Wer schafft vier Folgen zuerst ohne Fehler?",
+  "Alle heben die Hände wie beim Zieleinlauf.",
+  "Links beginnt eine Kette aus fünf Tiernamen.",
+  "Rechts nennt ein Land, du nennst ein typisches Essen dazu.",
+  "Stimmt ab, welches Lied alle kennen.",
+  "Jeder sagt eine Sache, die heute gut gelaufen ist.",
+  "Gebt ein Klatschen einmal nach links und einmal nach rechts weiter.",
+  "Zählt gemeinsam fünf Freizeitideen auf, die nichts kosten.",
+  "Sucht eine Gemeinsamkeit, die man euch nicht ansieht.",
+  "Findet zusammen vier Gerichte mit Kartoffeln.",
+  "Alle nennen eine Kleinigkeit, auf die sie sich morgen freuen.",
+  "Bildet ein Orchester aus drei verschiedenen Klopfgeräuschen.",
+  "Nenne fünf Dinge, die ins Handgepäck gehören.",
+  "Sage einen Satz mit genau sieben Wörtern.",
+  "Finde drei Wörter, die auf „Ball“ enden.",
+  "Nenne vier Dinge, die draußen besser sind als drinnen.",
+  "Beschreibe einen Beruf mit zwei Handbewegungen.",
+  "Zeige mit beiden Händen gleichzeitig je eine geometrische Form.",
+  "Erfinde ein neues Wort für Montagmorgen.",
+  "Nenne drei Länder mit demselben Anfangsbuchstaben.",
+  "Gib einem Gegenstand hier einen neuen Verwendungszweck.",
+  "Beschreibe dein Traumhaus in drei Stichworten.",
+  "Mach das Geräusch deines Lieblingssports nach.",
+  "Verwandle eine Einkaufsliste in eine kurze Siegesrede.",
+  "Stell den ersten Schritt auf dem Mond nach.",
+  "Sag etwas Nettes über die ganze Gruppe.",
+  "Gib den Titel deiner erfundenen Biografie bekannt.",
+  "Stell eine Person vor, als würde sie gleich ins Stadion einlaufen.",
+  "Lass die Runde dein Lieblingsgetränk mit zwei Fragen erraten.",
+  "Erzähle eine Mini-Geschichte, die mit „Zum Glück“ beginnt.",
+  "Bestimme ein Wort, zu dem alle eine passende Geste zeigen.",
+  "Erfindet einen Abschlussgruß für euren nächsten gemeinsamen Abend."
+ ],
+ "duel": [
+  "Gratuliere deinem Gegenüber wie bei einer großen Preisverleihung.",
+  "Finde einen passenden Spitznamen für euer Zweierteam.",
+  "Mach deinem Gegenüber ein Kompliment zum Duell.",
+  "Plank-Revanche · Wer hält den Unterarmstütz länger? Nach 15 Sekunden ist Schluss und ihr habt beide gewonnen.",
+  "Sag in drei Worten, wie sich das Duell angefühlt hat.",
+  "Fuß-Tipp-Duell · Tippt im Sitzen abwechselnd mit der Fußspitze und der Ferse auf. Wer schafft in zehn Sekunden mehr Wechsel?",
+  "Schlage eine Sportart für eure Revanche vor.",
+  "Denke dir einen Pokal aus einem Gegenstand im Raum aus.",
+  "Reaktionsduell · Zeigt abwechselnd links oder rechts. Das Gegenüber bewegt den Arm auf derselben Raumseite. Wer liegt bei fünf Versuchen öfter richtig?",
+  "Nenne eine Stärke, die ihr als Team gut kombinieren könntet.",
+  "Hebt gleichzeitig dreimal die Arme, ohne ein Startsignal zu geben.",
+  "Spiegelt zehn Sekunden lang die Handbewegungen des anderen.",
+  "Zeigt auf drei dieselbe Sportart, ohne vorher darüber zu reden.",
+  "Klatscht abwechselnd, bis ihr zusammen zwölf Schläge geschafft habt.",
+  "Mach vier kurze Bewegungen vor, dein Gegenüber wiederholt sie.",
+  "Tippt zu zweit im gleichen Takt mit den Fußspitzen auf den Boden.",
+  "Zeigt mit euren Fingern zusammen genau sieben, ohne euch abzusprechen.",
+  "Luftseilspringen · Kreist im Sitzen mit den Handgelenken wie beim Seilspringen. Wer kommt in zehn Sekunden näher an 15 Kreise heran?",
+  "Erfindet einen kontaktlosen Handschlag mit drei Bewegungen.",
+  "Macht gemeinsam fünf lockere Ruderzüge wie in einem Boot.",
+  "Nenne drei Möglichkeiten, nach einem Wettkampf abzuschalten.",
+  "Welche Sportlerin oder welchen Sportler würdest du gern interviewen?",
+  "Welche Disziplin fehlt deiner Meinung nach bei einem Sportfest?",
+  "Bei welcher Sache würdest du im Team stärker sein als allein?",
+  "Welche Fähigkeit deines Gegenübers würdest du gern für einen Tag übernehmen?",
+  "Was war das spannendste Finale, das du je gesehen hast?",
+  "Welche Sportart würdest du gern mit dieser Gruppe ausprobieren?",
+  "Wie sieht für dich ein fairer Wettkampf aus?",
+  "Hand-Sprint · Tippt die Finger der Reihe nach an den Daumen und wieder zurück. Wer schafft fünf Durchgänge zuerst?",
+  "Was würdest du als Erstes tun, wenn du einen Pokal gewinnst?",
+  "Findet abwechselnd sechs Wörter, die mit S beginnen.",
+  "Nennt vier Sportarten, bei denen man einen Helm trägt.",
+  "Zählt zu zweit von 15 rückwärts. Wechselt euch bei jeder Zahl ab.",
+  "Stellt mit euren Armen die ersten zwei Buchstaben eures Teamnamens dar.",
+  "Erfindet einen Dialog, in dem jeder Satz nur drei Wörter hat.",
+  "Vervollständige den Satz deines Gegenübers mit einer überraschenden Wendung.",
+  "Ihr plant ein Picknick. Nennt abwechselnd fünf Dinge, die ihr mitbringt.",
+  "Sucht einen Ort, an den ihr beide gern reisen würdet.",
+  "Sagt gleichzeitig eine Farbe. Bei unterschiedlichen Farben mischt sie in Gedanken.",
+  "Findet drei Hobbys, die ihr beide noch nie ausprobiert habt.",
+  "Gib einen fünfsekündigen Kommentar zu einem imaginären Elfmeterschießen.",
+  "Zeige deinen konzentriertesten Gesichtsausdruck für ein Mannschaftsfoto.",
+  "Stelle das Aufwärmen eines Torwarts nur mit den Händen dar.",
+  "Schritt-Duell · Geht nacheinander 15 Sekunden am Platz. Wer kommt ohne Mitzählen näher an 20 Schritte? Das Gegenüber zählt.",
+  "Mache vier lockere Schläge wie beim Tischtennis.",
+  "Erkläre eine deiner Bewegungen so, als wärst du im Sportfernsehen.",
+  "Zeige drei verschiedene Arten, einen imaginären Ball zu fangen.",
+  "Stelle den Moment nach, in dem du einen Rekord auf der Anzeigetafel entdeckst.",
+  "Erfinde eine Fanparole mit dem Vornamen deines Gegenübers.",
+  "Schließt das Duell mit einer gemeinsamen Verbeugung ab."
+ ]
+}
+const sportCards=new Set([
+ "Plank-Duell · Haltet gleichzeitig einen Unterarmstütz, höchstens 15 Sekunden. Wer zuerst absetzt, gratuliert. Beide geschafft? Unentschieden!",
+ "Balance-Duell · Steht bis zu 15 Sekunden auf einem Bein. Wer zuerst den Fuß absetzt, verliert.",
+ "Spiegel-Duell · Eine Person macht fünf Armbewegungen vor, die andere spiegelt sie. Wechselt. Wer schafft mehr richtige Bewegungen?",
+ "Kniehebelauf · Wer schafft in zehn Sekunden mehr abwechselnde Knieheber am Platz? Das geht auch im Sitzen.",
+ "Pantomime-Sprint · Zeigt je drei Sportarten. Wessen drei errät die Gruppe schneller? Zu zweit ratet ihr gegenseitig.",
+ "Takt-Duell · Klatscht abwechselnd immer eine Silbe eurer Namen. Wer zuerst aus dem Takt kommt, verliert.",
+ "Plank auf Zeit · Versucht im Unterarmstütz genau zehn Sekunden zu treffen. Eine Person nach der anderen, die andere stoppt. Wer ist näher dran?",
+ "Schattenboxen · Zählt eure lockeren Luftschläge in zehn Sekunden. Wer schafft mehr? Bleibt mit Abstand nebeneinander.",
+ "Taktgefühl · Wer trifft in zehn Sekunden möglichst genau zehn Knieklopfer? Zählt beim Gegenüber mit.",
+ "Beinarbeit · Tippt abwechselnd mit den Füßen nach vorn. Wer schafft in 15 Sekunden mehr Wechsel im Sitzen?",
+ "Zeitlupe · Wer kann eine einzige Armbewegung näher an sieben Sekunden ausführen? Stoppt euch gegenseitig.",
+ "Stoppuhr · Marschiert nacheinander zehn Schritte am Platz. Wer kommt dabei näher an zwölf Sekunden?",
+ "Plank-Poker · Sagt vorher fünf, zehn oder 15 Sekunden an. Wer die längere angesagte Zeit im Plank schafft, gewinnt. Spätestens nach 15 Sekunden ist Schluss.",
+ "Treffsicherheit · Wer trifft mit dem Finger bei geschlossenen Augen öfter die eigene Nasenspitze? Fünf Versuche.",
+ "Handwechsel · Tippt abwechselnd auf das gegenüberliegende Knie. Wer schafft in zehn Sekunden mehr saubere Treffer?",
+ "Waden-Duell · Hebt und senkt die Fersen im Sitzen. Wer kommt in zehn Sekunden näher an zwölf Wiederholungen?",
+ "Fingerfolge · Daumen trifft Zeigefinger, Ringfinger, Mittelfinger, kleinen Finger. Wer schafft drei fehlerfreie Folgen zuerst?",
+ "Zahlen-Duell · Zeigt mit einer Hand eine Zahl. Die andere Person ergänzt auf fünf. Wechselt nach fünf Versuchen. Wer hat mehr richtige Antworten?",
+ "Plank-Finale · Haltet einen Plank bis zu zwölf Sekunden. Wer zuerst pausiert, verliert. Sind nach zwölf Sekunden beide dabei, gewinnt ihr gemeinsam.",
+ "Statuen-Duell · Nehmt eine Sportpose ein. Wer sich zuerst bewegt, verliert. Nach 15 Sekunden gilt Gleichstand.",
+ "Armkreise · Zählt zehn Sekunden lang kleine Armkreise. Wer schafft mehr gleichmäßige Kreise?",
+ "Koordination · Eine Hand kreist, die andere tippt auf das Knie. Wer hält beides länger durch? Nach 15 Sekunden ist Schluss.",
+ "Volley-Duell · Spielt einen imaginären Ball und nennt dabei abwechselnd eine Sportart. Wer zuerst eine wiederholt, verliert.",
+ "Rhythmuswechsel · Klatscht zweimal und tippt dreimal auf die Knie. Wer schafft vier Folgen zuerst ohne Fehler?",
+ "Plank-Revanche · Wer hält den Unterarmstütz länger? Nach 15 Sekunden ist Schluss und ihr habt beide gewonnen.",
+ "Fuß-Tipp-Duell · Tippt im Sitzen abwechselnd mit der Fußspitze und der Ferse auf. Wer schafft in zehn Sekunden mehr Wechsel?",
+ "Reaktionsduell · Zeigt abwechselnd links oder rechts. Das Gegenüber bewegt den Arm auf derselben Raumseite. Wer liegt bei fünf Versuchen öfter richtig?",
+ "Luftseilspringen · Kreist im Sitzen mit den Handgelenken wie beim Seilspringen. Wer kommt in zehn Sekunden näher an 15 Kreise heran?",
+ "Hand-Sprint · Tippt die Finger der Reihe nach an den Daumen und wieder zurück. Wer schafft fünf Durchgänge zuerst?",
+ "Schritt-Duell · Geht nacheinander 15 Sekunden am Platz. Wer kommt ohne Mitzählen näher an 20 Schritte? Das Gegenüber zählt."
+])
+decks.roulette={...shared}
+decks.duel={}
+for(const [m,values] of Object.entries(warm)){
+ const isTod=['truth','dare'].includes(m)
+ if(isTod)tod[m+'Warm']=values
+ else decks[m].warm=values
+ values.forEach((value,i)=>{
+  const text=m==='majority'?'A · '+value.a+'\nB · '+value.b:value
+  const id='intro26-'+m+'-'+i
+  known.add(id);byCard.set(value,id)
+  catalog.push({mode:isTod?'tod':m,tod:isTod,id,text,age:'16',tags:['warm',...(isTod?[m]:[]),...(sportCards.has(value)?['sport']:[])]})
+ })
+}
 function preferences(raw){
  const ids=new Set(Array.isArray(raw?.ids)?raw.ids.slice(0,catalog.length).filter(x=>known.has(x)):[])
  const recent=new Map()
@@ -1655,7 +2322,7 @@ function localPrefs(){return globalThis.Decks?.local?.()}
 function draw(m,cat,n,bag,pref=localPrefs(),level){
  const d=decks[m]
  let subset=Object.hasOwn(d,cat)?d[cat]:d.mix
- const filtered=m==='tod'&&['soft','mid','bold'].includes(level)
+ const filtered=m==='tod'&&!cat.endsWith('Warm')&&['soft','mid','bold'].includes(level)
  if(filtered)subset=subset.filter((_,i)=>tier(cat,i)===level)
  if(!Number.isInteger(n)||n<0||n>subset.length)throw RangeError('Ungültige Kartenanzahl')
  // Weighted sampling without replacement inside each draw.
@@ -1714,7 +2381,7 @@ function wheel(items,mode,settings={},used=[],bag={},pref=localPrefs()){
 function fateSet(items,pref=localPrefs()){
  return items.length>=10?items:wheel(items,'fate',{},[],{},pref)
 }
-globalThis.Decks={todKey,tier,draw,pools,wheel,fateSet,decks,catalog,preferences,todPick}
+globalThis.Decks={sportCards,todKey,tier,draw,pools,wheel,fateSet,decks,catalog,preferences,todPick}
 })()
 
 globalThis.Party={
@@ -1735,9 +2402,16 @@ globalThis.Party={
   const extra=Decks.draw(game.mode,cat,this.count(game),game.bag??={},pref).filter(x=>!seen.has(key(x)))
   return entries.concat(extra.slice(0,missing))
  },
- special(game){return ['chaos','roulette'].includes(game.mode)&&['fate','drink'].includes(game.settings.penaltyWheel)},
- drinking(game){return (game.mode==='fate'?game.settings.singleWheel:game.settings.penaltyWheel)==='drink'},
- wheelName(game){return this.drinking(game)?'Trinkrad':'Schicksalsrad'},
+ match(text,id,people){
+  if(!Decks.sportCards.has(text))return null
+  const player=people.find(p=>p.id===id)
+  const other=this.order(people.filter(p=>p.id!==id))[0]
+  return player&&other?[player.name,other.name]:[]
+ },
+ warmWheel(game){return game.settings.cat==='warm'||game.mode==='fate'&&game.settings.singleWheel==='warm'},
+ special(game){if(game.settings.cat==='warm')return false;return ['chaos','roulette'].includes(game.mode)&&['fate','drink'].includes(game.settings.penaltyWheel)},
+ drinking(game){if(this.warmWheel(game))return false;return (game.mode==='fate'?game.settings.singleWheel:game.settings.penaltyWheel)==='drink'},
+ wheelName(game){if(this.warmWheel(game))return 'Einsteigerrad';return this.drinking(game)?'Trinkrad':'Schicksalsrad'},
  modes:['who','majority','never','tod','roulette','chaos','fate','duel'],
  order(list,previous){
   const a=[...list]
@@ -1815,7 +2489,10 @@ Object.assign(Party,{
   const side=v=>people.filter(p=>values.get(p.id)===v)
   const result={skip:people.length-side('A').length-side('B').length}
   for(const key of ['A','B'])result[key]={n:side(key).length,names:g.settings.anonymous?[]:side(key).map(p=>p.name)}
-  if(result.A.n&&g.settings.neverTask)result.task=Decks.draw('chaos',g.settings.cat||'mix',1,g.bag??={},g.starPrefs)[0]
+  if(result.A.n&&(g.settings.neverTask||g.settings.cat==='warm')){
+    const warm=g.settings.cat==='warm'
+    result.task=Decks.draw('chaos',g.settings.cat||'mix',warm?7:1,g.bag??={},g.starPrefs).find(t=>!Decks.sportCards.has(t))
+  }
   return result
  },
  duel(g,people){
@@ -1842,8 +2519,9 @@ Object.assign(Party,{
    if(!d.tie){
     d.loser=d.pair[(['click','sign','memory'].includes(d.kind)?a<b:a>b)?0:1]
     d.winner=d.pair.find(p=>p.id!==d.loser.id)
-    const mode=g.settings.duelWheel||'chaos'
-    d.items=Decks.draw(mode,mode==='chaos'?g.settings.cat||'mix':'mix',12,g.bag??={},g.starPrefs)
+    const option=g.settings.cat==='warm'||g.settings.duelWheel==='warm'?'warm':g.settings.duelWheel
+    const mode=option==='warm'?'duel':option||'chaos'
+    d.items=Decks.draw(mode,mode==='duel'?'warm':mode==='chaos'?g.settings.cat||'mix':'mix',12,g.bag??={},g.starPrefs)
     if(mode==='fate'){
      // Die interaktiven Sonderfelder gehören zum eigenständigen Schicksalsrad.
      const reserved=['Noch mal drehen','Wähle einen Mitspieler','Mini-Challenge']

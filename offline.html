@@ -108,7 +108,7 @@ function newRound(){if(S.mode==='mix'){S.mixing=true;S.settings.source='auto'}if
    S.mode=Party.next(S)
   }
   if(S.mode==='duel'){S.duelNo=1;return offlineFight()}
-  Party.surprise(S,S.players);if(S.mode==='tabu'){window.location.assign('/tabu.html');return}S.queue=[];S.idx=0;S.entries=[];S.entryIndex=0;S.votes=[];S.voter=0;S.pool=[];S.passIndex=0;S.rpsRounds=0;S.rouletteTurn=0;S.fateTurn=0;S.rouletteRound=0;S.tieVotes=0;S.tieCandidates=null;S.currentLoser=null;S.spinType=null;S.ending=null;if(S.mode==='tod'){S.phase='tod';S.todOrder=Party.turns(S,S.players.map(p=>p.id));S.todIndex=0;S.todCard=null}else if(S.mode==='finger'){S.phase='fingerPlay'}else if(S.mode==='fate'){readyFields();S.phase='fateReady'}else if(Party.special(S)){
+  Party.surprise(S,S.players);if(S.mode==='tabu'){window.location.assign('/tabu.html');return}S.queue=[];S.idx=0;S.entries=[];S.entryIndex=0;S.votes=[];S.voter=0;S.pool=[];S.passIndex=0;S.rpsRounds=0;S.rouletteTurn=0;S.fateTurn=0;S.rouletteRound=0;S.tieVotes=0;S.tieCandidates=null;S.currentLoser=null;S.spinType=null;S.ending=null;if(S.mode==='tod'){S.phase='tod';S.todOrder=Party.turns(S,S.players.map(p=>p.id));S.todIndex=0;S.match26=null;S.todCard=null}else if(S.mode==='finger'){S.phase='fingerPlay'}else if(S.mode==='fate'){readyFields();S.phase='fateReady'}else if(Party.special(S)){
   S.turnsLeft=Party.count(S);S.chaosIndex=0
   if(S.mode==='roulette')return setupRoulette()
   S.phase='chaosReady'
@@ -145,10 +145,10 @@ function setupRoulette(){if(S.rouletteRound)Party.surprise(S,S.players);S.roulet
 function pickRoulette(tile){if(S.phase!=='roulettePick'||!Number.isInteger(tile)||tile<0||tile>=(S.rouletteSize||6)||S.opened.includes(tile))return;S.opened.push(tile);if(tile===S.rouletteNiete){S.currentLoser=S.rouletteTurn;S.phase='chaosLoser';ensureStats().roulette++;statPlayer(S.players[S.currentLoser].id,'roulette');sound('lose')}else{S.phase='rouletteSafe';sound('win')}save();render()}
 function nextPick(){S.rouletteTurn=(S.rouletteTurn+1)%S.players.length;S.phase='roulettePick';save();render()}
 function nextRoulette(resume=false){if(!resume&&bonus25('nextRoulette'))return;if(!(S.turnsLeft??S.pool.length)){S.round++;newRound()}else setupRoulette();save();render()}
-function readyFields(){S.drinkFields=Party.drinking(S)?Decks.draw('drink','mix',12,S.bag??={}):null}
+function readyFields(){S.drinkFields=Party.warmWheel(S)?Decks.draw('fate','warm',12,S.bag??={}):Party.drinking(S)?Decks.draw('drink','mix',12,S.bag??={}):null}
 function spin(type){if(wheelBusy||S.phase==='wheel')return;if(type==='task'&&Party.special(S)){type='fate';S.fateTurn=S.currentLoser;readyFields()}
  S.spinType=type;const items=type==='fate'?(S.drinkFields||Decks.fateSet(S.fateFields||FIELDS)):Decks.wheel(S.pool,S.mode,S.settings,S.drawnTasks??=[],S.bag??={});if(!items?.length)return say('Keine Challenges mehr vorhanden.');S.spinItems=[...items];S.spinIndex=type==='task'?Party.winner(items,S.drawnTasks,random):random(items.length);S.spinStart=Date.now();S.spinDuration=4700;S.phase='wheel';save();render();sound('win')}
-function finishWheel(){if(S.phase!=='wheel')return;ensureStats().draws++;statPlayer(S.players[S.spinType==='task'?S.currentLoser:(Party.special(S)?S.fateTurn:(S.offset25||0))%S.players.length].id,'spins');const i=S.spinIndex;if(S.spinType==='task'){S.selectedTask=S.spinItems[i];S.turnsLeft=(S.turnsLeft??S.pool.length)-1;(S.drawnTasks??=[]).push(S.selectedTask);S.pool=S.spinItems.filter(t=>t!==S.selectedTask);S.phase='prize'}else{S.fateSelection=i;S.fateTarget=null;S.fateMini=S.spinItems[i]==='Mini-Challenge'?Decks.draw('chaos','party',1,S.bag??={})[0]:null;S.phase='fateResult'}save();render();sound('win')}
+function finishWheel(){if(S.phase!=='wheel')return;ensureStats().draws++;statPlayer(S.players[S.spinType==='task'?S.currentLoser:(Party.special(S)?S.fateTurn:(S.offset25||0))%S.players.length].id,'spins');const i=S.spinIndex;if(S.spinType==='task'){S.selectedTask=S.spinItems[i];S.match26=Party.match(S.selectedTask,S.currentLoser,S.players);S.turnsLeft=(S.turnsLeft??S.pool.length)-1;(S.drawnTasks??=[]).push(S.selectedTask);S.pool=S.spinItems.filter(t=>t!==S.selectedTask);S.phase='prize'}else{S.fateSelection=i;S.match26=Party.match(S.spinItems[i],Party.special(S)?S.fateTurn:(S.offset25||0)%S.players.length,S.players);S.fateTarget=null;S.fateMini=S.spinItems[i]==='Mini-Challenge'?Decks.draw('chaos','party',1,S.bag??={})[0]:null;S.phase='fateResult'}save();render();sound('win')}
 function nextFate(resume=false){if(!resume&&bonus25('nextFate'))return;
  if(Party.special(S)){
   if(S.spinItems[S.fateSelection]==='Noch mal drehen')return spin('task')
@@ -238,12 +238,13 @@ function todAct(cmd,resume=false){if(!resume&&["pass","done"].includes(cmd)&&bon
  if(S.phase!=='tod')return
  if(cmd==='pass'||cmd==='done'){
    if(cmd==='done'&&S.todCard)statPlayer(S.todOrder?.[S.todIndex]??S.todIndex,S.todCard.kind)
-   S.todIndex++;S.todCard=null;Party.surprise(S,S.players)
+   S.todIndex++;S.match26=null;S.todCard=null;Party.surprise(S,S.players)
    if(S.todIndex>=(S.todOrder?.length??S.players.length)){S.round++;return newRound()}
  }else if(cmd==='time'&&S.todCard?.seconds&&!S.todCard.until){
    S.todCard.until=Date.now()+S.todCard.seconds*1000
  }else if(!S.todCard&&['truth','dare'].includes(cmd)){
    S.todCard=Decks.todPick(S.settings.cat,cmd,S.bag??={},undefined,S.settings.level)
+   S.match26=Party.match(S.todCard.text,S.todOrder?.[S.todIndex]??S.todIndex,S.players)
  }else return
  save();render()
 }

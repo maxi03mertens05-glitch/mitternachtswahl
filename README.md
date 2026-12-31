@@ -1,6 +1,21 @@
-# Mitternachtswahl 2.25
+# Mitternachtswahl 2.26
 
-## Neu in 2.25
+## Einsteiger · 16+
+
+Für den Einstieg gibt es 500 Karten in zehn Stapeln. Die 450 neuen Fragen und Aufgaben findet ihr unter „Allgemeine Sammlung“ im Bereich 16+ mit dem Filter „Einsteiger“. Die 50 zusätzlichen Begriffskarten stehen direkt bei „Sag’s anders!“ bereit.
+
+- Wer würde eher, Mehrheit oder Minderheit und Ich hab noch nie haben je 50 Karten. Wählt „Zufällig ziehen“ oder „Eigene + Vorschläge“ und anschließend „Einsteiger“.
+- Wahrheit oder Pflicht hat 50 Fragen und 50 Aufgaben unter „Altersgruppe“. Dort findet ihr auch im Party-Mix die Auswahl für alle enthaltenen Spiele. Das Trinkrad bleibt im Einsteiger-Mix ausgeschaltet.
+- Countdown-Chaos und Risiko-Roulette haben je 50 eigene Aufgaben. Wählt das Aufgabenrad, danach „Zufällig ziehen“ und „Einsteiger“.
+- Schicksalsrad und Duell haben je 50 eigene Einsteigerfelder unter „Rad auswählen“ bzw. „Duell · Rad“.
+- Bei Sag’s anders unter „Allgemein“ die Schwierigkeit „Einsteiger“ wählen. Finger-Auswahl hat keine Karten und bleibt unverändert.
+
+Unter den Aufgaben sind 30 Sportduelle. Bei einer solchen Karte zeigt das Spiel die ausgeloste Paarung. Bei einem bereits laufenden Duell treten dieselben beiden Personen zur Revanche an. Online lost der Server aus den aktiven, verbundenen Mitspielenden aus. Ihr entscheidet selbst über das Ergebnis. Die App misst keine Körperbewegungen. Jede Aufgabe ist freiwillig.
+
+Die Einsteigerstapel sind separat. Eigene Eingaben bleiben eure Verantwortung. Es gibt keine zusätzlichen Übungsrunden.
+
+
+## Neu in 2.26
 
 - „Ich hab noch nie“ hat 25 lockere und 25 Flirt-Aussagen ab 16 sowie 50 Aussagen ab 18. Eigene Eingaben und Vorschläge funktionieren wie bei „Wer würde eher?“. Eine Person gibt jeweils eine Aussage ein, freie Plätze werden aufgefüllt. Ihr könnt passen. Die Auswertung zeigt Namen oder nur Anzahlen. Bei kleinen Gruppen kann man Antworten trotzdem erschließen. Wer „Schon gemacht“ wählt, kann einen Schluck nehmen oder die gemeinsame Aufgabe machen.
 - Unter „Spieloptionen“ lassen sich Überraschungen und Bonusduelle einzeln aktivieren. Beide sind anfangs aus. Pro geeignetem Zug gilt für jeden Schalter eine eigene Chance von 15 %. Alle sehen die ausgeloste Person und die Regel. Bei „Wer würde eher?“ zählt ihre Stimme doppelt oder eine Stimme gegen sie verfällt. Die übrigen Spiele nutzen freiwillige Sonderregeln, die ihr selbst umsetzt.
@@ -44,7 +59,7 @@ Bei „Wer würde eher?“ zeigt die Treppe, wer die meisten Stimmen hat. Diese 
 1. ZIP in der Dateien-App antippen. Den entpackten Ordner öffnen.
 2. Alle zehn Dateien zusammen im Hauptverzeichnis des bisherigen GitHub-Projekts hochladen. Gleichnamige Dateien ersetzen. Keine ZIP und keinen Unterordner hochladen.
 3. Änderungen auf main speichern. Auf Render die Bereitstellung prüfen, bei Bedarf Manual Deploy → Deploy latest commit. Build mit npm install, Start mit npm start. Eine Serverinstanz verwenden. Laufende Online-Räume gehen bei einem Neustart verloren.
-4. Die bisherige Adresse mit Internet aufrufen und nach dem Laden erneut öffnen. Die Sammlung zeigt 2.25 an. Vor der Party die Offline-Seite im Flugmodus testen. Browserdaten behalten.
+4. Die bisherige Adresse mit Internet aufrufen und nach dem Laden erneut öffnen. Die Sammlung zeigt 2.26 an. Vor der Party die Offline-Seite im Flugmodus testen. Browserdaten behalten.
 
 ## Wahrheit oder Pflicht
 
@@ -56,7 +71,7 @@ Bei jeder Aufgabe gilt ein Nein sofort. Fragt vor jedem Körperkontakt und macht
 
 ## Allgemeine Sammlung
 
-Unter ⚙️ → Allgemeine Sammlung stehen 945 verschiedene vorgegebene Karten. Die Reiter 16+ und 18+ zeigen getrennte Listen ohne PIN. „Rad“ enthält 79 Schicksalsfelder und 30 Trinkfelder. Spiel, Kategorie, Suchfeld und Sternfilter lassen sich kombinieren. Die Anzeige nennt alle zugehörigen Spiele. Die Gruppenstapel sind Teil von Flirt bzw. Hardcore und werden in der Summe einmal gezählt.
+Unter ⚙️ → Allgemeine Sammlung stehen 1.395 verschiedene vorgegebene Karten. Die Reiter 16+ und 18+ zeigen getrennte Listen ohne PIN. „Rad“ enthält 79 Schicksalsfelder und 30 Trinkfelder. Spiel, Kategorie, Suchfeld und Sternfilter lassen sich kombinieren. Die Anzeige nennt alle zugehörigen Spiele. Die Gruppenstapel sind Teil von Flirt bzw. Hardcore und werden in der Summe einmal gezählt.
 
 Sterne sind im selben Browser für alle sichtbar, die dieses Gerät benutzen. In der Sammlung unter „Favoriten“ lässt sich die Gewichtung ändern. Bei +50 % hat eine markierte Karte 150 Lose gegenüber 100 für eine gewöhnliche Karte. Bei +30 % sind es 130, bei +90 % sind es 190 und bei +100 % sind es 200. Neue Geräte starten mit +100 %. Gespeicherte Einstellungen bleiben erhalten. Der tatsächliche Anteil hängt von der Auswahl und der Zahl der Sterne ab. Bei gemischter Gewichtung können Karten in späteren Ziehungen wiederkommen. Innerhalb einer Ziehung gibt es keine doppelten Einträge. Ohne Bonus oder bei gleichen Gewichten wird der Stapel wie bisher durchgemischt.
 

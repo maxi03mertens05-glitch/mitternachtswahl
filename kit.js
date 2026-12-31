@@ -59,7 +59,7 @@ style.textContent=`
 document.head.append(style)
 function box(title){
  const d=document.createElement('dialog');d.className='mwBox';document.body.append(d)
- d.innerHTML='<button style="float:right" aria-label="Schließen">✕</button><div class="mwTag">MITTERNACHTSWAHL · 2.25</div><h2>'+title+'</h2><section></section>'
+ d.innerHTML='<button style="float:right" aria-label="Schließen">✕</button><div class="mwTag">MITTERNACHTSWAHL · 2.26</div><h2>'+title+'</h2><section></section>'
  d.querySelector('button').onclick=()=>d.close()
  d.onclose=()=>d.remove();d.showModal();return d
 }
@@ -233,11 +233,11 @@ function extras(m,s,host){
   }).join('')
   out+=`<details data-amount25 style="margin:15px 0"><summary>Durchgänge je Spiel · ${list.reduce((v,id)=>v+(s.amounts?.[id]||s.turnCount||10),0)} gesamt</summary>${rows}</details><p class="tiny">${s.mixStyle==='vote'?'Ihr wählt aus den verbleibenden Spielen. Bei Gleichstand entscheidet das Los.':s.mixStyle==='shuffle'?'Nach jedem Zug wird neu gemischt. Die eingestellten Mengen bleiben erhalten.':'Jedes Spiel läuft als eigener Block.'}</p>`
  }
- if(has('never'))out+=pick('Ich hab noch nie · Auswertung','anonymous',{false:'Mit Namen',true:'Anonym · nur Anzahl'},false)+pick('Schon gemacht','neverTask',{false:'Freiwilliger Schluck',true:'Gemeinsame Aufgabe'},false)
+ if(has('never'))out+=pick('Ich hab noch nie · Auswertung','anonymous',{false:'Mit Namen',true:'Anonym · nur Anzahl'},false)+(s.cat==='warm'?'<p class="tiny">Schon gemacht · freiwillige Einsteigeraufgabe</p>':pick('Schon gemacht','neverTask',{false:'Freiwilliger Schluck',true:'Gemeinsame Aufgabe'},false))
  if(m!=='duel')out+=pick('Überraschungsrunden','surprises',toggle,false)+pick('Bonusduelle','bonus',toggle,false)
  if(s.surprises&&m!=='duel')out+='<p class="tiny">Alle sehen den Namen und die Sonderregel. Bei „Wer würde eher?“ werden Stimmen automatisch angepasst.</p>'
  if(s.bonus&&m!=='duel')out+='<p class="tiny">Zwei Personen spielen zwischendurch ein kurzes Duell. Danach geht es an derselben Stelle weiter.</p>'
- if(has('duel')||s.bonus)out+=pick('Duell · Rad','duelWheel',{chaos:'Aufgabenrad',fate:'Schicksalsrad',drink:'Trinkrad · 18+'},'chaos')
+ if((has('duel')||s.bonus)&&s.cat!=='warm')out+=pick('Duell · Rad','duelWheel',{warm:'🌱 Einsteiger · 16+ · 50',chaos:'Aufgabenrad',fate:'Schicksalsrad',drink:'Trinkrad · 18+'},'chaos')
  return m==='mix'?`<div class="card compact-card"><span class="eyebrow">PARTY-MIX</span>${out}</div>`:`<details class="card compact-card" data-options25 ${m==='never'||m==='duel'?'open':''}><summary>⚙ Spieloptionen ${s.bonus?' · ⚔️':''}${s.surprises?' · ⚡':''}</summary>${out}</details>`
 }
 function history25(){
@@ -309,6 +309,7 @@ function battle(g){
   body+=d.pair.map(p=>`<p style="font-size:21px;color:${d.tie?'#ffe19b':d.loser.id===p.id?'#ff879e':'#78e6af'}">${safe25(p.name)} · ${d.scores[p.id]===60000?'Fehlstart':d.scores[p.id]+(d.kind==='sign'?' Siege':d.kind==='memory'?' / 7':d.kind==='click'?' Tipps':d.kind==='time'?' ms daneben':' ms')}</p>`).join('')
   if(d.tie)body+='<h2>Gleichstand · Beide frei!</h2>'
   else{
+   if(Decks.sportCards.has(d.items[d.index]))body+=sport26(d.pair.map(p=>p.name))
    body+=`<h2 style="color:#ff879e">${safe25(d.loser.name)} verliert</h2>${local?drawWheel(d.items):wheelSvg(d.items)}<h2 id="duelPrize" hidden>${safe25(d.items[d.index])}</h2><p class="tiny">Freiwillig · Passen ist immer möglich.</p>`
    requestAnimationFrame(()=>{
     const rotor=$('#spinRotor,#wheelRotor'),prize=$('#duelPrize')
@@ -401,8 +402,8 @@ function catalogue(){
  const root=d.querySelector('section')
  let age='16',starsOnly=false,limit=24
  const pref=preferences()
- const games={never:'Ich hab noch nie',drink:'Trinkrad · 18+',tod:'Wahrheit oder Pflicht',who:'Wer würde eher?',majority:'Mehrheit oder Minderheit',chaos:'Countdown-Chaos & Risiko-Roulette',fate:'Schicksalsrad'}
- const labels={truth:'Wahrheit',dare:'Pflicht',mix:'Alle',party:'Party',flirt:'Flirt',group:'Gruppenflirts',hot:'Hardcore',group18:'Gruppenaufgaben',solo18:'Solo-Aufgaben'}
+ const games={duel:'Duell',roulette:'Risiko-Roulette',never:'Ich hab noch nie',drink:'Trinkrad · 18+',tod:'Wahrheit oder Pflicht',who:'Wer würde eher?',majority:'Mehrheit oder Minderheit',chaos:'Countdown-Chaos & Risiko-Roulette',fate:'Schicksalsrad'}
+ const labels={warm:'Einsteiger',sport:'Sportduelle',truth:'Wahrheit',dare:'Pflicht',mix:'Alle',party:'Party',flirt:'Flirt',group:'Gruppenflirts',hot:'Hardcore',group18:'Gruppenaufgaben',solo18:'Solo-Aufgaben'}
  const entries=Decks.catalog
  const count=(a)=>entries.filter(x=>x.age===a).length
  root.innerHTML=`
@@ -434,8 +435,11 @@ function catalogue(){
   if(age==='all'){for(const k of ['fate','drink'])add(game,k,games[k]+' · '+Decks.pools[k].length)}
   else{
    add(game,'','Alle Spiele · '+count(age))
-   for(const m of ['never','who','majority','chaos','tod'])add(game,m,games[m]+' · '+entries.filter(x=>x.age===age&&matches(x,m)).length)
-   if(!['drink','fate'].includes(previous))game.value=previous
+   for(const m of ['never','who','majority','chaos','roulette','duel','fate','tod']){
+    const n=entries.filter(x=>x.age===age&&matches(x,m)).length
+    if(n)add(game,m,(m==='roulette'?'Risiko-Roulette · Einstieg':games[m])+' · '+n)
+   }
+   if([...game.options].some(o=>o.value===previous))game.value=previous
   }
   game.disabled=false
   categories()
@@ -445,8 +449,8 @@ function catalogue(){
   const list=scope()
   category.replaceChildren()
   add(category,'','Alle Kategorien · '+list.length)
-  for(const key of ['truth','dare','party','locker','flirt','group','hot','group18','solo18']){
-   if(game.value&&(['truth','dare'].includes(key)!==(game.value==='tod')))continue
+  for(const key of ['warm','sport','truth','dare','party','locker','flirt','group','hot','group18','solo18']){
+   if(!['warm','sport'].includes(key)&&game.value&&(['truth','dare'].includes(key)!==(game.value==='tod')))continue
    const n=list.filter(e=>e.tags.includes(key)).length
    if(n)add(category,key,(key==='locker'?'Locker':labels[key])+' · '+n)
   }
@@ -476,7 +480,7 @@ function catalogue(){
    for(const line of e.text.split('\n')){
     const text=document.createElement('div');text.textContent=line;row.append(text)
    }
-   const caption=document.createElement('p');caption.textContent=games[e.mode]+(e.tod&&e.mode!=='tod'?' · Wahrheit oder Pflicht':'')+(e.tags.includes('locker')?' · Schicksalsrad (Mini-Challenge)':'')
+   const caption=document.createElement('p');caption.textContent=(e.mode==='chaos'&&e.tags.includes('warm')?'Countdown-Chaos':games[e.mode])+(e.tod&&e.mode!=='tod'?' · Wahrheit oder Pflicht':'')+(e.tags.includes('locker')?' · Schicksalsrad (Mini-Challenge)':'')
    row.append(caption);results.append(row)
   }
   more.hidden=list.length<=limit
@@ -514,11 +518,11 @@ const bag={}
 function wheelChoice(settings,host,solo=false){
  const key=solo?'singleWheel':'penaltyWheel'
  const selected=settings[key]||(solo?'fate':'task')
- const options={...(!solo?{task:'Aufgabenrad'}:{}),fate:'Schicksalsrad',drink:'Trinkrad · 18+'}
+ const options={...(solo?{warm:'🌱 Einsteiger · 16+ · 50'}:{}),...(!solo?{task:'Aufgabenrad'}:{}),fate:'Schicksalsrad',drink:'Trinkrad · 18+'}
  const label=solo?'Rad auswählen':'Rad nach dem Spiel'
  return `<div class="card compact-card"><label class="mwField">${label}
  ${host?`<select class="mwPick" aria-label="${label}" onchange="Kit.set('${key}',this.value)">${Object.entries(options).map(([v,t])=>`<option value="${v}" ${v===selected?'selected':''}>${t}</option>`).join('')}</select>`:`<strong>${options[selected]}</strong>`}</label>
- ${selected==='drink'?'<p class="tiny">12 aus 30 Trinkfeldern pro Dreh. Links, rechts und gegenüber gelten aus Sicht der Person am Rad. Alle dürfen passen.</p>':selected==='fate'?`<p class="tiny">Ihr spielt mit den Feldern eures normalen Schicksalsrads.</p>${host?`<button class="mwBtn" onclick="${offline()?'openOfflineFateEditor':'openFateEditor'}()">Rad bearbeiten / mischen</button>`:''}`:'<p class="tiny">Das Rad zieht eine Aufgabe für die Person, die verliert.</p>'}
+ ${selected==='warm'?'<p class="tiny">12 aus 50 lockeren Aufgaben pro Dreh.</p>':selected==='drink'?'<p class="tiny">12 aus 30 Trinkfeldern pro Dreh. Links, rechts und gegenüber gelten aus Sicht der Person am Rad. Alle dürfen passen.</p>':selected==='fate'?`<p class="tiny">Ihr spielt mit den Feldern eures normalen Schicksalsrads.</p>${host?`<button class="mwBtn" onclick="${offline()?'openOfflineFateEditor':'openFateEditor'}()">Rad bearbeiten / mischen</button>`:''}`:'<p class="tiny">Das Rad zieht eine Aufgabe für die Person, die verliert.</p>'}
  </div>`
 }
 function source(m,s,host=true){
@@ -536,7 +540,7 @@ function sourceFields(m,s,host=true){
  const opts=(obj,val)=>Object.entries(obj).map(([id,t])=>`<option value="${id}" ${val===id?'selected':''}>${t}</option>`).join('')
  const modes={own:'Selbst schreiben',auto:'Zufällig ziehen',both:'Eigene + Vorschläge'}
  const stacks=Decks.decks[m]||{}
- const labels={all18:'18+ · Alles-Mix',mix:'16+ · Mix',party:['roulette','chaos'].includes(m)?'16+ · Locker':'16+ · Party',flirt:'16+ · Flirt',group:'💞 16+ · Nur Gruppenflirts',hot:['chaos','roulette'].includes(m)?'18+ · Hardcore-Mix':'18+ · Hardcore',solo18:'18+ · Nur Solo-Aufgaben',group18:'🔥 18+ · Nur Gruppenaufgaben'}
+ const labels={warm:'🌱 16+ · Einsteiger',all18:'18+ · Alles-Mix',mix:'16+ · Mix',party:['roulette','chaos'].includes(m)?'16+ · Locker':'16+ · Party',flirt:'16+ · Flirt',group:'💞 16+ · Nur Gruppenflirts',hot:['chaos','roulette'].includes(m)?'18+ · Hardcore-Mix':'18+ · Hardcore',solo18:'18+ · Nur Solo-Aufgaben',group18:'🔥 18+ · Nur Gruppenaufgaben'}
  const cats=Object.fromEntries(Object.keys(labels).filter(k=>stacks[k]).map(k=>[k,labels[k]+' · '+stacks[k].length]))
  const isTask=['chaos','roulette'].includes(m)
  const help=`<button class="mwBtn" onclick="Kit.tutorial('${m}',undefined,true)">? So geht’s</button>`
@@ -545,16 +549,16 @@ function sourceFields(m,s,host=true){
  if(m==='tod'||m==='mix'){
   const list=s.rotation||Party.modes
   const picker=(label,key,values,value)=>`<label class="mwField">${label}${host?`<select class="mwPick" aria-label="${label}" onchange="Kit.set('${key}',${key==='randomTurn'?"this.value==='yes'":"this.value"})">${opts(values,value)}</select>`:`<strong>${values[value]}</strong>`}</label>`
-  const level=s.level||'all'
+  const level=cat==='warm'?'all':s.level||'all'
   const counts=kind=>{const key=Decks.todKey(kind,cat);return Decks.decks.tod[key].filter((_,i)=>level==='all'||Decks.tier(key,i)===level).length}
   return `<div class="card compact-card">
   ${m==='mix'?`<div class="mwTag">SPIELAUSWAHL · ${list.length} / 8</div><div class="mwGrid">${Party.modes.map(id=>`<button class="mwChip" aria-pressed="${list.includes(id)}" ${!host||list.length===2&&list.includes(id)?'disabled':''} onclick="Kit.set('rotation',${JSON.stringify(list.includes(id)?list.filter(x=>x!==id):[...list,id]).replaceAll('"',"'")})">${list.includes(id)?'✓ ':''}${titles[id]}</button>`).join('')}</div><p class="tiny">Mindestens zwei Spiele. Die Reihenfolge bestimmst du oben. Karten werden automatisch gezogen.</p>`:''}
-  ${picker('Altersgruppe','cat',{mix:'16+ · Flirt & Gefühle',hot:'18+ · Intim',all18:'18+ · Alles-Mix'},['hot','all18'].includes(cat)?cat:'mix')}
+  ${picker('Altersgruppe','cat',{warm:'🌱 16+ · Einsteiger',mix:'16+ · Flirt & Gefühle',hot:'18+ · Intim',all18:'18+ · Alles-Mix'},['hot','all18','warm'].includes(cat)?cat:'mix')}
   ${m==='tod'||list.includes('tod')?`<div class="mwTag" style="margin-top:16px">WAHRHEIT ODER PFLICHT</div>
   ${picker('Reihenfolge','randomTurn',{no:'Reihum',yes:'Zufällig · reihum gemischt'},s.randomTurn?'yes':'no')}
-  ${picker('Intensität','level',{all:'Alle Stufen',soft:'Locker',mid:'Persönlich',bold:'Mutig'},level)}
+  ${cat==='warm'?'':picker('Intensität','level',{all:'Alle Stufen',soft:'Locker',mid:'Persönlich',bold:'Mutig'},level)}
   <p class="tiny">${counts('truth')} Fragen · ${counts('dare')} Aufgaben · Passen jederzeit möglich</p>`:''}
-  ${help}</div>${m==='mix'&&list.some(x=>['chaos','roulette'].includes(x))?wheelChoice(s,host):''}`
+  ${help}</div>${m==='mix'&&cat!=='warm'&&list.some(x=>['chaos','roulette'].includes(x))?wheelChoice(s,host):''}`
  }
  if(['tabu','finger'].includes(m))return help
  if(m==='duel')return help
@@ -565,6 +569,8 @@ function set(key,val){
  if(val==='drink'&&!confirm('Trinkrad für Erwachsene auswählen? Alle dürfen jederzeit passen.')){render();return}
  if(['hot','group18','solo18','all18'].includes(val)&&!confirm('Alle sind mindestens 18 und möchten intime Fragen oder Aufgaben?'))val='mix'
  if(offline()){
+ if(key==='cat'&&val==='warm'&&['roulette','chaos'].includes(S.mode))S.settings.penaltyWheel='task'
+ if(key==='penaltyWheel'&&val!=='task'&&S.settings.cat==='warm')S.settings.cat='mix'
  if(key==='source'&&val==='own')S.settings.cat='mix'
  const names=$('#names')?.value;S.settings[key]=val;save();render();if($('#names'))$('#names').value=names
  }else send('settings',{[key]:val})
@@ -586,7 +592,7 @@ function todScreen(name,age,card,canPlay,canSkip,action){
  const toneLabel=({soft:'Locker',mid:'Persönlich',bold:'Mutig'})[tier]
  const wait=`<p class="sub">${escape(name)} ist dran.</p>`
  return `<div class="card mwTruth">
- <span class="eyebrow">${age==='all18'?'18+ · Alles-Mix':age==='hot'?'18+':'16+'} · WAHRHEIT ODER PFLICHT</span>
+ <span class="eyebrow">${age==='warm'?'16+ · Einsteiger':age==='all18'?'18+ · Alles-Mix':age==='hot'?'18+':'16+'} · WAHRHEIT ODER PFLICHT</span>
  <div class="tiny" style="margin-top:7px">${settings.randomTurn?'Zufallsauswahl':'Reihum'}${toneLabel?' · '+toneLabel:''}</div>
  <div class="mwWho">${escape(name)}</div>
  <h2>${title}</h2>
@@ -621,9 +627,13 @@ style.textContent+=`
 .mwMix span{display:block;color:#d2c2e8;font-weight:400}
 html.mwStill .anim-enter,html.mwStill .card,html.mwStill .vote-row,html.mwStill .btn{animation:none!important;transition:none!important}
 `
+function sport26(pair){
+ if(!pair)return ''
+ return `<div class="mwMix" role="status">${pair.length?'⚡ '+pair.map(safe25).join(' vs. '):'🌱 Allein? Probiere die Aufgabe ohne Wertung.'}<span>Freiwillig · Leichte Alternative im Sitzen: zehn Sekunden abwechselnd die Knie antippen. Wer mag, passt.</span></div>`
+}
 function banner(s){
  const e=s.effect,show=!['lobby','setup','ballot','battle','submit','entryHandoff','entry'].includes(s.phase)
- return (s.mixing&&s.phase!=='ballot'?`<div class="mwMix">🔀 Party-Mix · ${titles[s.mode]}<span>${s.settings.mixStyle==='vote'?'Ihr wählt die Reihenfolge':s.settings.mixStyle==='shuffle'?'Zufällige Einzelzüge':s.upcoming?'Danach · '+titles[s.upcoming]:'Letzter Block'}</span></div>`:'')+(show&&e?`<div class="mwMix" role="status">⚡ ${safe25(e.name)}<span>${e.text} Freiwillig.</span></div>`:'')
+ return (['tod','chaosPrize','prize','fateResult'].includes(s.phase)?sport26(s.match26):'')+(s.mixing&&s.phase!=='ballot'?`<div class="mwMix">🔀 Party-Mix · ${titles[s.mode]}<span>${s.settings.mixStyle==='vote'?'Ihr wählt die Reihenfolge':s.settings.mixStyle==='shuffle'?'Zufällige Einzelzüge':s.upcoming?'Danach · '+titles[s.upcoming]:'Letzter Block'}</span></div>`:'')+(show&&e?`<div class="mwMix" role="status">⚡ ${safe25(e.name)}<span>${e.text} Freiwillig.</span></div>`:'')
 }
 function stats(t,players){
  t=t||{}

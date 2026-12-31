@@ -336,7 +336,7 @@ function finishRound(){
   const team=state.teams[teamIndex()],round=roundNo();
   state.scores[teamIndex()]+=state.stats.points;state.turn++;
   state.finished=state.turn>=state.rounds*state.teams.length;
-  $('resultRound').textContent='Runde '+round+' · '+team;
+  Kit.burst();Kit.buzz([30,55,45]);$('resultRound').textContent='Runde '+round+' · '+team;
   const points=state.stats.points;
   $('resultPoints').textContent=(points>0?'+':'')+points+' P.';
   $('resultDetail').textContent='Punkte der letzten Runde';

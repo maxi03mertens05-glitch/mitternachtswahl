@@ -1,15 +1,33 @@
-# Mitternachtswahl 2.16
+# Mitternachtswahl 2.21
+
+Online einmal Namen eingeben und die vorgeschlagene Figur übernehmen, würfeln oder anpassen. Der Gastgeber tippt in jedem Spiel auf „Spiel wechseln“ und bestätigt. Die laufende Runde endet für alle. Raum, Namen, Figuren, Spielzeiten und bisherige Statistik bleiben erhalten. Dann in der Lobby das nächste Spiel wählen und starten. „Raum schließen“ beendet die gemeinsame Sitzung. Ein Serverneustart löscht aktive Räume.
+
+Countdown-Chaos zieht für jeden Durchgang eine neue, geheime Dauer von 3.000 bis 12.000 Millisekunden. Auch beim Weitergeben bleibt dieselbe Uhr aktiv. Online kennt nur der Server das Ende. Offline steht der Endzeitpunkt im lokalen Spielstand, damit Neuladen keine neue Dauer auslöst. Die kurze Online-Ankündigung kommt davor. Ton direkt im Spiel oder über das Zahnrad einschalten. Online wird nach 1,8 Sekunden automatisch weitergegeben, wenn niemand tippt. Im Vordergrund wechseln die Pieptöne zwischen 500, 300 und 150 Millisekunden Abstand. Der Rhythmus enthält Fehlalarme und ist von der geheimen Dauer unabhängig. Dazu pulsiert ein schmaler roter Bildschirmrand. Bei deaktivierten Animationen bleibt er ruhig. Auf unterstützten Geräten gibt es kurze Vibrationsimpulse. Ton, Animationen und Vibration lassen sich einzeln über das Zahnrad steuern. Ton und Lautstärke gelten auf diesem Gerät. Online gibt es bei Ergebnissen fünf Live-Reaktionen, abschaltbar im Zahnrad.
+
+## Online-Figuren und Siegertreppe
+
+Beim Beitritt ist schon eine Figur ausgewählt. Über den Würfel bekommt ihr eine neue. Anpassen öffnet den Editor. Auch in der Lobby könnt ihr eure eigene Figur bis zum Spielstart ändern. Die Figur gehört zum Raum. Der bisherige Sitzungsschlüssel ermöglicht den Wiedereinstieg, solange die Sitzung besteht. Es gibt keine lokale Avatar-Sammlung.
+
+Bei „Wer würde eher?“ zeigt die Treppe, wer die meisten Stimmen hat. Diese Person ist für die Aufgabe ausgewählt. Bei Gleichstand folgt die bisherige Entscheidung. Über den Pokal könnt ihr die Wertung der ganzen Partie auswählen. Gleiche Werte teilen sich eine Stufe. Nullwerte bleiben außerhalb der Treppe. Der Offline-Modus ist unverändert.
+
+## Neu in 2.17
+
+- Party-Mix mit 2 bis 6 Spielen, online in der Lobby oder offline in der Spielauswahl. Jede Runde wird zu Ende gespielt. Die Vorschau zeigt das nächste Spiel. Das Schicksalsrad nutzt die eingestellten Felder. Wer online ein einzelnes Spiel auswählt, verlässt den Mix.
+- Wahrheit oder Pflicht mit zufälliger oder fester Reihenfolge und drei redaktionell eingeteilten Intensitäten je Altersgruppe. Standard ist reihum mit allen Stufen. Die Auswahl gilt auch im Mix.
+- Der Pokal zeigt den Stand beim Öffnen, inklusive Gleichständen. Bestätigte Karten, abgeschlossene Drehungen und Abstimmungen zählen. Ein neuer Raum oder eine neue Offline-Partie startet bei null.
+- Effekte und Vibration lassen sich pro Browser in den Einstellungen schalten. Herzschläge bei der Radentscheidung folgen dem Tonschalter. Die verdeckte Countdown-Zeit bleibt geheim.
+- Finger-Auswahl und Sag’s anders bleiben eigenständige Offline-Spiele mit eigenen Spielabläufen.
 
 ## Update auf dem Handy
 
 1. ZIP in der Dateien-App antippen. Den entpackten Ordner öffnen.
 2. Alle zehn Dateien zusammen im Hauptverzeichnis des bisherigen GitHub-Projekts hochladen. Gleichnamige Dateien ersetzen. Keine ZIP und keinen Unterordner hochladen.
 3. Änderungen auf main speichern. Auf Render die Bereitstellung prüfen, bei Bedarf Manual Deploy → Deploy latest commit. Build mit npm install, Start mit npm start. Eine Serverinstanz verwenden. Laufende Online-Räume gehen bei einem Neustart verloren.
-4. Die bisherige Adresse mit Internet aufrufen und nach dem Laden erneut öffnen. Die Sammlung zeigt 2.16 an. Vor der Party die Offline-Seite im Flugmodus testen. Browserdaten behalten.
+4. Die bisherige Adresse mit Internet aufrufen und nach dem Laden erneut öffnen. Die Sammlung zeigt 2.21 an. Vor der Party die Offline-Seite im Flugmodus testen. Browserdaten behalten.
 
 ## Wahrheit oder Pflicht
 
-Offline mindestens zwei Namen eingeben, online wie gewohnt den Raum starten. Pro Altersstufe gibt es 80 Fragen und 40 Aufgaben. Von den 240 Karten stammen 144 aus den Gruppenstapeln. Version 2.16 ergänzt 40 neue Wahrheitsfragen je Altersgruppe. Gemeinsame Karten haben denselben Favoritenstern. Der Modus nutzt vorgegebene Karten.
+Offline mindestens zwei Namen eingeben, online wie gewohnt den Raum starten. Pro Altersstufe gibt es 80 Fragen und 40 Aufgaben. Von den 240 Karten stammen 144 aus den Gruppenstapeln. Pro Altersgruppe enthält Locker 26 Fragen und 13 Aufgaben, Persönlich 29 und 14, Mutig 25 und 13. Gemeinsame Karten haben denselben Favoritenstern. Der Modus nutzt vorgegebene Karten.
 
 Wer dran ist, tippt auf Wahrheit oder Pflicht. Antworten werden laut gegeben und nicht aufgezeichnet. Online sehen alle dieselbe Karte. Die aktive Person kann bei Zeitaufgaben den Countdown starten. Er wechselt nicht automatisch den Zug. Die aktive Person kann die Karte abschließen oder passen. Der Gastgeber kann einen Zug überspringen, auch bei einer unterbrochenen Verbindung. Nach der letzten Person startet die nächste Runde.
 
@@ -48,7 +66,7 @@ Für Wer würde eher, Mehrheit oder Minderheit, Countdown-Chaos und Risiko-Roule
 Im Schicksalsrad eigene Felder bearbeiten oder 12 aus 49 mischen und das Rad speichern. Finger-Auswahl und Sag’s anders haben eigene Regeln und laufen auf einem Handy.
 
 
-## Gruppenaufgaben und Räder in Version 2.16
+## Gruppenaufgaben und Räder in Version 2.17
 
 Countdown-Chaos oder Risiko-Roulette wählen. Unter „Zufällig ziehen“ oder „Eigene + Vorschläge“ gibt es „Nur Gruppenflirts“ und „18+ · Nur Gruppenaufgaben“. 100 Gruppenflirts und 100 Gruppenaufgaben ab 18. Die erste Auswahl steckt auch in Flirt und im normalen Mix, die zweite nur im Hardcore-Stapel und in der eigenen Erwachsenen-Kategorie. Alle Beteiligten können ohne Konsequenzen passen.
 

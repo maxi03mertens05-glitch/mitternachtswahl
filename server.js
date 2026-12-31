@@ -1,4 +1,15 @@
 import './deck.js';
+function avatarOf(data){
+ const sizes=[6,6,8,4,5,4,5,6,4,8]
+ return sizes.map((n,i)=>Array.isArray(data)&&Number.isInteger(data[i])&&data[i]>=0&&data[i]<n?data[i]:randomInt(0,n))
+}
+function totals(room){return room.stats??={questions:0,votes:0,draws:0,players:{}}}
+function tally(room,id,key,n=1){
+ const name=room.players.get(id)?.name
+ if(!name||!n)return
+ const p=totals(room).players[id]??={name,avatar:room.players.get(id).avatar}
+ p[key]=(p[key]||0)+n
+}
 function nextTod(room){
  const pid=room.todQueue.find(id=>room.players.get(id)?.online)
  if(!pid)return prepareRound(room)
@@ -7,7 +18,7 @@ function nextTod(room){
  room.phase='tod'
 }
 function deal(room){
-  if(room.mode==='tod'){room.todQueue=[...room.active];return nextTod(room)}
+  if(room.mode==='tod'){room.todQueue=Party.turns(room,[...room.active]);return nextTod(room)}
   if(room.settings.source!=='auto'){room.phase='submit';return}
   const cards=Decks.draw(room.mode,room.settings.cat,room.active.length,room.bag??={},room.starPrefs)
   room.active.forEach((id,i)=>room.questions.set(id,cards[i]))
@@ -64,9 +75,9 @@ function state(room, id) {
     phase: room.phase,
     round: room.round,
     mode: room.mode,
-    nextMode: room.nextMode,
+    nextMode: room.nextMode, mixing:!!room.mixing, upcoming:room.mixing?room.upcoming:null, stats:room.stats||null,
     players: [...room.players.values()].map(p => ({
-      id: p.id, name: p.name, online: p.online, active: room.active.includes(p.id)
+      id: p.id, name: p.name, avatar:p.avatar, online: p.online, active: room.active.includes(p.id)
     })),
     active: room.active.length,
     settings: room.settings,
@@ -77,7 +88,7 @@ function state(room, id) {
     majorityResults: room.phase === 'result' && room.mode === 'majority' ? room.majorityResults : null,
     number: room.index + 1,
     total: room.queue.length,
-    deadline: room.deadline,
+    deadline: room.phase==='chaosPlay'?null:room.deadline, serverTime:Date.now(),
     voted: room.votes.size,
     hasVoted: room.votes.has(id),
     hasSubmitted: room.questions.has(id),
@@ -101,12 +112,12 @@ function state(room, id) {
     // Countdown-Chaos: serverseitige Zeit, Zugbesitzer und Challenge-Pool.
     chaosHolder: room.chaosHolder,
     chaosHolderName: room.players.get(room.chaosHolder)?.name || null,
-    chaosLoserName: room.chaosLoserName,
+    chaosLoserName: room.chaosLoserName, loserID:room.chaosLoserName?room.loserID:null,
     chaosRound: room.chaosRound,
     chaosTotal: room.chaosTotal,
     chaosRemaining: room.turnsLeft??0,
     chaosPasses: room.chaosPasses,
-    chaosDuration: room.chaosDuration,
+    chaosStartedAt: room.phase==='chaosPlay'?room.chaosStartedAt:null,
     chaosWheelItems: ['chaosWheel','chaosPrize'].includes(room.phase) ? room.chaosWheelItems : [],
     chaosWheelIndex: ['chaosWheel','chaosPrize'].includes(room.phase) ? room.chaosWheelIndex : -1,
     chaosWheelAt: room.chaosWheelAt,
@@ -167,6 +178,8 @@ function finishVote(room) {
       }
     }
     const a = sides.A.length, b = sides.B.length;
+    totals(room).questions++;totals(room).votes+=a+b
+    if(a!==b)for(const p of a<b?sides.A:sides.B)tally(room,p.id,'minority')
     room.majorityResults = {
       A: { votes: a, players: sides.A },
       B: { votes: b, players: sides.B },
@@ -185,6 +198,8 @@ function finishVote(room) {
     if (counts.has(target)) counts.set(target, counts.get(target) + 1);
   }
   if (!counts.size) { prepareRound(room); return; }
+  totals(room).questions++
+  for(const [pid,n] of counts){totals(room).votes+=n;tally(room,pid,'selected',n)}
   const highest = Math.max(...counts.values());
   room.results = [...counts].map(([id, votes]) => ({
     id, name: room.players.get(id)?.name || 'Spieler', votes
@@ -278,7 +293,7 @@ function scheduleChaosPass(room) {
   room.chaosPassTimer = setTimeout(() => {
     if (room.phase !== 'chaosPlay') return;
     passChaos(room, true);
-  }, 4500); // Kein Spieler kann die Runde durch Nichtstun anhalten.
+  }, 1800); // Kein Spieler kann die Runde durch Nichtstun anhalten.
 }
 function passChaos(room, automatic = false) {
   if (room.phase !== 'chaosPlay') return;
@@ -302,7 +317,7 @@ function beginChaos(room) {
   if (!room.chaosHolder) { prepareRound(room); return; }
   room.chaosPasses = 0;
   room.chaosAutoPass = false;
-  room.chaosDuration = room.settings.chaosSeconds;
+  room.chaosStartedAt = null;
   room.chaosLoserName = null;
   room.chaosTask = null;
   room.chaosWheelItems = [];
@@ -312,8 +327,10 @@ function beginChaos(room) {
   schedule(room, 3, () => {
     if (room.phase !== 'chaosAnnounce') return;
     room.phase = 'chaosPlay';
-    room.chaosLastPassAt = Date.now();
-    schedule(room, room.chaosDuration, () => finishChaos(room));
+    room.chaosLastPassAt = 0;
+    // Draw once per live turn. Only the server knows when to stop.
+    room.chaosStartedAt = Date.now();
+    schedule(room, randomInt(3000,12001)/1000, () => finishChaos(room));
     scheduleChaosPass(room);
     broadcast(room);
   });
@@ -324,7 +341,7 @@ function finishChaos(room) {
   const holder = room.players.get(room.chaosHolder);
   // Bei Offline-Ausfall nicht versehentlich einen abwesenden Spieler bestrafen.
   if (!holder?.online) room.chaosHolder = pickChaosHolder(room) || room.chaosHolder;
-  room.chaosLoserName = room.players.get(room.chaosHolder)?.name || 'Spieler';
+  room.loserID=room.chaosHolder;tally(room,room.loserID,"chaos");room.chaosLoserName = room.players.get(room.chaosHolder)?.name || 'Spieler';
   room.phase = 'chaosReveal';
   schedule(room, 2000 / 1000, () => startChaosWheel(room));
   broadcast(room);
@@ -338,7 +355,7 @@ function startChaosWheel(room) {
   room.chaosWheelAt = Date.now();
   schedule(room, 5.2, () => {
     if (room.phase !== 'chaosWheel') return;
-    room.phase = 'chaosPrize';
+    totals(room).draws++;tally(room,room.loserID,"spins");room.phase = 'chaosPrize';
     room.drawnTasks.push(room.chaosTask);
     room.chaosPool=room.chaosWheelItems.filter(t=>t!==room.chaosTask);
     room.turnsLeft--;
@@ -405,7 +422,7 @@ function chooseRoulette(room, id, index, automatic = false) {
   stop(room);
   room.rouletteLast = { index, name, automatic };
   if (index === room.rouletteNiete) {
-    room.chaosLoserName = name;
+    room.loserID=id;tally(room,id,"roulette");room.chaosLoserName = name;
     room.phase = 'chaosReveal';
     schedule(room, 2, () => startChaosWheel(room));
   } else {
@@ -459,7 +476,7 @@ function startFateSpin(room) {
     else if (label === 'Mini-Challenge') room.fateOutcome = `${name}: ${Decks.draw('chaos','party',1,room.bag??={},room.starPrefs)[0]}`;
     else if (label === 'Noch mal drehen') room.fateOutcome = `${name} darf direkt noch einmal drehen!`;
     else room.fateOutcome = `${name}: ${label} (freiwillig).`;
-    room.phase = 'fateResult';
+    totals(room).draws++;tally(room,room.fatePlayer,"spins");room.phase = 'fateResult';
     stop(room);
     broadcast(room);
   });
@@ -480,7 +497,16 @@ function prepareRound(room, increment = true) {
   stop(room);
   if (increment) room.round++;
   // Moduswechsel gelten immer zum nächsten abgeschlossenen Rundenwechsel.
+  if(room.mode!==room.nextMode)room.settings.cat='mix'
   room.mode = room.nextMode;
+  if(room.mode==='mix'){room.mixing=true;room.settings.source='auto';if(room.settings.cat!=='hot')room.settings.cat='mix'}
+  if(room.mixing&&[...room.players.values()].filter(p=>p.online).length>=2)room.mode=room.nextMode=Party.next(room)
+  resetRound(room)
+  startForConnected(room)
+}
+function resetRound(room){
+  room.tod=null;room.todQueue=[];room.drawnTasks=[];room.loserID=null;room.chaosAutoPass=false
+  room.active=[]
   room.questions.clear();
   room.queue = [];
   room.current = null;
@@ -523,6 +549,8 @@ function prepareRound(room, increment = true) {
   room.fateSelectedIndex = -1;
   room.fateOutcome = null;
   room.fateTarget = null;
+}
+function startForConnected(room){
   // Wer während der letzten Runde beigetreten ist, spielt jetzt mit.
   // Offline-Personen bleiben für den Wiedereinstieg gespeichert,
   // blockieren aber nicht die neue Runde.
@@ -694,6 +722,8 @@ function removePlayer(socket, room, id) {
 
 io.on('connection', socket => {
   socket.on('join', (data = {}, callback) => {
+    if(rooms.get(socket.data.room)?.players.get(socket.data.id)?.socket===socket.id)
+      return fail(callback,'Du bist bereits in einem Raum.')
     const name = clamp(data.name, 24);
     let code = clamp(data.code, 6).toUpperCase();
     if (!name) return fail(callback, 'Bitte einen Namen eingeben.');
@@ -706,7 +736,7 @@ io.on('connection', socket => {
         chaosPool: [], chaosTotal: 0, chaosRound: 0, chaosHolder: null,
         chaosLoserName: null, chaosTask: null, chaosWheelAt: null,
         chaosWheelIndex: -1, chaosWheelItems: [], chaosPasses: 0,
-        chaosDuration: 45, chaosLastPassAt: 0, chaosPassTimer: null,
+        chaosStartedAt: null, chaosLastPassAt: 0, chaosPassTimer: null,
         rouletteBoard: 0, rouletteNextIndex: 0, rouletteNiete: -1,
         rouletteOpened: [], rouletteLast: null, roulettePicker: null,
         fateTurns: 0, fatePlayer: null, fateSelectedIndex: -1,
@@ -717,19 +747,21 @@ io.on('connection', socket => {
         rpsReveal: [], rpsWinners: [], rpsLosers: [], rpsTarget: null,
         resolution: null, deadline: null, timer: null,
         hostOfflineAt: null, hostRecoveryTimer: null,
-        settings: { source:'own',cat:'mix',seconds: 30, rpsSeconds: 20, chaosSeconds: 45 }
+        settings: { source:'own',cat:'mix',seconds: 30, rpsSeconds: 20 }
       };
       rooms.set(code, room);
     } else room = rooms.get(code);
     if (!room) return fail(callback, 'Raum nicht gefunden oder bereits geschlossen.');
     let player = data.token ? [...room.players.values()].find(p=>p.token===data.token) : null;
+    if(data.token&&!player)return fail(callback,'Deine Sitzung ist abgelaufen.')
     if (!player) {
       if (room.players.size >= 10) return fail(callback, 'Dieser Raum ist voll (maximal 10).');
-      player = { token:randomUUID(),id: randomUUID(), name, online: true, socket: null };
+      player = { token:randomUUID(),id: randomUUID(), name, avatar:avatarOf(data.avatar), online: true, socket: null };
       room.players.set(player.id, player);
     }
     if (data.create) room.host = player.id;
     attach(socket, room, player);
+    if(room.phase==='fateReady'&&!room.fatePlayer&&room.active.includes(player.id))room.fatePlayer=player.id
     callback?.({ ok: true, code, token:player.token,id:player.id, name: player.name });
     if (room.phase === 'waiting' && [...room.players.values()].filter(p => p.online).length >= 2)
       prepareRound(room, false);
@@ -750,17 +782,42 @@ io.on('connection', socket => {
     if(room.phase!=='tod'||!turn||data.turn!==turn.turn)throw Error('Dieser Zug ist vorbei.')
     const cmd=data.cmd
     if(id!==turn.pid&&!(room.host===id&&cmd==='pass'))throw Error('Du bist noch nicht dran.')
+    if(cmd==='done'&&turn.card)tally(room,id,turn.card.kind)
     if(cmd==='pass'||(cmd==='done'&&turn.card))return nextTod(room)
     if(!turn.card&&['truth','dare'].includes(cmd)){
-      turn.card=Decks.todPick(turn.age,cmd,room.bag??={},room.starPrefs)
+      turn.card=Decks.todPick(turn.age,cmd,room.bag??={},room.starPrefs,room.settings.level)
     }else if(cmd==='time'&&turn.card?.seconds&&!turn.card.until){
       turn.card.until=Date.now()+turn.card.seconds*1000
     }else throw Error('Auswahl nicht mehr verfügbar.')
   })
+  action('lobby',(room,id)=>{
+    if(id!==room.host)throw Error('Nur der Gastgeber kann das Spiel wechseln.')
+    if(room.phase==='lobby')return
+    stop(room)
+    resetRound(room)
+    room.mode=room.nextMode=room.mixing?'mix':room.mode
+    room.mixing=false;room.mixQueue=[];room.upcoming=null
+    room.phase='lobby';room.round=1
+  })
+  socket.on('react',index=>{
+    const room=rooms.get(socket.data.room),p=room?.players.get(socket.data.id)
+    if(!p||p.socket!==socket.id||!Number.isInteger(index)||index<0||index>4)return
+    if(!['result','rpsresult','resolved','chaosPrize','fateResult'].includes(room.phase))return
+    if(Date.now()-(p.reactedAt||0)<1000)return
+    p.reactedAt=Date.now()
+    io.to(room.code).emit('reaction',index,p.id)
+  })
+  action('avatar',(room,id,data)=>{
+    if(room.phase!=='lobby')throw Error('Figuren können nur in der Lobby geändert werden.')
+    room.players.get(id).avatar=avatarOf(data.avatar)
+  })
   action('mode', (room, id, data) => {
     if (room.host !== id) throw Error('Nur der Gastgeber kann den Spielmodus wechseln.');
-    if (!['who', 'majority', 'chaos', 'roulette', 'fate','tod'].includes(data.mode)) throw Error('Ungültiger Spielmodus.');
-    if(room.nextMode!==data.mode)room.settings.cat='mix';room.nextMode = data.mode;
+    if (!['who', 'majority', 'chaos', 'roulette', 'fate','tod','mix'].includes(data.mode)) throw Error('Ungültiger Spielmodus.');
+    if(data.mode==='mix'&&room.phase!=='lobby')throw Error('Party-Mix bitte in der Lobby auswählen.')
+    room.mixing=false;room.mixQueue=[]
+    if(room.nextMode!==data.mode&&room.phase==='lobby')room.settings.cat='mix'
+    room.nextMode = data.mode;
     // Vor Spielbeginn oder vor der ersten Frage der Runde direkt umschalten.
     // Sobald jemand etwas eingereicht hat, bleibt diese Runde unverändert.
     if (room.phase === 'lobby' || room.phase === 'waiting' ||
@@ -786,6 +843,14 @@ io.on('connection', socket => {
   });
   action('settings', (room, id, data) => {
     if (id !== room.host) throw Error('Nur der Gastgeber kann Einstellungen ändern.');
+    if(['rotation','randomTurn','level'].some(k=>Object.hasOwn(data,k))){
+      if(room.phase!=='lobby')throw Error('Bitte vor dem Start einstellen.')
+      if(Array.isArray(data.rotation)&&data.rotation.length>=2&&data.rotation.length<=6&&new Set(data.rotation).size===data.rotation.length&&data.rotation.every(m=>Party.modes.includes(m)))room.settings.rotation=data.rotation
+      else if(typeof data.randomTurn==='boolean')room.settings.randomTurn=data.randomTurn
+      else if(['all','soft','mid','bold'].includes(data.level))room.settings.level=data.level
+      else throw Error('Bitte mindestens zwei verschiedene Spiele wählen.')
+      return
+    }
     if (['own','auto','both'].includes(data.source)||['mix','party','flirt','hot','group','group18'].includes(data.cat)){
       if(room.phase!=='lobby')throw Error('Inhalte bitte vor dem Start wählen.')
       if(['own','auto','both'].includes(data.source)){room.settings.source=data.source;if(data.source==='own')room.settings.cat='mix'}
@@ -793,10 +858,6 @@ io.on('connection', socket => {
         if(['group','group18'].includes(data.cat)&&!['chaos','roulette'].includes(room.mode))throw Error('Nur für das Aufgabenrad.')
         room.settings.cat=data.cat
       }
-    } else if (Object.hasOwn(data, 'chaosSeconds')) {
-      if (![20, 30, 45, 60, 90].includes(Number(data.chaosSeconds)))
-        throw Error('Ungültige Countdown-Zeit.');
-      room.settings.chaosSeconds = Number(data.chaosSeconds);
     } else if (Object.hasOwn(data, 'rpsSeconds')) {
       if (![10, 15, 20, 30].includes(Number(data.rpsSeconds)))
         throw Error('Ungültige Zeit für Stein, Schere, Papier.');
@@ -818,6 +879,7 @@ io.on('connection', socket => {
     room.active = [...room.players.values()].filter(p => p.online).map(p => p.id);
     if (room.active.length < 2) throw Error('Mindestens zwei verbundene Spieler nötig.');
     room.questions.clear();
+    if(room.mode==='mix')return prepareRound(room,false);
     if (room.mode === 'fate') prepareFateTurn(room);
     else deal(room);
   });
@@ -921,8 +983,9 @@ io.on('connection', socket => {
     chooseRoulette(room, id, data.index);
   });
   action('chaosPass', (room, id) => {
+    if(room.phase==='chaosPlay'&&Date.now()>=room.deadline)return finishChaos(room);
     if (room.phase !== 'chaosPlay' || room.chaosHolder !== id) throw Error('Du bist gerade nicht an der Reihe.');
-    if (Date.now() - room.chaosLastPassAt < 650) throw Error('Einen Moment, bevor du weitergibst.');
+    if (Date.now() - room.chaosLastPassAt < 180) throw Error('Einen Moment, bevor du weitergibst.');
     passChaos(room);
   });
   action('rps', (room, id, data) => {

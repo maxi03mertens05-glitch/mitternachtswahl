@@ -12,6 +12,6 @@ const now=Date.now(),remaining=deadline-now,ids=[...fingers.keys()];
 count.textContent=Math.max(0,Math.ceil(remaining/1000));
 const interval=remaining>2500?140:remaining>1000?260:420;
 if(now-lastSwitch>=interval&&remaining>0){const others=ids.filter(id=>id!==activeId);activeId=others[randomIndex(others.length)];lastSwitch=now;render()}
-if(remaining<=0){clearTimer();chosenId=ids[randomIndex(ids.length)];activeId=null;fingers.get(chosenId).win=true;finished=true;status.textContent='🎉 Dieser Finger wurde ausgewählt!';render()}
+if(remaining<=0){clearTimer();chosenId=ids[randomIndex(ids.length)];activeId=null;fingers.get(chosenId).win=true;finished=true;Kit.burst();Kit.buzz([35,55,70]);status.textContent='🎉 Dieser Finger wurde ausgewählt!';render()}
 },40)}
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('button,select,label'))return;if(finished)return;e.preventDefault();try{stage.setPointerCapture(e.pointerId)}catch{}fingers.set(e.pointerId,{x:e.clientX,y:e.clientY,win:false});render();start()});stage.addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId)||finished)return;const p=fingers.get(e.pointerId);p.x=e.clientX;p.y=e.clientY;render()});function leave(e){if(finished)return;if(fingers.delete(e.pointerId)){render();if(fingers.size<2){clearTimer();activeId=null;status.textContent='Mindestens zwei Finger auflegen.'}}}stage.addEventListener('pointerup',leave);stage.addEventListener('pointercancel',leave);window.addEventListener('contextmenu',e=>e.preventDefault());</script><script>Kit.tutorial('finger')</script></body></html>

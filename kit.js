@@ -1,10 +1,10 @@
 const Kit=(()=>{
-const titles={tod:'Wahrheit oder Pflicht',who:'Wer würde eher?',majority:'Mehrheit oder Minderheit',chaos:'Countdown-Chaos',roulette:'Risiko-Roulette',fate:'Schicksalsrad',finger:'Finger-Auswahl',tabu:'Sag’s anders'}
-const tips={
- tod:['Wählt 16+ oder gemeinsam 18+. Ihr spielt reihum.','Wähle Wahrheit für eine Frage oder Pflicht für eine Aufgabe. Antworte laut oder mach die Aufgabe.','Mit „Erledigt“ oder „Passen“ geht es weiter. Körperkontakt braucht zwei klare Ja.'],
+const titles={mix:'Party-Mix',tod:'Wahrheit oder Pflicht',who:'Wer würde eher?',majority:'Mehrheit oder Minderheit',chaos:'Countdown-Chaos',roulette:'Risiko-Roulette',fate:'Schicksalsrad',finger:'Finger-Auswahl',tabu:'Sag’s anders'}
+const tips={mix:['Wählt mindestens zwei Spiele und die Altersgruppe.','Spielt eine ganze Runde mit automatisch gezogenen Karten.','Danach wechselt das Spiel. Oben seht ihr, was als Nächstes kommt.'],
+ tod:['Wählt 16+ oder gemeinsam 18+. Spielt reihum oder in zufälliger Reihenfolge.','Wähle Wahrheit für eine Frage oder Pflicht für eine Aufgabe. Antworte laut oder mach die Aufgabe.','Mit „Erledigt“ oder „Passen“ geht es weiter. Körperkontakt braucht zwei klare Ja.'],
  who:['Schreibt Fragen oder zieht Karten.','Wählt geheim eine Person oder passt.','Seht nach jeder Frage die Stimmen. Bei Gleichstand gibt es ein Duell oder eine Stichwahl.'],
  majority:['Legt jeweils zwei Alternativen fest oder zieht Karten.','Stimmt für A oder B oder passt.','Die größere Gruppe gewinnt. Jetzt seht ihr die Namen.'],
- chaos:['Legt Aufgaben fest und merkt euch die Zeit.','Gebt den Countdown weiter. Die Uhr bleibt verdeckt.','Bei Zeitablauf zieht das Rad eine freiwillige Aufgabe.'],
+ chaos:['Legt die Aufgaben fest. Die Zeit wird jedes Mal neu ausgelost und bleibt geheim.','Gebt schnell weiter. Der rote Rand pulsiert im Takt. Schnelles Piepen kann ein Fehlalarm sein.','Bei Zeitablauf zieht das Rad eine freiwillige Aufgabe.'],
  roulette:['Füllt das Aufgabenrad.','Wählt reihum ein freies Feld.','Wer die Niete aufdeckt, bekommt eine freiwillige Aufgabe.'],
  fate:['Bearbeitet die Felder oder mischt ein neues Rad.','Dreht reihum.','Lest das Ergebnis vor. Ihr könnt jederzeit passen.'],
  finger:['Wählt die Dauer.','Legt je einen Finger aufs Display.','Haltet still, bis nur noch ein Finger leuchtet.'],
@@ -59,7 +59,7 @@ style.textContent=`
 document.head.append(style)
 function box(title){
  const d=document.createElement('dialog');d.className='mwBox';document.body.append(d)
- d.innerHTML='<button style="float:right" aria-label="Schließen">✕</button><div class="mwTag">MITTERNACHTSWAHL · 2.16</div><h2>'+title+'</h2><section></section>'
+ d.innerHTML='<button style="float:right" aria-label="Schließen">✕</button><div class="mwTag">MITTERNACHTSWAHL · 2.21</div><h2>'+title+'</h2><section></section>'
  d.querySelector('button').onclick=()=>d.close()
  d.onclose=()=>d.remove();d.showModal();return d
 }
@@ -343,7 +343,20 @@ function source(m,s,host=true){
  const cats=Object.fromEntries(Object.keys(labels).filter(k=>stacks[k]).map(k=>[k,labels[k]+' · '+stacks[k].length]))
  const isTask=['chaos','roulette'].includes(m)
  const help=`<button class="mwBtn" onclick="Kit.tutorial('${m}',undefined,true)">? So geht’s</button>`
- if(m==='tod')return `<div class="card compact-card"><span class="eyebrow">KARTEN WÄHLEN</span>${host?`<select class="mwPick" aria-label="Altersgruppe" onchange="Kit.set('cat',this.value)"><option value="mix">16+ · Flirt &amp; Gefühle</option><option value="hot" ${cat==='hot'?'selected':''}>18+ · Intim</option></select>`:`<p>${cat==='hot'?'18+ · Intim':'16+ · Flirt & Gefühle'}</p>`}<p class="tiny">80 Fragen · 40 Aufgaben · Passen jederzeit möglich</p>${help}</div>`
+ if(m==='tod'||m==='mix'){
+  const list=s.rotation||Party.modes
+  const picker=(label,key,values,value)=>`<label class="mwField">${label}${host?`<select class="mwPick" aria-label="${label}" onchange="Kit.set('${key}',${key==='randomTurn'?"this.value==='yes'":"this.value"})">${opts(values,value)}</select>`:`<strong>${values[value]}</strong>`}</label>`
+  const level=s.level||'all'
+  const counts=kind=>{const key=kind+(cat==='hot'?'18':'16');return Decks.decks.tod[key].filter((_,i)=>level==='all'||Decks.tier(key,i)===level).length}
+  return `<div class="card compact-card">
+  ${m==='mix'?`<div class="mwTag">SPIELAUSWAHL · ${list.length} / 6</div><div class="mwGrid">${Party.modes.map(id=>`<button class="mwChip" aria-pressed="${list.includes(id)}" ${!host||list.length===2&&list.includes(id)?'disabled':''} onclick="Kit.set('rotation',${JSON.stringify(list.includes(id)?list.filter(x=>x!==id):[...list,id]).replaceAll('"',"'")})">${list.includes(id)?'✓ ':''}${titles[id]}</button>`).join('')}</div><p class="tiny">Mindestens zwei Spiele. Jedes kommt einmal dran, dann mischen wir neu. Karten werden automatisch gezogen.</p>`:''}
+  ${picker('Altersgruppe','cat',{mix:'16+ · Flirt & Gefühle',hot:'18+ · Intim'},cat==='hot'?'hot':'mix')}
+  ${m==='tod'||list.includes('tod')?`<div class="mwTag" style="margin-top:16px">WAHRHEIT ODER PFLICHT</div>
+  ${picker('Reihenfolge','randomTurn',{no:'Reihum',yes:'Zufällig · alle einmal'},s.randomTurn?'yes':'no')}
+  ${picker('Intensität','level',{all:'Alle Stufen',soft:'Locker',mid:'Persönlich',bold:'Mutig'},level)}
+  <p class="tiny">${counts('truth')} Fragen · ${counts('dare')} Aufgaben · Passen jederzeit möglich</p>`:''}
+  ${help}</div>`
+ }
  if(['tabu','finger'].includes(m))return help
  if(m==='fate')return help+(host?`<button class="mwBtn" onclick="${offline()?'openOfflineFateEditor':'openFateEditor'}()">Rad bearbeiten / mischen</button>`:'')
  return `<div class="card compact-card"><span class="eyebrow">SPIELINHALTE</span>${host?`<select class="mwPick" aria-label="Inhalte" onchange="Kit.set('source',this.value)">${opts(modes,src)}</select>${src==='own'?'':`<select class="mwPick" aria-label="Kategorie" onchange="Kit.set('cat',this.value)">${opts(cats,cat)}</select>`}`:`<p>${modes[src]} · ${src==='own'?'':cats[cat]}</p>`}${src!=='own'&&['hot','group18'].includes(cat)?'<p>Nur für Erwachsene. Alle dürfen passen. Körperkontakt nur nach einem klaren Ja von beiden.</p>':''}${isTask?'<p class="tiny">12 Felder pro Dreh. '+(src==='own'?'Eure Aufgaben werden mit Karten aus „Locker“ ergänzt.':'Freie Felder füllen wir aus der gewählten Kategorie.')+'</p>':''}${help}</div>`
@@ -367,9 +380,13 @@ function todScreen(name,age,card,canPlay,canSkip,action){
  const button=(cmd,label,css='')=>`<button class="btn ${css}" onclick="${action}('${cmd}')">${label}</button>`
  const escape=s=>{const el=document.createElement('span');el.textContent=s;return el.innerHTML}
  const title=card?(card.kind==='truth'?'Wahrheit':'Pflicht'):'Wahrheit oder Pflicht?'
+ const settings=offline()?S.settings:state.settings
+ const tier=card?Decks.tier(card.kind+(age==='hot'?'18':'16'),Decks.decks.tod[card.kind+(age==='hot'?'18':'16')].indexOf(card.text)):settings.level
+ const toneLabel=({soft:'Locker',mid:'Persönlich',bold:'Mutig'})[tier]
  const wait=`<p class="sub">${escape(name)} ist dran.</p>`
  return `<div class="card mwTruth">
  <span class="eyebrow">${age==='hot'?'18+':'16+'} · WAHRHEIT ODER PFLICHT</span>
+ <div class="tiny" style="margin-top:7px">${settings.randomTurn?'Zufallsauswahl':'Reihum'}${toneLabel?' · '+toneLabel:''}</div>
  <div class="mwWho">${escape(name)}</div>
  <h2>${title}</h2>
  ${!card?canPlay?`<div class="mwChoices">${button('truth','Wahrheit')}${button('dare','Pflicht')}</div>`:wait:
@@ -384,8 +401,298 @@ setInterval(()=>{
  const el=document.querySelector('.mwTimer')
  if(!el)return
  const left=Math.max(0,Math.ceil((Number(el.dataset.until)-Date.now())/1000))
- const label=left?left+' s':'Zeit um'
+ countdown(el.dataset.until,'tod');const label=left?left+' s':'Zeit um'
  if(el.textContent!==label)el.textContent=label
 },200)
-return {todScreen,catalogue,starPayload,open,tutorial,choice,source,set,suggest,pick,wheel,collect,keep}
+style.textContent+=`
+[data-level]{display:block;margin:10px 0 16px;font:600 14px system-ui}[data-level][hidden]{display:none}[data-level] input{width:100%;margin:8px 0 0;accent-color:#c3ff90}[data-level] output{float:right}
+
+.mwField{display:grid;gap:4px;text-align:left;font-size:14px;color:#dacdeb;margin-top:12px}
+.mwField strong{color:white;font-size:16px}
+.mwGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.mwGrid .mwChip,.mwStat{margin:0;padding:12px 8px;min-width:0;white-space:normal;overflow-wrap:anywhere;border-radius:15px;border:1px solid #554668;background:#30243e;color:#eee5ff;font-size:14px;font-weight:650;line-height:1.28}
+.mwGrid .mwChip[aria-pressed=true]{background:#263c3c;border-color:#85dfbd;color:#b9ffda;opacity:1}
+.mwStat{text-align:center;font-size:12px;color:#d4c6e7}
+.mwStat b{display:block;color:#ceff94;font-size:26px;font-variant-numeric:tabular-nums}
+.mwLeader{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #ffffff20;font-size:14px;text-align:left}
+.mwLeader strong{color:#ffdc94;overflow-wrap:anywhere;text-align:right}
+.mwMix{font-size:13px;font-weight:650;line-height:1.6;border-left:3px solid #9bf0cf;padding:6px 12px;color:#d4fcec;background:#7fe4cb12;border-radius:0 12px 12px 0;margin:6px 0 12px}
+.mwMix span{display:block;color:#d2c2e8;font-weight:400}
+html.mwStill .anim-enter,html.mwStill .card,html.mwStill .vote-row,html.mwStill .btn{animation:none!important;transition:none!important}
+`
+function banner(s){return s.mixing?`<div class="mwMix">🔀 Party-Mix · ${titles[s.mode]}<span>Danach · ${titles[s.upcoming]}</span></div>`:''}
+function stats(t,players){
+ t=t||{}
+ const area=box('Party-Statistik').querySelector('section')
+ const people={...t.players}
+ for(const p of players)people[p.id]??={name:p.name}
+ const rows=Object.values(people)
+ const keys={selected:'Stimmen erhalten',minority:'In der Minderheit',truth:'Wahrheit',dare:'Pflicht',spins:'Raddrehungen',roulette:'Nieten',chaos:'Countdown verloren'}
+ const sum=k=>rows.reduce((n,p)=>n+(p[k]||0),0)
+ area.innerHTML='<div class="mwGrid">'+[[t.questions,'Abstimmungen'],[t.votes,'Stimmen'],[sum('truth')+sum('dare'),'Karten erledigt'],[t.draws,'Raddrehungen']].map(([n,l])=>`<div class="mwStat"><b>${Number(n)||0}</b>${l}</div>`).join('')+'</div><div class="mwTag">WER LIEGT VORN?</div>'
+ if(typeof Faces!=='undefined')Faces.awards(area,t,players)
+ function line(root,label,value){
+  const el=document.createElement('div'),b=document.createElement('strong')
+  el.className='mwLeader';b.textContent=value;el.append(label,b);root.append(el)
+ }
+ for(const [k,l] of Object.entries(keys)){
+  const max=Math.max(0,...rows.map(p=>p[k]||0))
+  if(max)line(area,l,rows.filter(p=>p[k]===max).map(p=>p.name).join(' & ')+' · '+max)
+ }
+ if(!area.querySelector('.mwLeader'))line(area,'Noch keine Wertung','')
+ const note=document.createElement('p');note.className='tiny';note.textContent='Aktueller Stand dieser Partie inklusive Stichwahlen. Passen zählt nicht. Tippe auf einen Namen für Details.';area.append(note)
+ for(const p of rows){
+  const d=document.createElement('details'),head=document.createElement('summary')
+  head.style.cssText='padding:12px 0;font-weight:750;cursor:pointer;overflow-wrap:anywhere'
+  head.textContent=p.name;d.append(head);area.append(d)
+  for(const [k,l] of Object.entries(keys))line(d,l,String(p[k]||0))
+ }
+}
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+const enabled=k=>localStorage.getItem('mw-fx-'+k)!=='off'&&(k!=='motion'||!motion.matches)
+function fxToggle(key){
+ localStorage.setItem('mw-fx-'+key,enabled(key)?'off':'on')
+ syncFX()
+ if(key==='buzz')buzz(25)
+ if(key==='react'){
+  $('.react19')?.remove()
+  if(typeof Faces!=='undefined')effects(state)
+ }
+}
+function syncFX(){
+ document.documentElement.classList.toggle('mwStill',!enabled('motion'))
+ document.querySelectorAll('[data-mwfx]').forEach(b=>{const on=enabled(b.dataset.mwfx);if(b.disabled)return;b.setAttribute('aria-pressed',String(on));b.textContent=b.dataset.label+(on?' · An':' · Aus')})
+}
+syncFX();motion.addEventListener?.('change',syncFX)
+function fxControls(){
+ return '<div class="mwGrid">'+[['motion','Animationen',motion.matches],['buzz','Vibration',!navigator.vibrate],...(typeof Faces==='undefined'?[]:[['react','Live-Reaktionen',false]])].map(([k,l,off])=>`<button class="mwChip" data-mwfx="${k}" data-label="${l}" aria-pressed="${enabled(k)&&!off}" ${off?'disabled':''} onclick="Kit.fxToggle('${k}')">${l} · ${off?k==='buzz'?'nicht verfügbar':'reduziert':enabled(k)?'An':'Aus'}</button>`).join('')+'</div>'
+}
+function buzz(pattern){if(!document.hidden&&enabled('buzz')&&navigator.userActivation?.hasBeenActive)try{navigator.vibrate?.(pattern)}catch{}}
+let context,master
+const on=()=>localStorage.getItem('mw-sound')==='on'
+const volume=()=>Math.min(100,Math.max(0,Number(localStorage.getItem('mw-volume')??70)||0))
+function initSound(){
+ if(!on())return
+ try{
+  if(!context){
+   context=new (window.AudioContext||window.webkitAudioContext)()
+   context.onstatechange=scheduleBeeps;master=context.createGain();master.connect(context.destination)
+  }
+  master.gain.value=volume()/100
+  if(context.state!=='running')context.resume().catch(()=>{})
+ }catch{}
+}
+function toggle(){
+ localStorage.setItem('mw-sound',on()?'off':'on')
+ if(on()){if(!volume())setVolume(70);initSound();if(!activeChaos)pulse(340,940,.18,.13)}
+ else if(master)master.gain.value=0
+ syncSound();scheduleBeeps()
+}
+function syncSound(){
+ document.querySelectorAll('[data-audio]').forEach(b=>{b.textContent=on()?'🔊 Ton an':'🔇 Ton aus';b.setAttribute('aria-pressed',String(on()))})
+ document.querySelectorAll('[data-level]').forEach(e=>{e.hidden=!on();e.querySelector('input').value=volume();e.querySelector('output').value=volume()+' %'})
+}
+function setVolume(n){
+ localStorage.setItem('mw-volume',String(n));initSound();syncSound()
+}
+function mixer(){
+ return `<button data-audio aria-pressed="${on()}" class="btn secondary" onclick="Kit.toggle()">${on()?'🔊 Ton an':'🔇 Ton aus'}</button>
+ <label data-level ${on()?'':'hidden'}>Lautstärke <output>${volume()} %</output><input type="range" min="0" max="100" step="5" value="${volume()}" oninput="Kit.setVolume(this.value)" onchange="Kit.pulse(380,920,.16,.12)"></label>`
+}
+function pulse(f,to,duration,volume,type='triangle',delay=0){
+ if(!context||!on()||document.hidden)return
+ try{
+ const c=context,o=c.createOscillator(),g=c.createGain(),t=c.currentTime+delay
+ o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+duration)
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(volume,t+.007);g.gain.exponentialRampToValueAtTime(.0001,t+duration)
+ o.connect(g);g.connect(master);o.start(t);o.stop(t+duration+.01)
+ }catch{}
+}
+function sfx(kind){
+ if(kind==='lose'||kind==='wrong')pulse(310,68,.34,.14)
+ else if(kind==='win'||kind==='correct')pulse(460,1280,.21,.11,'sine')
+ else if(kind==='skip')pulse(660,310,.13,.06)
+ else if(kind==='tick')pulse(1040,480,.045,.055)
+ else pulse(820,410,.065,.05,'sine')
+}
+document.addEventListener('pointerdown',initSound,{passive:true,capture:true})
+document.addEventListener('click',e=>{
+ if(e.target.closest('button:not(:disabled):not([data-audio]),a')){initSound();sfx('tap')}
+},true)
+window.addEventListener('storage',e=>{if(['mw-sound','mw-volume'].includes(e.key)){if(master)master.gain.value=on()?volume()/100:0;syncSound()}})
+let lastTick=''
+function countdown(deadline,phase){
+ if(!deadline||!['vote','tievote','rps','roulettePick','tod'].includes(phase))return
+ const left=Math.ceil((deadline-Date.now())/1000),key=deadline+'-'+left
+ if(left<1||left>3||key===lastTick)return
+ lastTick=key;pulse(440+100*(3-left),220,.115,.085)
+}
+const icons=['😂','🔥','👏','😮','❤️']
+function reacts(){
+ return '<div class="react19" role="group" aria-label="Reaktionen">'+icons.map((v,i)=>`<button onclick="Kit.react(${i})" aria-label="${['Lachen','Feuer','Applaus','Überrascht','Herz'][i]}">${v}</button>`).join('')+'</div>'
+}
+let lastReact=0
+function react(i){
+ if(Date.now()-lastReact<1100)return
+ lastReact=Date.now()
+ if(offline())showReact(i)
+ else if(socket.connected)socket.volatile.emit('react',i)
+}
+function showReact(i,id){
+ if(!Number.isInteger(i)||!icons[i]||!enabled('react')||document.hidden||!document.querySelector('.react19'))return
+ const el=document.createElement('div')
+ el.className='float19'
+ if(id&&typeof Faces!=='undefined')el.innerHTML=Faces.by(id,40)
+ el.append(icons[i]);el.style.left=(13+Math.random()*65)+'vw'
+ document.body.append(el)
+ if(enabled('motion'))el.animate?.([{transform:'translateY(0) scale(.6)',opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.65},{transform:'translateY(-28vh) scale(1.15)',opacity:0}],{duration:1480,easing:'ease-out'})
+ setTimeout(()=>el.remove(),enabled('motion')?1470:780)
+ pulse(350+i*85,860+i*130,.13,.052,'sine')
+}
+// The same start timestamp gives every client the same rhythm, independent of the hidden deadline.
+function rhythm(startId){
+ let seed=startId>>>0
+ const pick=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n)}
+ const beats=[]
+ let ms=0
+ function phase(gap,count){
+  for(let i=0;i<count&&ms<12000;i++,ms+=gap)beats.push({ms,gap})
+ }
+ phase(500,2+pick(2))
+ phase(300,1+pick(2))
+ phase(150,3+pick(3))
+ while(ms<12000){
+  phase(500,1+pick(3))
+  phase(300,1+pick(4))
+  phase(150,3+pick(6))
+ }
+ return beats
+}
+style.textContent+=`
+#chaosEdge{position:fixed;inset:0;pointer-events:none;z-index:1800;box-shadow:inset 0 0 0 3px #ff4b57,inset 0 0 32px 5px #f2344899;opacity:.46}
+html.mwStill #chaosEdge{opacity:.48!important}
+`
+let edge,beatTimers=[]
+function clearSignals(){
+ beatTimers.forEach(clearTimeout);beatTimers=[]
+ edge?.remove();edge=null
+}
+function signals(){
+ clearSignals()
+ if(!activeChaos||document.hidden)return
+ const {start,end,beats}=activeChaos
+ const now=performance.now()
+ if(now>=end)return
+ edge=document.createElement('div')
+ edge.id='chaosEdge';edge.setAttribute('aria-hidden','true')
+ document.body.append(edge)
+ for(const {ms,gap} of beats){
+  const at=start+ms
+  if(at<now-65||at>=end)continue
+  beatTimers.push(setTimeout(()=>{
+   if(!edge||document.hidden||performance.now()>Math.min(end,at+90))return
+   if(enabled('motion'))edge.animate?.([{opacity:gap===150?.80:.93},{opacity:.46}],{duration:gap*.91,easing:'ease-out'})
+   buzz(gap===150?16:gap===300?21:26)
+  },Math.max(0,at-now)))
+ }
+ beatTimers.push(setTimeout(clearSignals,end-now))
+}
+document.addEventListener('visibilitychange',signals)
+window.addEventListener('pagehide',clearSignals)
+window.addEventListener('pageshow',signals)
+
+let beepNodes=[],runID=null,activeChaos=null
+function silence(){
+ for(const node of beepNodes){try{node.stop();node.disconnect()}catch{}}
+ beepNodes=[];runID=null
+}
+function scheduleBeeps(){
+ if(!activeChaos||!context||!on()||document.hidden||context.state!=='running'){silence();return}
+ if(runID===activeChaos.id)return
+ silence()
+ runID=activeChaos.id
+ const now=performance.now(),at=context.currentTime
+ for(const beat of activeChaos.beats){
+  const ms=activeChaos.start+beat.ms
+  if(ms>=activeChaos.end)break
+  if(ms<now-65)continue
+  const t=at+Math.max(0,ms-now)/1000
+  const o=context.createOscillator(),g=context.createGain()
+  o.type='sine';o.frequency.value=880
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.13,t+.006)
+  g.gain.setValueAtTime(.13,t+.072);g.gain.linearRampToValueAtTime(0,t+.09)
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+.095);beepNodes.push(o)
+ }
+}
+function chaosClock(s){
+ if(s?.phase!=='chaosPlay'){activeChaos=null;clearSignals();silence();return}
+ const id=s.chaosStartedAt
+ if(activeChaos?.id!==id){
+  const elapsed=Math.max(0,(s.serverTime??Date.now())-id)
+  const start=performance.now()-elapsed
+  // Online schedule a uniform beat up to the maximum. The reveal cancels the rest.
+  activeChaos={id,start,beats:rhythm(id),end:start+(offline()?s.deadline-id:12000)}
+  signals()
+ }
+ scheduleBeeps()
+}
+document.addEventListener('visibilitychange',scheduleBeeps)
+window.addEventListener('pagehide',silence)
+window.addEventListener('pageshow',scheduleBeeps)
+
+function burst(){
+ if(!enabled('motion')||!Element.prototype.animate)return
+ for(let i=0;i<32;i++){
+  const el=document.createElement('i'),dir=i%2?1:-1
+  el.style.cssText=`pointer-events:none;position:fixed;z-index:5000;left:${dir===1?2:98}vw;top:56vh;width:7px;height:12px;border-radius:2px;background:${['#e3ff8b','#ff9ece','#a3eaff','#ffd582','#bd9bff'][i%5]}`
+  document.body.append(el)
+  const x=dir*(12+Math.random()*65),y=8+Math.random()*35
+  el.animate([{transform:'scale(.3)'},{offset:.4,transform:`translate(${x*.65}vw,-${y}vh) rotate(260deg)`,opacity:1},{transform:`translate(${x}vw,28vh) rotate(650deg)`,opacity:0}],{duration:900+Math.random()*650,easing:'ease-out'}).onfinish=()=>el.remove()
+ }
+}
+let scene='',jobs=[]
+function effects(s){
+ chaosClock(s)
+ const phase=s?.phase,card=s?.todCard||s?.tod?.card
+ const key=s?[s.code,s.mode,s.round,phase,s.number,s.idx,s.voter,s.todIndex,s.tod?.turn,card?.kind,s.roundNumber,s.rpsRounds,s.rouletteRound,s.rouletteBoard,s.spinStart,s.fateSpinAt,s.chaosWheelAt].join('/'):''
+ if(typeof Faces!=='undefined'&&enabled('react')&&['result','rpsresult','resolved','chaosPrize','fateResult'].includes(phase)&&!$('.react19')){
+  const top=$('#roomMenu')
+  if(top)top.insertAdjacentHTML('afterend',reacts())
+ }
+ if(scene===key)return
+ scene=key;jobs.forEach(clearTimeout);jobs=[]
+ if(!s)return
+ const later=(ms,fn)=>jobs.push(setTimeout(fn,ms))
+ const beat=()=>{pulse(150,53,.17,.15);later(150,()=>pulse(125,58,.12,.1))}
+ const reveal=['prize','chaosPrize','fateResult','result','whoResult','majorityResult','rpsReveal','rpsresult','tieFinal','resolved'].includes(phase)
+ const loss=['chaosReveal','chaosLoser'].includes(phase)
+ if(reveal){burst();buzz([30,55,60]);pulse(300,920,.19,.055)}
+ if(loss){if(offline()&&s.mode==='chaos')pulse(190,36,.42,.18);buzz([85,65,90]);beat();later(630,beat)}
+ if(['wheel','fateSpin','chaosWheel'].includes(phase)){
+  const start=s.spinStart||s.fateSpinAt||s.chaosWheelAt||Date.now()
+  const elapsed=Date.now()-start
+  for(const ms of [300,1140,1880,2570,3170,3710,4160])if(ms>=elapsed)later(ms-elapsed,beat)
+ }
+ if(phase==='tod'&&!card&&s.settings.randomTurn&&enabled('motion')){
+  const name=$('.mwWho')
+  name?.animate?.([{opacity:0,transform:'translateY(-24px)'},{opacity:1,transform:'translateY(4px)',offset:.75},{transform:'none'}],{duration:480})
+ }
+ if(phase==='tod'){pulse(card?760:270,card?190:530,.14,.07);buzz(card?25:12)}
+ if(!enabled('motion'))return
+ const target=phase==='tod'?$('.mwTruth'):document.querySelector('.card:not(.room-menu):not(.hidden):not(.lobby-summary)')
+ if(target&&(reveal||loss||['vote','tievote','tod','roulettePick','rps'].includes(phase))){
+  const from=loss?'translateX(-7px)':reveal?'translateY(14px) scale(.93)':'perspective(700px) rotateY(-36deg) translateY(10px)'
+  target.animate?.([{opacity:.3,transform:from},{opacity:1,transform:'none'}],{duration:360,easing:'cubic-bezier(.16,.85,.25,1)'})
+ }
+ if(reveal)document.querySelectorAll('.vote-row,.side').forEach((el,i)=>el.animate?.([{opacity:0,transform:'translateX(-14px)'},{opacity:1,transform:'none'}],{duration:250,delay:80+i*55,fill:'backwards'}))
+}
+document.addEventListener('pointerdown',e=>{
+ const b=e.target.closest('button:not(:disabled)')
+ if(b&&enabled('motion'))b.animate?.([{scale:'1'},{scale:'.96'},{scale:'1'}],{duration:165})
+},{passive:true})
+
+function soundChip(){
+ return `<button data-audio class="mwBtn" style="min-height:40px;width:auto;margin:5px" aria-pressed="${on()}" onclick="Kit.toggle()">${on()?'🔊 Ton an':'🔇 Ton aus'}</button>`
+}
+return {soundChip,toggle,mixer,setVolume,pulse,sfx,react,showReact,countdown,burst,buzz,stats,banner,effects,fxControls,fxToggle,todScreen,catalogue,starPayload,open,tutorial,choice,source,set,suggest,pick,wheel,collect,keep}
 })()

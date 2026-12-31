@@ -1405,9 +1405,17 @@ truth18.push(...[
   "Welche ehrliche Rückmeldung über dich als Liebespartner würdest du dich heute trauen einzuholen?"
 ])
 const tod={truth16,dare16,truth18,dare18}
-function todPick(age,kind,bag,pref){
+// Editorial levels refer to positions in the four original age-specific decks.
+const levels={
+ truth16:[[13,18,19,20,21,22,23,24,25,29,34,39,41,47,50,51,53,56,63,69,71,72,73,76,77,78],[0,1,4,7,10,11,14,26,32,33,36,37,38,42,44,55,58,59,61,64,68,70,74,75,79]],
+ truth18:[[13,14,16,17,18,22,27,33,34,36,37,38,39,44,46,53,55,63,65,66,68,70,71,74,76,79],[0,1,3,4,5,7,9,11,12,15,19,20,24,26,28,30,32,41,49,57,61,72,73,75,78]],
+ dare16:[[6,7,9,12,13,16,17,18,19,22,25,32,34],[0,1,4,8,10,11,14,20,24,29,35,38,39]],
+ dare18:[[4,10,12,16,21,22,23,24,25,26,28,29,31],[0,1,2,3,5,9,14,15,32,33,37,38,39]]
+}
+function tier(cat,i){const [low,high]=levels[cat];return low.includes(i)?'soft':high.includes(i)?'bold':'mid'}
+function todPick(age,kind,bag,pref,level){
  const cat=kind+(age==='hot'?'18':'16')
- const [text]=draw('tod',cat,1,bag,pref)
+ const [text]=draw('tod',cat,1,bag,pref,level)
  return {kind,text,seconds:timed.get(text)||0,until:0}
 }
 const catalog=[],byCard=new Map(),known=new Set()
@@ -1445,9 +1453,11 @@ function preferences(raw){
  return {ids,boost:[0,30,50,90,100].includes(raw?.boost)?raw.boost:100}
 }
 function localPrefs(){return globalThis.Decks?.local?.()}
-function draw(m,cat,n,bag,pref=localPrefs()){
+function draw(m,cat,n,bag,pref=localPrefs(),level){
  const d=decks[m]
- const subset=Object.hasOwn(d,cat)?d[cat]:d.mix
+ let subset=Object.hasOwn(d,cat)?d[cat]:d.mix
+ const filtered=m==='tod'&&['soft','mid','bold'].includes(level)
+ if(filtered)subset=subset.filter((_,i)=>tier(cat,i)===level)
  if(!Number.isInteger(n)||n<0||n>subset.length)throw RangeError('Ungültige Kartenanzahl')
  // Weighted sampling without replacement inside each draw.
  if(pref?.boost&&pref.ids.size){
@@ -1464,7 +1474,7 @@ function draw(m,cat,n,bag,pref=localPrefs()){
    return picks
   }
  }
- const key=(m==='tod'&&cat.startsWith('truth')?'v216-':'v212-')+m+'-'+cat, left=bag[key]??=[], result=[]
+ const key=(m==='tod'&&cat.startsWith('truth')?'v216-':'v212-')+m+'-'+cat+(filtered?'-'+level:''), left=bag[key]??=[], result=[]
  const seen=new Set()
  while(result.length<n){
    if(!left.length)left.push(...subset.map((_,i)=>i))
@@ -1495,5 +1505,31 @@ function wheel(items,mode,settings={},used=[],bag={},pref=localPrefs()){
 function fateSet(items,pref=localPrefs()){
  return items.length>=10?items:wheel(items,'fate',{},[],{},pref)
 }
-globalThis.Decks={draw,pools,wheel,fateSet,decks,catalog,preferences,todPick}
+globalThis.Decks={tier,draw,pools,wheel,fateSet,decks,catalog,preferences,todPick}
 })()
+
+globalThis.Party={
+ modes:['who','majority','tod','roulette','chaos','fate'],
+ order(list,previous){
+  const a=[...list]
+  for(let i=a.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1))
+   ;[a[i],a[j]]=[a[j],a[i]]
+  }
+  if(a.length>1&&a[0]===previous)[a[0],a[1]]=[a[1],a[0]]
+  return a
+ },
+ turns(game,ids){
+  const a=game.settings.randomTurn?this.order(ids,game.lastTurn):ids
+  game.lastTurn=a.at(-1)
+  return a
+ },
+ next(game){
+  const list=game.settings.rotation||this.modes
+  if(!game.mixQueue?.length)game.mixQueue=this.order(list,game.mode)
+  const current=game.mixQueue.shift()
+  if(!game.mixQueue.length)game.mixQueue=this.order(list,current)
+  game.upcoming=game.mixQueue[0]
+  return current
+ }
+}

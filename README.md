@@ -1,9 +1,48 @@
-# Mitternachtswahl 2.33
+# Mitternachtswahl 3.1
 
 Entwickelt von Maximilian Mertens
 
+## Neu in 3.1
+
+Farbchaos zeigt auf der Ablage die gültige Farbe mit Symbol und Farbnamen, auch nach Farbwahl, +4, Schild und Spiegel. Wählt eine helle Karte, gegebenenfalls die gewünschte Farbe oder Person und bestätigt den Zug. Die abgedunkelten Karten sind gerade gesperrt. Bei Arschloch wird auch die benötigte Anzahl gleichwertiger Karten geprüft. Busfahrer zeigt an, wer aufdeckt oder ablegen kann.
+
+Vor jedem Duell und Bonusduell erscheinen drei Schritte. Online bestätigen die beiden Personen einzeln, am gemeinsamen Handy gibt es eine gemeinsame Bestätigung. Solange beide online sind, läuft beim Lesen kein Zugtimer. Bei einer getrennten Verbindung kann die eingestellte Automatik das Duell überspringen. Der Gastgeber kann es auch manuell überspringen.
+
+## Vor dem Spieleabend
+
+1. ZIP entpacken und alle 15 Dateien gemeinsam im Hauptverzeichnis des GitHub-Projekts ersetzen. Keine laufende Partie aktualisieren.
+2. Auf Render eine Instanz mit „npm install“ und „npm start“ betreiben. Den erfolgreichen Deploy prüfen.
+3. Hauptadresse öffnen, bei Bedarf „Nach Updates suchen“ und „Neue Version laden“ wählen. Vor dem Beitritt auf allen Handys Version 3.1 prüfen. Eine installierte App ebenfalls einmal online öffnen.
+4. Eine Einladung mit zwei Handys testen. Über „Offline bereit“ erkennt ihr, ob die Ein-Handy-Spiele für einen Netzausfall bereit sind. Ein Online-Raum kann nicht in ein Offline-Spiel umgewandelt werden.
+
+## Wenn es hakt
+
+- Dasselbe Handy und denselben Browser verwenden. Ein zweiter Tab übernimmt die Sitzung. Bei einem Abbruch zuerst auf die Wiederverbindung warten. Beim Ausfall aller Teilnehmer pausiert die Partie. Anschließend unter „Spielleitung“ fortsetzen.
+- Nach 60 Sekunden ohne Gastgeber übernimmt ein verbundener Mitspieler. Der ursprüngliche Gastgeber bekommt die Leitung bei Rückkehr mit seiner Sitzung zurück. Eine bewusste Übergabe ist dauerhaft.
+- Unter „Spielleitung“ zuerst „Spiel reparieren“ versuchen. Das gleicht den Stand ab und prüft Timer. Bei Bedarf fortsetzen, einen Zug automatisch ausführen oder überspringen. Erst danach eine neue Runde beginnen oder zur Lobby wechseln. Beim Entfernen eines aktiven Kartenspielers endet die Kartenpartie.
+- Unter „Spieloptionen“ den automatischen Zug ausschalten oder 15, 30, 45 oder 60 Sekunden einstellen. Standard sind 45 Sekunden. Zeitspiele, Abstimmungen und Stein, Schere, Papier haben eigene Fristen. Die Spielleitung bestätigt weiterhin die Ergebnisse.
+- Unter „Anzeige & Hinweise“ lassen sich Erinnerungen, Warnung vor dem Neuladen und je nach Gerät Vollbild und Wachhalten einstellen.
+
+## Busfahrer
+
+Zwei bis zehn Personen spielen mit je vier Handkarten. Die Spielleitung deckt 15 Pyramidenkarten auf. Wer denselben Wert hält, kann ablegen und je nach Reihe ein bis fünf Punkte zuweisen oder passen. Nach der Pyramide fährt die Person mit den meisten übrigen Karten. Bei Gleichstand entscheidet die niedrigste gezogene Stichkarte.
+
+Nur der Fahrer tippt höher oder tiefer. Die anderen schauen zu. Gleichstand wiederholt den Tipp, ein Fehler setzt die Strecke zurück. Fünf richtige Stationen in Folge gewinnen, der fünfte Fehler beendet die Fahrt. Keine Einstiegsfragen und kein Rad.
+
+## Wertung und Rollen
+
+Siege und Niederlagen stehen nebeneinander. Bei neutralen Aktionen oder Gleichstand gibt es keinen künstlichen Verlierer aus dem Spielablauf. Die Zwischenstände lassen sich ausschalten oder nach einer, drei oder fünf Wertungen anzeigen. Online gelten sie für den Raum. Am gemeinsamen Handy zählen entschiedene Abstimmungen, Duelle, Roulette und Countdown.
+
+Zufallsrollen sind online optional. Die Spielleitung wählt Häufigkeit, mögliche Rollen und Anzeige. Glückspilz und Pechvogel beeinflussen Startkarten und haben eine Chance von einem Viertel, die Abendwertung zu verändern. Unantastbar und Verlierer bestimmen die persönliche Abendwertung. Bei Kartenspielen kann die Verteilung beeinflusst werden. Die ausgespielten Ergebnisse, Handlungen und abgegebenen Stimmen bleiben eigenständig. Aufgaben und Trinkaktionen sind freiwillig.
+
+## Betrieb und Datenschutz
+
+Der Server sichert geänderte Räume in kurzen Abständen im Verzeichnis MW_DATA_DIR, sonst im Arbeitsverzeichnis unter .mw-private. Die Dateien enthalten unter anderem Spieltexte, Sitzungsdaten und Karten im Klartext und müssen privat bleiben. Keine dieser Dateien ins Repository hochladen. Bei regulärem Schließen wird der Raum gelöscht, leere Räume verfallen nach etwa zwölf Stunden. Bei abruptem Abbruch können letzte Änderungen fehlen.
+
+Bei einem Neustart mit demselben Speicher laden laufende Partien pausiert. Render verwendet standardmäßig flüchtigen Speicher. Für Wiederherstellung über Neustarts und Deployments hinweg eine persistente Disk einrichten und MW_DATA_DIR auf ein Verzeichnis darauf setzen, etwa /var/data/mitternachtswahl bei Mount /var/data. Siehe https://render.com/docs/disks. Der Server funktioniert auch ohne Disk, dann können Räume beim Neustart verloren gehen.
+
 ## Online-Kartenspiele
-Die Lobby bietet zwei separate Spiele außerhalb des Party-Mix. Alle erhalten ihre Hand über ihre eigene Verbindung. Farbchaos hat die Auswahl Standard, Alle Karten und Eigene Auswahl. Der Gastgeber wählt vor dem Austeilen 5, 7 (Standard), 10 oder 15 Startkarten pro Person. Bei Bedarf werden weitere vollständige Kartensätze hinzugemischt. Bei Farbchaos darf pro Zug nur eine Karte abgelegt werden. Arschloch nutzt automatisch 32 Karten bis vier oder 52 ab fünf Personen. Das Blatt lässt sich auch manuell wählen. Rangfolge und Tausch gelten ab der zweiten Partie in gleicher Besetzung. Bei Verbindungsverlust wartet der Tisch auf den Wiedereinstieg. Verlässt jemand am Tisch absichtlich den Raum, geht es zur Lobby zurück. Der Gastgeber kann eine Partie über Spiel wechseln abbrechen.
+Die Lobby bietet drei separate Spiele außerhalb des Party-Mix. Alle erhalten ihre Hand über ihre eigene Verbindung. Farbchaos hat die Auswahl Standard, Alle Karten und Eigene Auswahl. Der Gastgeber wählt vor dem Austeilen 5, 7 (Standard), 10 oder 15 Startkarten pro Person. Bei Bedarf werden weitere vollständige Kartensätze hinzugemischt. Bei Farbchaos darf pro Zug nur eine Karte abgelegt werden. Arschloch nutzt automatisch 32 Karten bis vier oder 52 ab fünf Personen. Das Blatt lässt sich auch manuell wählen. Rangfolge und Tausch gelten ab der zweiten Partie in gleicher Besetzung. Bei Zeitüberschreitung kann der Server den Zug übernehmen. Verlässt jemand am Tisch absichtlich den Raum, geht es zur Lobby zurück. Der Gastgeber kann eine Partie über Spiel wechseln abbrechen.
 
 ## Wiedereinstieg
 Bei Online-Ergebnissen öffnet „QR-Code zum Beitreten“ die Einladung. Neue Gäste spielen ab dem nächsten Rundenwechsel mit. Ein Durchgang oder eine einzelne Frage kann Teil einer längeren Runde sein. Für den Wiedereinstieg braucht ihr dieselbe Browsersitzung und einen offenen Raum.
@@ -17,7 +56,7 @@ QR-Code und Link mit ?room= führen direkt zu Name und Figur. Über das Zahnrad 
 ## Web-App installieren
 
 1. Alle 15 Dateien aus der ZIP gemeinsam im Hauptverzeichnis hochladen. Der Server muss auch die fünf neuen Dateien app.webmanifest, pwa.js, icon-180.png, icon-192.png und icon-512.png ausliefern. Auf Render wie bisher npm install und npm start verwenden.
-2. Nach dem Deployment die Hauptadresse in Safari öffnen. Unten muss Version 2.33 stehen. Bei alter Anzeige alle offenen Spieltabs schließen und online neu öffnen.
+2. Nach dem Deployment die Hauptadresse in Safari öffnen. Unten muss Version 3.1 stehen. Bei alter Anzeige alle offenen Spieltabs schließen und online neu öffnen.
 3. Am iPhone in Safari „Teilen“ und „Zu Home-Bildschirm hinzufügen“ wählen. Falls angeboten „Als Web-App öffnen“ aktivieren. Dann „Hinzufügen“ antippen. Unter Android in Chrome die Installation über das Menü starten.
 4. Über das neue Symbol einmal mit Internet öffnen. Auf „Offline bereit“ warten, dann im Flugmodus „Ein Handy / Offline“ testen. Online-Räume brauchen eine Verbindung. Die Web-App nutzt den eigenständigen Anzeigemodus. Systemleisten können sichtbar bleiben.
 5. Die Startseite und die App-Info melden Updates. Mit „Neue Version laden“ lässt sich ein bereitstehendes Update übernehmen. Die App lädt laufende Spiele nicht von selbst neu. Ein Server-Neustart beim Deployment kann laufende Online-Räume beenden.
@@ -70,7 +109,7 @@ Das Trinkrad ist auch einzeln unter Schicksalsrad verfügbar. Jeder Dreh zeigt 1
 
 Online einmal Namen eingeben und die vorgeschlagene Figur übernehmen, würfeln oder anpassen. Der Gastgeber tippt in jedem Spiel auf „Spiel wechseln“ und bestätigt. Die laufende Runde endet für alle. Raum, Namen, Figuren, Spielzeiten und bisherige Statistik bleiben erhalten. Dann in der Lobby das nächste Spiel wählen und starten. „Raum schließen“ beendet die gemeinsame Sitzung. Ein Serverneustart löscht aktive Räume.
 
-Countdown-Chaos zieht für jeden Durchgang eine neue, geheime Dauer von 3.000 bis 12.000 Millisekunden. Auch beim Weitergeben bleibt dieselbe Uhr aktiv. Online kennt nur der Server das Ende. Offline steht der Endzeitpunkt im lokalen Spielstand, damit Neuladen keine neue Dauer auslöst. Die kurze Online-Ankündigung kommt davor. Ton direkt im Spiel oder über das Zahnrad einschalten. Online wird nach 1,8 Sekunden automatisch weitergegeben, wenn niemand tippt. Im Vordergrund wechseln die Pieptöne zwischen 500, 300 und 150 Millisekunden Abstand. Der Rhythmus enthält Fehlalarme und ist von der geheimen Dauer unabhängig. Dazu pulsiert ein schmaler roter Bildschirmrand. Bei deaktivierten Animationen bleibt er ruhig. Auf unterstützten Geräten gibt es kurze Vibrationsimpulse. Ton, Animationen und Vibration lassen sich einzeln über das Zahnrad steuern. Ton und Lautstärke gelten auf diesem Gerät. Online gibt es bei Ergebnissen fünf Live-Reaktionen, abschaltbar im Zahnrad.
+Countdown-Chaos zieht für jeden Durchgang eine neue, geheime Dauer von 3.100 bis 12.000 Millisekunden. Auch beim Weitergeben bleibt dieselbe Uhr aktiv. Online kennt nur der Server das Ende. Offline steht der Endzeitpunkt im lokalen Spielstand, damit Neuladen keine neue Dauer auslöst. Die kurze Online-Ankündigung kommt davor. Ton direkt im Spiel oder über das Zahnrad einschalten. Online wird nach 1,8 Sekunden automatisch weitergegeben, wenn niemand tippt. Im Vordergrund wechseln die Pieptöne zwischen 500, 300 und 150 Millisekunden Abstand. Der Rhythmus enthält Fehlalarme und ist von der geheimen Dauer unabhängig. Dazu pulsiert ein schmaler roter Bildschirmrand. Bei deaktivierten Animationen bleibt er ruhig. Auf unterstützten Geräten gibt es kurze Vibrationsimpulse. Ton, Animationen und Vibration lassen sich einzeln über das Zahnrad steuern. Ton und Lautstärke gelten auf diesem Gerät. Online gibt es bei Ergebnissen fünf Live-Reaktionen, abschaltbar im Zahnrad.
 
 ## Online-Figuren und Siegertreppe
 
@@ -91,7 +130,7 @@ Bei „Wer würde eher?“ zeigt die Treppe, wer die meisten Stimmen hat. Diese 
 1. ZIP in der Dateien-App antippen. Den entpackten Ordner öffnen.
 2. Alle 15 Dateien zusammen im Hauptverzeichnis des bisherigen GitHub-Projekts hochladen. Gleichnamige Dateien ersetzen. Keine ZIP und keinen Unterordner hochladen.
 3. Änderungen auf main speichern. Auf Render die Bereitstellung prüfen, bei Bedarf Manual Deploy → Deploy latest commit. Build mit npm install, Start mit npm start. Eine Serverinstanz verwenden. Laufende Online-Räume gehen bei einem Neustart verloren.
-4. Die bisherige Adresse mit Internet aufrufen und nach dem Laden erneut öffnen. Die Sammlung zeigt 2.33 an. Vor der Party die Offline-Seite im Flugmodus testen. Browserdaten behalten.
+4. Die bisherige Adresse mit Internet aufrufen und nach dem Laden erneut öffnen. Die Sammlung zeigt 3.1 an. Vor der Party die Offline-Seite im Flugmodus testen. Browserdaten behalten.
 
 ## Wahrheit oder Pflicht
 

@@ -195,7 +195,49 @@ function nextFate(resume=false){if(!resume&&bonus25('nextFate'))return;
   return S.mode==='roulette'?nextRoulette(true):nextChaos(true)
  }
  Party.surprise(S,S.players);readyFields();if((S.spinItems?.[S.fateSelection]||'')!=='Noch mal drehen'){S.fateTurn++;S.offset25=(S.offset25||0)+1}if(S.fateTurn>=Party.count(S)){S.round++;if(S.mixing)return newRound();S.fateTurn=0}S.phase='fateReady';save();render()}
-function nav(){return `${Kit.banner(S)}<div class="topnav"><span class="pill">RUNDE ${S.round} · ${S.players.length} ${S.players.length===1?'Person':'Spieler'}</span><div style="display:flex;gap:5px"><button aria-label="Party-Statistik" onclick="showAwards()">🏆</button><button onclick="home()">⌂ Beenden</button></div></div><p class="tiny">${NAMES[S.mode]} · Ein Handy · keine Verbindung nötig</p>`}
+function recap3(){
+ const ids=S.players.map(p=>p.id),d=S.duel
+ let won=[],lost=[]
+ if(S.phase==='majorityResult'&&S.majResult.winner){
+  for(const v of S.votes)if(v.value)(v.value===S.majResult.winner?won:lost).push(v.id)
+ }else if(S.phase==='battle'&&d?.winner&&d.loser){
+  won=[d.winner.id];lost=[d.loser.id]
+ }else{
+  const id=S.phase==='whoResult'&&S.tied?.length===1?S.tied[0]:S.phase==='tieFinal'?S.finalLoser:S.phase==='chaosLoser'?S.players[S.currentLoser]?.id:null
+  if(ids.includes(id)){lost=[id];won=ids.filter(x=>x!==id)}
+ }
+ if(!won.length&&!lost.length){S.last3=null;return ''}
+ const stats=ensureStats(),key=[S.round,S.phase,S.idx,S.duelNo,S.rouletteRound,won,lost].join('/')
+ if(key!==S.last3){
+  S.last3=key;stats.total3=(stats.total3||0)+1
+  for(const id of won)statPlayer(id,'wins')
+  for(const id of lost)statPlayer(id,'losses')
+  save()
+ }
+ const line=(css,label,list)=>list.length?'<div class="'+css+'"><b>'+label+' · </b>'+list.map(id=>escapeHTML(S.players.find(p=>p.id===id)?.name)).join(', ')+'</div>':''
+ const top=(key,label)=>{
+  const items=Object.values(stats.players),max=Math.max(...items.map(p=>p[key]||0))
+  return max?'<div>'+label+' · '+items.filter(p=>p[key]===max).map(p=>escapeHTML(p.name)).join(', ')+' ('+max+')</div>':''
+ }
+ const n=S.settings.interval3??3
+ return '<section class="card anim-enter" style="padding:14px;overflow-wrap:anywhere">'+
+ line('good','Gewonnen',won)+line('danger','Verloren',lost)+(n&&stats.total3%n===0?'<div class="tiny"><b>🏆 Zwischenstand</b>'+top('wins','Meiste Siege')+top('losses','Pechvogel des Abends')+'</div>':'')+'</section>'
+}
+let lock3=null
+async function screen3(){
+ if(!navigator.wakeLock||document.hidden||localStorage.getItem('night3-wake')!=='yes'){
+  if(lock3)await lock3.release().catch(()=>{})
+  lock3=null;return
+ }
+ if(!lock3||lock3.released)try{lock3=await navigator.wakeLock.request('screen')}catch{say('Bildschirm kann gerade nicht wach gehalten werden.')}
+}
+document.addEventListener('visibilitychange',screen3)
+window.addEventListener('pageshow',screen3)
+async function full3(){
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{say('Vollbild ist gerade nicht verfügbar.')}
+}
+
+function nav(){return `${Kit.banner(S)}<div class="topnav"><span class="pill">RUNDE ${S.round} · ${S.players.length} ${S.players.length===1?'Person':'Spieler'}</span><div style="display:flex;gap:5px"><button aria-label="Party-Statistik" onclick="showAwards()">🏆</button><button onclick="home()">⌂ Beenden</button></div></div><p class="tiny">${NAMES[S.mode]} · Ein Handy · keine Verbindung nötig</p>${recap3()}`}
 function toggleOfflineSettings(){offlineSettingsOpen=!offlineSettingsOpen;refreshOfflineSettings()}
 function openOfflineSettings(){offlineSettingsOpen=true;refreshOfflineSettings();document.querySelector('#offlineSettings')?.scrollIntoView({behavior:'smooth',block:'start'})}
 function openOfflineFateEditor(){
@@ -224,7 +266,11 @@ function offlineFateHTML(){
 function refreshOfflineSettings(){
  const panel=document.querySelector('#offlineSettings'),gear=document.querySelector('#offlineGear');if(!panel||!gear)return;
  panel.hidden=!offlineSettingsOpen;gear.setAttribute('aria-expanded',String(offlineSettingsOpen));if(!offlineSettingsOpen)return;
- panel.innerHTML=`<div class="row"><h2>⚙️ Einstellungen</h2><button class="settings-open-btn" style="width:auto;padding:8px 11px" onclick="toggleOfflineSettings()">✕</button></div><button class="btn secondary" onclick="Kit.catalogue()">📚 Allgemeine Sammlung</button><button class="btn secondary" onclick="Kit.open()">🔒 Meine Sammlung</button>${Kit.fxControls()}<span class="setting-title">🔊 Ton auf diesem Handy</span>${soundButton()}${S?`<hr style="border:0;border-top:1px solid #655374;margin:16px 0"><span class="setting-title">⏱️ Abstimmung pro Person</span><select aria-label="Abstimmungszeit" class="field" onchange="setting('vote',this.value)">${[15,30,45,60,90].map(t=>`<option value="${t}" ${S.settings.vote===t?'selected':''}>${t} Sekunden</option>`).join('')}</select><span class="setting-title">✊ Stein, Schere, Papier</span><select aria-label="Zeit für Stein Schere Papier" class="field" onchange="setting('rps',this.value)">${[10,15,20,30].map(t=>`<option value="${t}" ${S.settings.rps===t?'selected':''}>${t} Sekunden</option>`).join('')}</select><p class="tiny">Die Zeiten gelten für die nächste jeweilige Aktion. Die Abstimmungszeit gilt pro Person.</p><hr style="border:0;border-top:1px solid #655374;margin:16px 0"><span class="setting-title">🎡 Schicksalsrad: Felder</span>${offlineFateHTML()}`:'<p class="tiny">Die Spielzeiten kannst du einstellen, sobald du die Offline-Partie eingerichtet hast.</p>'}`;
+ panel.innerHTML=`<div class="row"><h2>⚙️ Einstellungen</h2><button class="settings-open-btn" style="width:auto;padding:8px 11px" onclick="toggleOfflineSettings()">✕</button></div><button class="btn secondary" onclick="Kit.catalogue()">📚 Allgemeine Sammlung</button><button class="btn secondary" onclick="Kit.open()">🔒 Meine Sammlung</button>${Kit.fxControls()}<span class="setting-title">🔊 Ton auf diesem Handy</span>${soundButton()}
+${navigator.wakeLock?`<label class="setting-title"><input type="checkbox" ${localStorage.getItem('night3-wake')==='yes'?'checked':''} onchange="localStorage.setItem('night3-wake',this.checked?'yes':'no');screen3()"> Bildschirm wach halten</label>`:''}
+${document.fullscreenEnabled?'<button class="btn secondary" onclick="full3()">Vollbild umschalten</button>':''}
+${S?`<label class="setting-title">Zwischenstand<select class="field" onchange="S.settings.interval3=+this.value;save();render()">${[0,1,3,5].map(n=>`<option value="${n}" ${n===(S.settings.interval3??3)?'selected':''}>${['Aus','Jede Wertung','','Alle 3 Wertungen','','Alle 5 Wertungen'][n]}</option>`).join('')}</select></label>`:''}
+${S?`<hr style="border:0;border-top:1px solid #655374;margin:16px 0"><span class="setting-title">⏱️ Abstimmung pro Person</span><select aria-label="Abstimmungszeit" class="field" onchange="setting('vote',this.value)">${[15,30,45,60,90].map(t=>`<option value="${t}" ${S.settings.vote===t?'selected':''}>${t} Sekunden</option>`).join('')}</select><span class="setting-title">✊ Stein, Schere, Papier</span><select aria-label="Zeit für Stein Schere Papier" class="field" onchange="setting('rps',this.value)">${[10,15,20,30].map(t=>`<option value="${t}" ${S.settings.rps===t?'selected':''}>${t} Sekunden</option>`).join('')}</select><p class="tiny">Die Zeiten gelten für die nächste jeweilige Aktion. Die Abstimmungszeit gilt pro Person.</p><hr style="border:0;border-top:1px solid #655374;margin:16px 0"><span class="setting-title">🎡 Schicksalsrad: Felder</span>${offlineFateHTML()}`:'<p class="tiny">Die Spielzeiten kannst du einstellen, sobald du die Offline-Partie eingerichtet hast.</p>'}`;
 }
 function soundButton(){return Kit.mixer()}
 function welcome(){return `<div class="eyebrow">📱 EIN HANDY / OFFLINE</div><h1 class="hero">Alle spielen <span class="grad">zusammen.</span></h1><p class="sub">Wählt ein Spiel aus. Wir zeigen euch dann genau, was ihr tun müsst. Ihr braucht nur ein Handy.</p><div class="card compact-card"><button class="btn" onclick="beginSetup()">🎮 Spiel auswählen</button><a class="btn secondary" href="/">← Spielart auswählen</a></div><div id="mwHome"><span data-ready role="status">Offline-Speicher wird geprüft …</span><button type="button" data-install>App installieren</button><button type="button" id="mwUpdate" hidden>Neue Version laden ↻</button></div>`}
@@ -287,7 +333,7 @@ function todAct(cmd,resume=false){if(!resume&&["pass","done"].includes(cmd)&&bon
  }else return
  save();render()
 }
-function render(){const show25=document.querySelector('[data-options25]')?.open,amount25=document.querySelector('[data-amount25]')?.open;wheelBusy=false; if(!S){Kit.effects(null);app.innerHTML=welcome();refreshOfflineSettings();cacheStatus();return}Kit.remember(S);let v={battle:()=>nav()+Kit.battle(S),ballot:()=>nav()+Kit.ballot(S),neverResult:()=>nav()+Kit.neverResult(S),tod:todView,setup,fingerPlay,entryHandoff:()=>handoff(S.players[S.entryIndex]?.name,'Anonyme Eingabe', 'gotoEntry()'),entry,voteHandoff:()=>handoff(S.players[S.voter]?.name,S.mode==='majority'?'A/B-Abstimmung':`Geheime Abstimmung · Frage ${S.idx+1}`,'readyVote()'),vote:voteScreen,majorityResult,whoResult,rpsHandoff:()=>handoff(S.players.find(p=>p.id===S.rpsPlayers[S.rpsVoter])?.name,'Stein, Schere, Papier','readyRps()'),rps:rpsReady,rpsReveal,tieFinal,chaosReady,chaosPlay,chaosLoser:loserScreen,roulettePick:board,rouletteSafe, wheel:wheelScreen, prize,fateReady,fateResult};app.innerHTML=((v[S.phase]||setup))();if(show25&&document.querySelector('[data-options25]'))document.querySelector('[data-options25]').open=true;if(amount25&&document.querySelector('[data-amount25]'))document.querySelector('[data-amount25]').open=true;refreshOfflineSettings();Kit.effects(S);if(S.phase==='wheel')animateWheel()}
+function render(){const show25=document.querySelector('[data-options25]')?.open,amount25=document.querySelector('[data-amount25]')?.open;wheelBusy=false; if(!S){Kit.effects(null);app.innerHTML=welcome();refreshOfflineSettings();cacheStatus();return}if(!['battle','majorityResult','whoResult','tieFinal','chaosLoser'].includes(S.phase))S.last3=null;Kit.remember(S);let v={battle:()=>nav()+Kit.battle(S),ballot:()=>nav()+Kit.ballot(S),neverResult:()=>nav()+Kit.neverResult(S),tod:todView,setup,fingerPlay,entryHandoff:()=>handoff(S.players[S.entryIndex]?.name,'Anonyme Eingabe', 'gotoEntry()'),entry,voteHandoff:()=>handoff(S.players[S.voter]?.name,S.mode==='majority'?'A/B-Abstimmung':`Geheime Abstimmung · Frage ${S.idx+1}`,'readyVote()'),vote:voteScreen,majorityResult,whoResult,rpsHandoff:()=>handoff(S.players.find(p=>p.id===S.rpsPlayers[S.rpsVoter])?.name,'Stein, Schere, Papier','readyRps()'),rps:rpsReady,rpsReveal,tieFinal,chaosReady,chaosPlay,chaosLoser:loserScreen,roulettePick:board,rouletteSafe, wheel:wheelScreen, prize,fateReady,fateResult};app.innerHTML=((v[S.phase]||setup))();if(show25&&document.querySelector('[data-options25]'))document.querySelector('[data-options25]').open=true;if(amount25&&document.querySelector('[data-amount25]'))document.querySelector('[data-amount25]').open=true;refreshOfflineSettings();Kit.effects(S);if(S.phase==='wheel')animateWheel()}
 function animateWheel(){if(wheelBusy)return;wheelBusy=true;const el=document.querySelector('#spinRotor'),n=S.spinItems.length;if(!el||!n)return;let step=360/n,target=(360-(S.spinIndex+.5)*step%360)%360,full=1800+target;el.style.transition='none';el.style.transform='rotate(0deg)';requestAnimationFrame(()=>requestAnimationFrame(()=>{if(document.documentElement.classList.contains('mwStill'))return;el.style.transition='transform 4.7s cubic-bezier(.12,.77,.13,1)';el.style.transform=`rotate(${full}deg)`}));const started=S.spinStart;setTimeout(()=>{if(S?.phase==='wheel'&&S.spinStart===started)finishWheel()},Math.max(0,(S.spinStart||Date.now())+S.spinDuration-Date.now()))}
 function advanceClock(){if(!S)return;Kit.countdown(S.deadline,S.phase);if(S.phase==='wheel'&&Date.now()>S.spinStart+S.spinDuration){finishWheel();return}if(S.phase==='chaosPlay'&&Date.now()>=S.deadline){endChaos();return}if(['vote','rps'].includes(S.phase)){let diff=Math.max(0,Math.ceil((S.deadline-Date.now())/1000));const el=document.querySelector('#time');if(el)el.textContent=diff+' s';if(diff===0){if(S.phase==='vote')voteTimeout();else chooseRps(['stein','schere','papier'][random(3)])}}}
 function cacheStatus(){window.mwPaint?.()}

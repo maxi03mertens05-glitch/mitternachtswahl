@@ -1,7 +1,7 @@
 import './deck.js';
 function connected(g){return [...g.players.values()].filter(p=>p.online)}
 function live25(g){return connected(g).filter(p=>g.active.includes(p.id))}
-function event25(g){Party.surprise(g,live25(g))}
+function event25(g){assign3(g);Party.surprise(g,live25(g))}
 function endPoll(g){
  if(g.phase!=='ballot')return
  g.chosen=Party.elect(g.mixQueue,[...g.poll.values()])
@@ -10,12 +10,12 @@ function endPoll(g){
 function between(g,go){
  if(!g.settings.bonus||live25(g).length<2||Math.random()>=.15)return go()
  const phase=g.phase
- g.resume25=()=>{g.phase=phase;go()}
+ g.bonusPhase=phase;g.resume25=()=>{g.phase=phase;g.bonusPhase=null;go()}
  fight(g)
 }
 function fight(g){
  if(live25(g).length<2)return prepareRound(g)
- stop(g);g.phase='battle';g.effect=null
+ stop(g);assign3(g);g.phase='battle';g.effect=null
  g.duel={...Party.duel(g,live25(g)),bonus:!!g.resume25,no:g.duelNo}
  broadcast(g)
 }
@@ -68,10 +68,11 @@ import QRCode from 'qrcode';
 const Cards31=(()=>{
 const standard=['two','four','wild','reverse','skip']
 const all=[...standard,'shield','swap','storm','mirror','spy']
-const cardMode=m=>m==='farben'||m==='rang'
+const cardMode=m=>m==='farben'||m==='rang'||m==='bus'
 function check(v,msg='Dieser Zug ist nicht möglich.'){if(!v)throw Error(msg)}
 function configure(g,id,d){
  check(g.phase==='lobby'&&g.host===id&&cardMode(g.mode))
+ if(g.mode==='bus')throw Error('Keine Kartenwahl.')
  if(g.mode==='farben'){
   if(d&&Object.hasOwn(d,'startCards')){
    check([5,7,10,15].includes(d.startCards),'Wähle 5, 7, 10 oder 15 Startkarten.')
@@ -95,9 +96,89 @@ function next(t,id){return t.seats[(t.seats.indexOf(id)+t.dir+t.seats.length)%t.
 function order(t,id){let p=id;return t.seats.map(()=>p=next(t,p))}
 const name=(g,id)=>g.players.get(id).name
 function strongest(a,n){return [...a].sort((a,b)=>b.v-a.v).slice(0,n)}
+function busDeck(n=52){
+ const deck=[]
+ for(let i=0;i<n;i++)deck.push({v:i%13+2,c:Math.floor(i/13)%4,i})
+ return shuffle(deck)
+}
+function busStart(g,seats){
+ const deck=busDeck(seats.length*4+15>52?104:52)
+ const hands=Object.fromEntries(seats.map(p=>[p,deck.splice(0,4)]))
+ g.active=seats.slice();g.phase='cards'
+ g.table={seats,hands,deck:deck.slice(0,15),open:[],places:[],turn:g.host,stage:'pyramid',rev:randomUUID(),given:[],skips:[],points:{},route:[],miss:0,tie:[],note:'Die unterste Reihe beginnt.'}
+}
+const busRow=n=>n<=5?1:n<=9?2:n<=12?3:n<=14?4:5
+function busPending(g,t){
+ const x=t.open.at(-1)
+ return x?t.seats.filter(p=>g.players.get(p)?.online&&!t.skips.includes(p)&&t.hands[p].some(a=>a.v===x.v)):[]
+}
+function busView(g,t,id){
+ const {seats,turn,stage,rev,open,note,given,points,route,miss,tie,driver,won,attempt}=t
+ const pending=busPending(g,t)
+ return {seats,turn,stage,rev,open,note,given,points,route,miss,tie,driver,won,attempt,
+ row:busRow(open.length),hand:t.hands[id]||[],can:pending.includes(id),wait:pending.length,
+ counts:Object.fromEntries(seats.map(i=>[i,t.hands[i].length]))}
+}
+function busTrip(t){
+ t.stack=busDeck();t.route=[t.stack.pop()]
+}
+function busMove(g,t,id,d,auto=false){
+ if(t.stage==='pyramid'){
+  if(d.cmd==='give'||d.cmd==='pass'){
+   check(busPending(g,t).includes(id))
+   if(d.cmd==='pass'){t.skips.push(id);return}
+   check(t.seats.includes(d.target)&&id!==d.target)
+   const card=t.hands[id].find(x=>x.i===d.i&&x.v===t.open.at(-1)?.v)
+   check(card)
+   t.hands[id]=without(t.hands[id],[card])
+   const n=busRow(t.open.length)
+   t.points[d.target]=(t.points[d.target]||0)+n
+   t.given.push({from:id,to:d.target,n});return
+  }
+  check(id===g.host&&d.cmd==='open')
+  if(!auto)check(!busPending(g,t).length,'Es gibt noch passende Karten.')
+  if(t.deck.length){
+   t.open.push(t.deck.pop());t.skips=[];t.given=[];t.note='Karte '+t.open.length+' von 15'
+  }else{
+   const max=Math.max(...t.seats.map(p=>t.hands[p].length))
+   let pool=t.seats.filter(p=>t.hands[p].length===max)
+   if(pool.length>1){
+    const ranks=shuffle(Array.from({length:13},(_,i)=>i+2))
+    t.tie=pool.map(p=>({p,v:ranks.pop()})).sort((a,b)=>a.v-b.v)
+    pool=t.tie.map(x=>x.p)
+   }
+   t.stage='ride';t.turn=t.driver=pool[0];t.note='Fünf Stationen bis zum Ziel.';busTrip(t)
+  }
+ }else{
+  check(id===t.driver&&['up','down'].includes(d.cmd))
+  const a=t.route.at(-1),b=t.stack.pop()
+  const ok=d.cmd==='up'?b.v>a.v:b.v<a.v
+  t.attempt={a,b,up:d.cmd==='up',ok,auto}
+  if(b.v===a.v){t.note='Gleichstand · Noch einmal tippen.';if(!t.stack.length)t.stack=busDeck()}
+  else if(ok){t.route.push(b);t.note='Richtig! Eine Station weiter.'}
+  else {t.miss++;t.note='Falsch · Zurück zum Start.';if(t.miss<5)busTrip(t)}
+  if(t.miss>=5||t.route.length===6){
+   t.won=t.route.length===6;t.note=t.won?'Ziel erreicht!':'Fünf Fehlversuche · Fahrt beendet.'
+   g.phase='cardsEnd';t.turn=null
+  }
+ }
+ t.rev=randomUUID()
+}
+function autoCards(g){
+ const t=g.table
+ if(g.mode==='bus')return busMove(g,t,t.stage==='ride'?t.driver:g.host,{cmd:t.stage==='ride'?(t.route.at(-1).v<8?'up':'down'):'open'},true)
+ const pair=t.trade[0],id=pair?.a||t.turn
+ const cmd=g.mode==='farben'?'draw':pair?'give':t.pile.length?'pass':'play'
+ const ids=[...t.hands[id]].sort((a,b)=>a.v-b.v).slice(0,pair?.n||1).map(x=>x.i)
+ move(g,id,{cmd,rev:t.rev,ids})
+ t.note='Automatisch · '+t.note
+}
+
 function dealCards(g,previous=[]){
  const seats=ids(g),n=seats.length,rank=g.mode==='rang'
  check(n>=(rank?3:2),'Noch zu wenige Personen online.')
+ g.active=seats.slice();assign3(g)
+ if(g.mode==='bus'){busStart(g,seats);bias3(g,g.table);return}
  const t={seats,dir:1,turn:seats[randomInt(n)],hands:Object.fromEntries(seats.map(i=>[i,[]])),deck:[],pile:[],passed:[],places:[],roles:{},trade:[],debt:0,rev:randomUUID(),note:'Die Karten sind verteilt.'}
  let serial=0
  function add(c,v){t.deck.push({c,v,i:serial++})}
@@ -138,11 +219,12 @@ function dealCards(g,previous=[]){
   t.color=t.pile[0].c
   for(const p of seats)t.hands[p]=t.deck.splice(0,handSize)
  }
- g.active=seats.slice();g.phase='cards';g.table=t
+ g.active=seats.slice();g.phase='cards';g.table=t;bias3(g,t)
 }
 function view(g,id){
  const t=g.table
  if(!t)return null
+ if(g.mode==='bus')return busView(g,t,id)
  const {seats,dir,turn,passed,places,roles,debt,color,rev,note,size}=t
  return {seats,dir,turn,passed,places,roles,debt,color,rev,note,size,
   counts:Object.fromEntries(seats.map(i=>[i,t.hands[i].length])),
@@ -249,15 +331,16 @@ function move(g,id,d){
  const t=g.table
  check(t&&d&&t.rev===d.rev,'Dieser Zug ist schon vorbei.')
  if(g.phase==='cardsEnd'&&d.cmd==='again'){
-  check(g.host===id);dealCards(g,t.places);g.round++;return
+  check(g.host===id);check(ids(g).length>=(g.mode==='rang'?3:2));g.round++;dealCards(g,t.places);return
  }
+ if(g.phase==='cards'&&g.mode==='bus'&&(t.seats.includes(id)||id===g.host&&d.cmd==='open'))return busMove(g,t,id,d)
  check(g.phase==='cards'&&t.seats.includes(id))
  const peek=g.mode==='rang'?ranks(g,t,id,d):colors(g,t,id,d)
  t.rev=randomUUID()
  return peek
 }
 
-return {cardMode,configure,view,dealCards,move}})()
+return {cardMode,configure,view,dealCards,move,autoCards}})()
 const app = express();
 app.set('trust proxy', 1);
 // QR-Code enthält denselben Beitrittslink wie der Kopieren-Button.
@@ -297,6 +380,9 @@ const FATE_FIELDS = Object.freeze([
 
 function state(room, id) {
   return {
+    hostId:room.host,paused:!!room.paused,restored:!!room.restored,fault:!!room.fault,storeFail:!!room.storeFail,
+    sync3:room.sync3,autoAt:room.autoAt,acting:activity(room),outcome3:room.outcome3,
+    role3:room.settings.visibility==='open'||room.settings.visibility==='after'&&room.outcome3?room.random3:null,
     table:Cards31.view(room,id),match26:['tod','chaosPrize','fateResult'].includes(room.phase)?room.match26:null,
     effect:room.effect,neverResult:room.phase==='result'?room.neverResult:null,
     ballot:room.phase==='ballot'?{options:room.mixQueue,voted:room.poll.has(id),count:room.poll.size}:null,
@@ -376,11 +462,13 @@ function state(room, id) {
   };
 }
 function broadcast(room) {
+  if(rooms.get(room.code)!==room)return
+  trackTimer(room);scored3(room);dirty.add(room)
   for (const [id, player] of room.players) {
     if (player.socket) io.to(player.socket).emit('state', state(room, id));
   }
 }
-function fail(callback, message) { callback?.({ error: message }); }
+function fail(callback, message) { if(typeof callback==='function')callback({ error: message }); }
 function stop(room) {
   clearTimeout(room.timer);
   room.timer = null;
@@ -388,15 +476,15 @@ function stop(room) {
   room.chaosPassTimer = null;
   room.deadline = null;
 }
-function schedule(room, seconds, callback) {
+function schedule(room, seconds) {
   stop(room);
   room.deadline = Date.now() + seconds * 1000;
-  room.timer = setTimeout(callback, seconds * 1000);
+  arm(room);
 }
 function startVote(room) {
   event25(room);room.phase = 'vote';
   room.votes.clear();
-  schedule(room, room.settings.seconds, () => finishVote(room));
+  schedule(room, room.settings.seconds);
   broadcast(room);
 }
 function finishVote(room) {
@@ -467,7 +555,7 @@ function beginTie(room) {
     room.phase = 'tievote';
     room.candidates = [...room.tie];
     room.votes.clear();
-    schedule(room, room.settings.seconds, () => finishVote(room));
+    schedule(room, room.settings.seconds);
     broadcast(room);
   }
 }
@@ -480,7 +568,7 @@ function startRps(room) {
   room.rpsLosers = [];
   room.rpsTarget = null;
   room.rpsLot = false;
-  schedule(room, room.rpsDuration, () => finishRps(room));
+  schedule(room, room.rpsDuration);
   broadcast(room);
 }
 function finishRps(room) {
@@ -562,16 +650,7 @@ function beginChaos(room) {
   room.chaosWheelIndex = -1;
   room.chaosWheelAt = null;
   room.phase = 'chaosAnnounce';
-  schedule(room, 3, () => {
-    if (room.phase !== 'chaosAnnounce') return;
-    room.phase = 'chaosPlay';
-    room.chaosLastPassAt = 0;
-    // Draw once per live turn. Only the server knows when to stop.
-    room.chaosStartedAt = Date.now();
-    schedule(room, randomInt(3000,12001)/1000, () => finishChaos(room));
-    scheduleChaosPass(room);
-    broadcast(room);
-  });
+  schedule(room, 3);
   broadcast(room);
 }
 function finishChaos(room) {
@@ -581,7 +660,7 @@ function finishChaos(room) {
   if (!holder?.online) room.chaosHolder = pickChaosHolder(room) || room.chaosHolder;
   room.loserID=room.chaosHolder;tally(room,room.loserID,"chaos");room.chaosLoserName = room.players.get(room.chaosHolder)?.name || 'Spieler';
   room.phase = 'chaosReveal';
-  schedule(room, 2000 / 1000, () => startChaosWheel(room));
+  schedule(room, 2000 / 1000);
   broadcast(room);
 }
 function startChaosWheel(room) {
@@ -596,15 +675,7 @@ function startChaosWheel(room) {
   room.chaosWheelIndex = Party.winner(room.chaosWheelItems,room.drawnTasks,n=>randomInt(0,n));
   room.chaosTask = room.chaosWheelItems[room.chaosWheelIndex];
   room.chaosWheelAt = Date.now();
-  schedule(room, 5.2, () => {
-    if (room.phase !== 'chaosWheel') return;
-    totals(room).draws++;tally(room,room.loserID,"spins");room.phase = 'chaosPrize';room.match26=Party.match(room.chaosTask,room.loserID,live25(room));
-    room.drawnTasks.push(room.chaosTask);
-    room.chaosPool=room.chaosWheelItems.filter(t=>t!==room.chaosTask);
-    room.turnsLeft--;
-    stop(room);
-    broadcast(room);
-  });
+  schedule(room, 5.2);
   broadcast(room);
 }
 // Risiko-Roulette: Sechs verdeckte Felder, genau eine zufällige Niete.
@@ -624,20 +695,7 @@ function startRouletteTurn(room) {
     room.roulettePicker = nextRoulettePlayer(room);
   room.phase = 'roulettePick';
   // 15 Sekunden pro Wahl; wenn jemand nicht reagiert, wählt der Server zufällig.
-  schedule(room, 15, () => {
-    if (room.phase !== 'roulettePick') return;
-    if (!room.roulettePicker || !room.players.get(room.roulettePicker)?.online) {
-      room.roulettePicker = nextRoulettePlayer(room);
-      if (!room.roulettePicker) {
-        schedule(room, 3, () => startRouletteTurn(room));
-        broadcast(room);
-        return;
-      }
-    }
-    const available = Array.from({length:room.rouletteSize}, (_, i) => i)
-      .filter(i => !room.rouletteOpened.includes(i));
-    if (available.length) chooseRoulette(room, room.roulettePicker, available[randomInt(0, available.length)], true);
-  });
+  schedule(room, 15);
   broadcast(room);
 }
 function beginRouletteBoard(room) {
@@ -667,12 +725,12 @@ function chooseRoulette(room, id, index, automatic = false) {
   if (index === room.rouletteNiete) {
     room.loserID=id;tally(room,id,"roulette");room.chaosLoserName = name;
     room.phase = 'chaosReveal';
-    schedule(room, 2, () => startChaosWheel(room));
+    schedule(room, 2);
   } else {
     room.rouletteOpened.push(index);
     room.roulettePicker = nextRoulettePlayer(room);
     room.phase = 'rouletteSafe';
-    schedule(room, 1.5, () => startRouletteTurn(room));
+    schedule(room, 1.5);
   }
   broadcast(room);
 }
@@ -714,22 +772,7 @@ function startFateSpin(room) {
   room.fateOutcome = null;
   room.fateTarget = null;
   room.phase = 'fateSpin';
-  schedule(room, 5.2, () => {
-    if (room.phase !== 'fateSpin') return;
-    const name = room.players.get(room.fatePlayer)?.name || 'Spieler';
-    const index = room.fateSelectedIndex;
-    const label = fieldsFor(room)[index];room.match26=Party.match(label,room.fatePlayer,live25(room));
-    if (label === 'Du bist dran') room.fateOutcome = `${name} kann freiwillig einen Schluck trinken (auch alkoholfrei) oder eine kleine Aufgabe machen.`;
-    else if (label === 'Alle außer dir') room.fateOutcome = `Alle außer ${name} können freiwillig einen Schluck trinken oder eine lustige Aufgabe machen.`;
-    else if (label === 'Freilos') room.fateOutcome = `${name} hat Freilos – keine Aufgabe!`;
-    else if (label === 'Wähle einen Mitspieler') room.fateOutcome = `${name} darf eine Person für eine freiwillige Challenge auswählen.`;
-    else if (label === 'Mini-Challenge') room.fateOutcome = `${name}: ${Decks.draw('chaos','party',1,room.bag??={},room.starPrefs)[0]}`;
-    else if (label === 'Noch mal drehen') room.fateOutcome = `${name} darf direkt noch einmal drehen!`;
-    else room.fateOutcome = `${name}: ${label} (freiwillig).`;
-    totals(room).draws++;tally(room,room.fatePlayer,"spins");room.phase = 'fateResult';
-    stop(room);
-    broadcast(room);
-  });
+  schedule(room, 5.2);
   broadcast(room);
 }
 function nextFate(room) {
@@ -762,7 +805,7 @@ function prepareRound(room, increment = true, elected=false) {
   if(room.mixing&&connected(room).length>=2){
     if(!elected&&room.settings.mixStyle==='vote'&&Party.choices(room).length>1){
       resetRound(room);room.active=connected(room).map(p=>p.id);room.phase='ballot';room.poll=new Map()
-      schedule(room,20,()=>endPoll(room));broadcast(room);return
+      schedule(room,20);broadcast(room);return
     }
     room.mode=room.nextMode=Party.next(room)
   }
@@ -770,6 +813,8 @@ function prepareRound(room, increment = true, elected=false) {
   startForConnected(room)
 }
 function resetRound(room){
+  stop(room);room.paused=null;room.fault=false;room.restored=false;room.bonusPhase=null
+  room.autoAt=null;room.autoKey=null;room.outcome3=null;room.random3=null;room.manual3=null
   room.table=null;
   room.duel=null;room.resume25=null;room.effect=null;room.neverResult=null;
   room.drinkFields=null
@@ -874,9 +919,10 @@ function promoteHostIfNeeded(room) {
   const host = room.players.get(room.host);
   if (host?.online) return;
   if (!room.hostOfflineAt) room.hostOfflineAt = Date.now();
-  if (Date.now() - room.hostOfflineAt < 15000) return;
+  if (Date.now() - room.hostOfflineAt < 60000) return;
   const candidate = [...room.players.values()].find(p => p.online);
   if (candidate) {
+    room.dev=room.manual3=null;
     room.starPrefs=undefined;room.host = candidate.id;
     room.hostOfflineAt = null;
   }
@@ -887,14 +933,15 @@ function recoverHostLater(room) {
     if (!rooms.has(room.code)) return;
     promoteHostIfNeeded(room);
     broadcast(room);
-  }, 15100);
+  }, 60100);
 }
 function attach(socket, room, player) {
   // Bei erneutem Verbinden nur die jüngste Verbindung akzeptieren.
   if (player.socket && player.socket !== socket.id) {
     const old = io.sockets.sockets.get(player.socket);
-    if (old) { old.leave(room.code); old.data = {}; }
+    if (old) { old.leave(room.code); old.data = {}; old.emit('superseded3'); }
   }
+  if(room.owner===player.id&&room.host!==player.id){room.host=player.id;room.dev=room.manual3=null;room.starPrefs=undefined}
   player.socket = socket.id;
   player.online = true;
   socket.join(room.code);
@@ -908,7 +955,7 @@ function removePlayer(socket, room, id) {
   const player = room.players.get(id);
   if (!player) return;
   const wasActive = room.active.includes(id);
-  room.players.delete(id);
+  room.players.delete(id);if(room.owner===id)room.owner=null;
   room.active = room.active.filter(x => x !== id);
   room.questions.delete(id);
   room.votes.delete(id);
@@ -926,17 +973,18 @@ function removePlayer(socket, room, id) {
     room.fatePlayer = room.active.find(pid => room.players.get(pid)?.online && pid !== id) || null;
   }
   if (room.host === id) {
-    room.starPrefs=undefined;room.host = [...room.players.values()].find(x => x.online)?.id
+    room.dev=room.manual3=null;room.starPrefs=undefined;room.host = [...room.players.values()].find(x => x.online)?.id
       || room.players.keys().next().value || null;
   }
   if (socket) {
     socket.leave(room.code);
     socket.data = {};
   }
+  room.owner??=room.host;
   if (room.players.size === 0) {
     stop(room);
     clearTimeout(room.hostRecoveryTimer);
-    rooms.delete(room.code);
+    forget(room);
     return;
   }
   if (!wasActive) { broadcast(room); return; }
@@ -999,6 +1047,7 @@ io.on('connection', socket => {
     reply({host:room.players.get(room.host)?.name||'–',count:room.players.size,running:!['lobby','waiting'].includes(room.phase)})
   })
   socket.on('join', (data = {}, callback) => {
+    if(!data||typeof callback!=='function')return
     if(rooms.get(socket.data.room)?.players.get(socket.data.id)?.socket===socket.id)
       return fail(callback,'Du bist bereits in einem Raum.')
     const name = clamp(data.name, 24);
@@ -1036,11 +1085,11 @@ io.on('connection', socket => {
       player = { token:randomUUID(),id: randomUUID(), name, avatar:avatarOf(data.avatar), online: true, socket: null };
       room.players.set(player.id, player);
     }
-    if (data.create) room.host = player.id;
-    attach(socket, room, player);
+    if (data.create) room.owner=room.host = player.id;
+    socket.data.dev=false;attach(socket, room, player);
     if(room.phase==='fateReady'&&!room.fatePlayer&&room.active.includes(player.id))room.fatePlayer=player.id
     callback?.({ ok: true, code, token:player.token,id:player.id, name: player.name });
-    if (room.phase === 'waiting' && [...room.players.values()].filter(p => p.online).length >= 2)
+    if (!room.paused&&room.phase === 'waiting' && [...room.players.values()].filter(p => p.online).length >= 2)
       prepareRound(room, false);
     else broadcast(room);
   });
@@ -1050,18 +1099,34 @@ io.on('connection', socket => {
       const id = socket.data.id;
       if (!room || room.players.get(id)?.socket !== socket.id)
         return fail(ack, 'Nicht verbunden.');
-      try { callback(room, id, data); ack?.({ ok: true }); broadcast(room); }
+      if(room.paused&&!['control3','lobby','starPrefs','dev3'].includes(event))return fail(ack,'Das Spiel pausiert.')
+      try { callback(room, id, data); broadcast(room); if(typeof ack==='function')ack({ ok: true }); }
       catch (error) { fail(ack, error.message); }
     });
   }
+  action('control3',control3)
+  action('options3',options3)
+  action('dev3',(g,id,d)=>dev3(g,id,d,socket))
+  socket.on('check3',(_,cb)=>{if(typeof cb==='function')cb(Date.now())})
+  socket.on('refresh3',()=>{
+    const g=rooms.get(socket.data.room)
+    if(g?.players.get(socket.data.id)?.socket===socket.id)socket.emit('state',state(g,socket.data.id))
+  })
   action('elect',(g,id,{mode})=>{
    if(g.phase!=='ballot'||!g.active.includes(id)||g.poll.has(id)||!g.mixQueue.includes(mode))throw Error('Diese Wahl ist vorbei.')
    g.poll.set(id,mode)
    if(live25(g).every(p=>g.poll.has(p.id)))endPoll(g)
   })
-  action('duel25',(g,id,{token,score,next})=>{
-   if(g.phase!=='battle'||g.duel.token!==token)throw Error('Dieses Duell ist vorbei.')
+  action('duel25',(g,id,{token,score,next,ready})=>{
+   if(g.phase!=='battle'||g.duel.token!==token||(!next&&(g.duel.loser||g.duel.tie)))throw Error('Dieses Duell ist vorbei.')
    if(next&&g.host===id)return afterFight(g)
+   if(!g.duel.started){
+    if(!ready||!g.duel.pair.some(p=>p.id===id))throw Error('Zuerst die Anleitung bestätigen.')
+    const list=g.duel.ready??=[]
+    if(!list.includes(id))list.push(id)
+    if(list.length===2)g.duel.started=true
+    return
+   }
    if(!Party.score(g,g.duel,id,score))throw Error('Kein offener Versuch.')
   })
 
@@ -1108,7 +1173,7 @@ io.on('connection', socket => {
   action('mode', (room, id, data) => {
     if (room.host !== id) throw Error('Nur der Gastgeber kann den Spielmodus wechseln.');
     if(room.phase!=='lobby'&&(Cards31.cardMode(data.mode)||Cards31.cardMode(room.mode)))throw Error('Bitte zuerst zurück in die Lobby.')
-    if (!['farben','rang','duel','never','who', 'majority', 'chaos', 'roulette', 'fate','tod','mix'].includes(data.mode)) throw Error('Ungültiger Spielmodus.');
+    if (!['bus','farben','rang','duel','never','who', 'majority', 'chaos', 'roulette', 'fate','tod','mix'].includes(data.mode)) throw Error('Ungültiger Spielmodus.');
     if(data.mode==='mix'&&room.phase!=='lobby')throw Error('Party-Mix bitte in der Lobby auswählen.')
     room.mixing=false;room.mixQueue=[]
     if(room.nextMode!==data.mode&&room.phase==='lobby')room.settings.cat='mix'
@@ -1248,7 +1313,7 @@ io.on('connection', socket => {
     for (const p of [...room.players.values()]) {
       // In der Frageneingabe aktive Offline-Spieler erst gezielt überspringen,
       // damit bereits abgegebene Fragen nicht versehentlich verloren gehen.
-      if (!p.online && !room.active.includes(p.id)) removePlayer(null, room, p.id);
+      if (p.id!==room.owner && !p.online && !room.active.includes(p.id)) removePlayer(null, room, p.id);
     }
   });
   action('finish', (room, id) => {
@@ -1320,7 +1385,7 @@ io.on('connection', socket => {
     if (!room || room.players.get(id)?.socket !== socket.id)
       return fail(ack, 'Nicht verbunden.');
     removePlayer(socket, room, id);
-    ack?.({ ok: true });
+    if(typeof ack==='function')ack({ ok: true });
   });
   socket.on('closeRoom', (_data = {}, ack) => {
     const room = rooms.get(socket.data.room);
@@ -1328,12 +1393,12 @@ io.on('connection', socket => {
       return fail(ack, 'Nur der Gastgeber darf den Raum schließen.');
     stop(room);
     clearTimeout(room.hostRecoveryTimer);
-    rooms.delete(room.code);
+    forget(room);
     for (const player of room.players.values()) {
       const client = player.socket && io.sockets.sockets.get(player.socket);
       if (client) { client.leave(room.code); client.data = {}; client.emit('roomClosed'); }
     }
-    ack?.({ ok: true });
+    if(typeof ack==='function')ack({ ok: true });
   });
   socket.on('disconnect', () => {
     const room = rooms.get(socket.data.room);
@@ -1341,14 +1406,15 @@ io.on('connection', socket => {
     if (player && player.socket === socket.id) {
       player.online = false;
       player.socket = null;
-      if (room.mode === 'fate' && room.phase === 'fateReady' && room.fatePlayer === player.id) {
+      if(room.phase!=='lobby'&&!connected(room).length)pause3(room)
+      if (!room.paused&&room.mode === 'fate' && room.phase === 'fateReady' && room.fatePlayer === player.id) {
         room.fatePlayer = room.active.find(id => room.players.get(id)?.online) || null;
       }
-      if (room.phase === 'roulettePick' && room.roulettePicker === player.id) {
+      if (!room.paused&&room.phase === 'roulettePick' && room.roulettePicker === player.id) {
         room.roulettePicker = nextRoulettePlayer(room);
         startRouletteTurn(room);
       }
-      if (room.phase === 'chaosPlay' && room.chaosHolder === player.id) {
+      if (!room.paused&&room.phase === 'chaosPlay' && room.chaosHolder === player.id) {
         room.chaosHolder = pickChaosHolder(room) || room.chaosHolder;
         room.chaosPasses++;
         room.chaosLastPassAt = Date.now();
@@ -1362,5 +1428,349 @@ io.on('connection', socket => {
     }
   });
 });
+import fs from 'node:fs'
+import {serialize,deserialize} from 'node:v8'
+const store3=process.env.MW_DATA_DIR||pathJoin(process.cwd(),'.mw-private')
+const vault=code=>pathJoin(store3,code+'.bin')
+const dirty=new Set()
+function persist(g){
+ dirty.delete(g)
+ if(rooms.get(g.code)!==g)return
+ try{
+  const {timer,hostRecoveryTimer,chaosPassTimer,resume25,...data}=g
+  const path=vault(g.code)
+  fs.writeFileSync(path+'.new',serialize({...data,saved:Date.now()}),{mode:0o600})
+  fs.renameSync(path+'.new',path)
+ }catch(e){if(!g.storeFail)console.error('Speicherung fehlgeschlagen',e.message);g.storeFail=true}
+}
+function forget(g){
+ dirty.delete(g);rooms.delete(g.code)
+ try{fs.rmSync(vault(g.code),{force:true})}catch{}
+}
+function restart3(){
+ try{
+  fs.mkdirSync(store3,{recursive:true,mode:0o700})
+  for(const file of fs.readdirSync(store3).filter(f=>/^\d{6}\.bin$/.test(f))){
+   try{
+    const g=deserialize(fs.readFileSync(pathJoin(store3,file)))
+    if(Date.now()-g.saved>12*3600000){forget(g);continue}
+    for(const p of g.players.values()){p.online=false;p.socket=null}
+    if(g.bonusPhase)g.resume25=()=>resumeBonus(g)
+    g.hostOfflineAt=Date.now();g.emptySince=g.saved
+    if(g.phase!=='lobby'){g.paused??=g.saved;g.restored=true}
+    rooms.set(g.code,g)
+   }catch(e){console.error('Raum nicht lesbar',e.message)}
+  }
+ }catch(e){console.error(e.message)}
+}
+function flush(){for(const g of dirty)persist(g)}
+setInterval(flush,450).unref()
+for(const event of ['SIGINT','SIGTERM'])process.on(event,()=>{flush();process.exit(0)})
+function resumeBonus(g){
+ const p=g.bonusPhase;g.bonusPhase=null;g.phase=p
+ if(p==='tod')nextTod(g)
+ else if(p==='fateResult')nextFate(g)
+ else if(p==='chaosPrize')advancePrize(g)
+ else nextQuestion(g)
+}
+function advancePrize(room){
+ if(room.nextMode!==room.mode||room.turnsLeft===0)prepareRound(room)
+ else if(room.mode==='roulette')beginRouletteBoard(room)
+ else beginChaos(room)
+}
+function arm(g){
+ clearTimeout(g.timer)
+ if(!g.deadline||g.paused)return
+ const phase=g.phase,at=g.deadline
+ g.timer=setTimeout(()=>{
+  if(g.paused||g.phase!==phase||g.deadline!==at||rooms.get(g.code)!==g)return
+  try{expire(g)}catch(e){safestop(g,e)}
+ },Math.max(1,at-Date.now()))
+}
+function safestop(g,e){
+ console.error('Timer angehalten',e.message)
+ stop(g);g.paused=Date.now();g.fault=true;g.autoAt=null;broadcast(g)
+}
+function pause3(g){
+ if(g.paused)return
+ g.paused=Date.now();clearTimeout(g.timer);clearTimeout(g.chaosPassTimer)
+}
+function resume3(g){
+ if(!g.paused)return
+ const delta=Date.now()-g.paused
+ for(const key of ['deadline','autoAt','chaosStartedAt','chaosWheelAt','fateSpinAt','chaosLastPassAt'])if(g[key])g[key]+=delta
+ if(g.tod?.card?.until)g.tod.card.until+=delta
+ g.paused=null;g.restored=false;g.fault=false
+ arm(g);if(g.phase==='chaosPlay')scheduleChaosPass(g)
+}
+function activity(g){
+ const t=g.table
+ if(g.phase==='cards')return g.mode==='bus'&&t.stage==='pyramid'?g.host:t.trade?.[0]?.a||t.turn
+ if(g.phase==='tod')return g.tod?.pid
+ if(g.phase==='roulettePick')return g.roulettePicker
+ if(g.phase==='fateReady')return g.fatePlayer
+ if(g.phase==='chaosPlay')return g.chaosHolder
+}
+function autoKey(g){
+ if(g.phase==='cards')return g.table.rev
+ if(g.phase==='tod')return g.tod.turn+!!g.tod.card+(g.tod.card?.until||'')
+ if(g.phase==='battle'&&!g.duel?.loser&&!g.duel?.tie){
+  if(!g.duel?.started)return g.duel?.pair.some(p=>!g.players.get(p.id)?.online)?'offline-'+g.duel.token:null
+  return g.duel.token
+ }
+ if(g.phase==='fateReady')return g.fatePlayer+':'+g.fateTurns
+ if(g.phase==='submit'&&g.active.some(id=>!g.players.get(id)?.online&&!g.questions.has(id)))return 'missing'
+}
+function trackTimer(g){
+ const key=autoKey(g)
+ if(key!==g.autoKey){
+  g.autoKey=key
+  const sec=g.settings.autoSec??45
+  g.autoAt=key&&sec?Math.max((g.paused||Date.now())+sec*1000,g.tod?.card?.until||0):null
+ }
+}
+function skip3(g){
+ switch(g.phase){
+  case 'cards':Cards31.autoCards(g);break
+  case 'submit':startQuestions(g);break
+  case 'ballot':endPoll(g);break
+  case 'tod':nextTod(g);break
+  case 'battle':afterFight(g);break
+  case 'vote':case 'tievote':case 'rps':case 'rpsresult':case 'resolved':case 'result':stop(g);nextQuestion(g);break
+  case 'roulettePick':case 'rouletteSafe':case 'chaosAnnounce':case 'chaosPlay':case 'chaosReveal':case 'chaosWheel':stop(g);g.turnsLeft--;advancePrize(g);break
+  case 'chaosPrize':advancePrize(g);break
+  case 'fateReady':case 'fateSpin':case 'fateResult':
+   stop(g);if(g.mode!=='fate'){g.turnsLeft--;advancePrize(g)}
+   else {g.fateOffset=(g.fateOffset||0)+1;if(++g.fateTurns>=Party.count(g))prepareRound(g);else prepareFateTurn(g)}break
+  default:throw Error('Kein offener Zug.')
+ }
+}
+function control3(g,id,d){
+ if(g.host!==id)throw Error('Nur der Gastgeber.')
+ const p=g.players.get(d.id)
+ if(d.cmd==='transfer'){
+  if(!p?.online||p.id===id)throw Error('Nur an einen anderen verbundenen Spieler.')
+  g.owner=g.host=p.id;g.hostOfflineAt=null;clearTimeout(g.hostRecoveryTimer);g.starPrefs=undefined;g.dev=g.manual3=null;g.auth3=null;return
+ }
+ if(d.cmd==='kick'){
+  if(!p||p.id===id||p.id===g.owner)throw Error('Spieler nicht entfernbar.')
+  const s=io.sockets.sockets.get(p.socket)
+  if(g.paused&&g.active.includes(p.id))throw Error('Bitte zuerst fortsetzen.')
+  s?.emit('roomClosed');removePlayer(s,g,p.id);return
+ }
+ if(d.cmd==='repair'){
+  if(!g.paused){
+   if(!g.deadline&&['vote','tievote','rps','ballot','roulettePick','rouletteSafe','chaosPlay','chaosReveal','chaosAnnounce','chaosWheel','fateSpin'].includes(g.phase)){
+    const delay={vote:g.settings.seconds,tievote:g.settings.seconds,rps:g.rpsDuration,ballot:15,roulettePick:15,chaosPlay:randomInt(3000,12001)/1000}
+    schedule(g,delay[g.phase]||2)
+   }else if(g.deadline)arm(g)
+   if(g.phase==='chaosPlay')scheduleChaosPass(g)
+   if(g.phase==='vote'&&g.votes.size===g.active.length)finishVote(g)
+   if(g.phase==='submit'&&g.questions.size===g.active.length)startQuestions(g)
+   if(g.phase==='cards'&&g.mode!=='bus'&&!g.table.seats.includes(g.table.turn))g.table.turn=g.table.seats.find(x=>g.table.hands[x]?.length)
+   if(autoKey(g)&&!g.autoAt)g.autoKey=null
+  }
+  g.sync3=randomUUID();return
+ }
+ if(g.phase==='lobby')throw Error('Noch keine Partie.')
+ if(d.cmd==='pause')return pause3(g)
+ if(d.cmd==='resume')return resume3(g)
+ if(d.cmd==='restart'||d.cmd==='round'){
+  if(connected(g).length<(g.mode==='rang'?3:2))throw Error('Noch zu wenige Spieler online.')
+  resetRound(g)
+  if(d.cmd==='restart')g.round=1
+  else g.round++
+  if(Cards31.cardMode(g.mode))return Cards31.dealCards(g)
+  if(g.mixing)g.nextMode='mix'
+  return prepareRound(g,false)
+ }
+ if(!g.paused&&d.cmd==='skip')return skip3(g)
+ throw Error('Bitte zuerst fortsetzen.')
+}
+setInterval(()=>{
+ for(const g of rooms.values()){
+  try{
+   if(!connected(g).length){
+    g.emptySince??=Date.now()
+    if(Date.now()-g.emptySince>12*3600000){stop(g);forget(g)}
+    continue
+   }
+   g.emptySince=null
+   if(!g.players.get(g.host)?.online&&Date.now()-g.hostOfflineAt>=60000){
+    promoteHostIfNeeded(g);broadcast(g)
+   }
+   if(g.paused||!g.autoAt||g.autoAt>Date.now())continue
+   g.autoAt=null;g.autoKey=null
+   if(g.phase==='fateReady')startFateSpin(g)
+   else if(g.phase==='submit'){
+    g.active=g.active.filter(id=>g.players.get(id)?.online||g.questions.has(id))
+    if(g.active.length<2)prepareRound(g)
+    else if(g.questions.size===g.active.length)startQuestions(g)
+   }else skip3(g)
+   broadcast(g)
+  }catch(e){safestop(g,e)}
+ }
+},300).unref()
+
+const types3=['luck','safe','bad','loss']
+function options3(g,id,d){
+ if(g.host!==id||g.phase!=='lobby')throw Error('Nur vor dem Start.')
+ const {autoSec,summaryEvery,chance,visibility,types}=d
+ if(![0,15,30,45,60].includes(autoSec)||![0,1,3,5].includes(summaryEvery)||![0,5,10,20,30].includes(chance)||!['open','hidden','after'].includes(visibility)||!Array.isArray(types)||!types.every(t=>types3.includes(t))||types.length>4||chance&&!types.length)throw Error('Bitte gültige Optionen und mindestens eine Rolle wählen.')
+ Object.assign(g.settings,{autoSec,summaryEvery,chance,visibility,types:[...new Set(types)]})
+}
+function dev3(g,id,d,socket){
+ if(g.host!==id)throw Error('Nur Gastgeber.')
+ const now=Date.now()
+ if(d.unlock){
+  if(now<(socket.data.unlockAt||0))throw Error('Bitte kurz warten.')
+  socket.data.unlockAt=now+2000
+  if(d.unlock!==(process.env.MW_ADMIN_CODE||'3305'))throw Error('Code ungültig.')
+  socket.data.dev=true
+ }
+ if(!socket.data.dev)throw Error('Code erforderlich.')
+ if(d.cancel){g.dev=null;g.manual3=null}
+ if(d.type){
+  if(!types3.includes(d.type)||!g.players.has(d.id)||!['once','round','always'].includes(d.span))throw Error('Ungültige Rolle.')
+  if(g.random3?.id===d.id&&!g.outcome3&&g.phase!=='lobby')throw Error('Diese Person hat bereits eine Zufallsrolle.')
+  g.dev={...g.dev,[d.id]:{type:d.type,id:d.id,span:d.span}}
+  if(g.active.includes(d.id)&&!g.outcome3&&g.phase!=='lobby')activate3(g,d.id)
+ }
+ const list=Object.values({...g.manual3,...g.dev})
+ socket.emit('private3',{...list.find(x=>x.id===d.id),list})
+}
+function activate3(g,id){
+ for(const d of Object.values(g.dev||{})){
+  if(id&&id!==d.id)continue
+  if(!g.players.has(d.id)||d.span==='round'&&d.round!=null&&d.round!==g.round){delete g.dev[d.id];continue}
+  if(!g.active.includes(d.id))continue
+  g.manual3={...g.manual3,[d.id]:{...d}}
+  if(d.span==='once')delete g.dev[d.id]
+  if(d.span==='round')d.round=g.round
+ }
+}
+function assign3(g){
+ g.outcome3=null;g.manual3=null;g.random3=null
+ activate3(g)
+ const s=g.settings,options=g.active.filter(p=>!g.manual3?.[p]&&g.players.get(p)?.online)
+ if(options.length&&s.types?.length&&randomInt(100)<s.chance)g.random3={type:s.types[randomInt(s.types.length)],id:options[randomInt(options.length)]}
+}
+function bias3(g,t){
+ for(const r of [g.random3,...Object.values(g.manual3||{})]){
+  if(!r||!t.hands[r.id])continue
+  const good=['luck','safe'].includes(r.type)
+  const strength=x=>g.mode==='farben'?(typeof x.v==='number'?0:x.c===-1?3:2):x.v
+  const cmp=(a,b)=>(strength(a)-strength(b))*(good?1:-1)
+  const mine=t.hands[r.id],other=g.mode==='farben'?t.deck:t.hands[t.seats.find(p=>p!==r.id)]
+  for(let i=0;i<(['safe','loss'].includes(r.type)?3:1);i++){
+   mine.sort(cmp);other.sort(cmp)
+   if(cmp(mine[0],other.at(-1))>=0)break
+   ;[mine[0],other[other.length-1]]=[other.at(-1),mine[0]]
+  }
+  if(g.mode==='farben')shuffle3(other)
+ }
+}
+function shuffle3(a){for(let i=a.length-1;i>0;i--){const j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]]}}
+function record3(g,wins,losses){
+ if(g.outcome3)return
+ const ok=p=>g.players.has(p)
+ const w=new Set(wins.filter(ok)),l=new Set(losses.filter(ok))
+ for(const r of [g.random3,...Object.values(g.manual3||{})]){
+  if(!r||!ok(r.id))continue
+  const plus=['safe','luck'].includes(r.type)
+  if(['luck','bad'].includes(r.type)&&randomInt(4)!==0)continue
+  if(plus){l.delete(r.id);w.add(r.id)}
+  else{w.delete(r.id);l.add(r.id)}
+ }
+ g.outcome3={wins:[...w],losses:[...l],uid:randomUUID()}
+ for(const p of w){tally(g,p,'wins');if(g.phase==='cardsEnd')tally(g,p,'cards');if(g.phase==='battle')tally(g,p,'duels')}
+ for(const p of l)tally(g,p,'losses')
+ const n=g.settings.summaryEvery??3
+ g.scored=(g.scored||0)+1
+ if(n&&g.scored%n===0)g.outcome3.summary=true
+}
+function scored3(g){
+ const t=g.table,d=g.duel,active=g.active,others=ids=>active.filter(id=>!ids.includes(id))
+ if(g.outcome3||g.phase==='lobby')return
+ if(g.phase==='cardsEnd'){
+  if(g.mode==='bus'){tally(g,t.driver,'bus');return record3(g,t.won?[t.driver]:others([t.driver]),t.won?[]:[t.driver])}
+  const top=t.places[0]
+  if(g.mode==='rang')return record3(g,[top],[t.places.at(-1)])
+  return record3(g,[top],others([top]))
+ }
+ if(g.phase==='battle'&&(d?.loser||d?.tie))return record3(g,d.winner?[d.winner.id]:[],d.loser?[d.loser.id]:[])
+ if(g.phase==='result'&&g.mode==='majority'){
+  const a=g.majorityResults,k=a.winner
+  return record3(g,k?a[k].players.map(p=>p.id):[],k?a[k==='A'?'B':'A'].players.map(p=>p.id):[])
+ }
+ if(g.phase==='result'&&g.mode==='never')return record3(g,[],[])
+ if((g.phase==='result'||g.phase==='resolved')&&g.mode==='who'&&g.tie.length<=1)return record3(g,g.tie.length?others(g.tie):[],g.tie)
+ if(g.phase==='chaosReveal')return record3(g,others([g.loserID]),[g.loserID])
+ if(g.phase==='fateResult'&&g.mode==='fate'||g.phase==='tod'&&g.tod?.card)return record3(g,[],[])
+}
+
+restart3()
 http.listen(process.env.PORT || 3000,
   () => console.log('Mitternachtswahl läuft auf Port ' + (process.env.PORT || 3000)));
+
+function expire(room){switch(room.phase){
+case 'chaosAnnounce':{
+    if (room.phase !== 'chaosAnnounce') return;
+    room.phase = 'chaosPlay';
+    room.chaosLastPassAt = 0;
+    // Draw once per live turn. Only the server knows when to stop.
+    room.chaosStartedAt = Date.now();
+    schedule(room, randomInt(3000,12001)/1000);
+    scheduleChaosPass(room);
+    broadcast(room);
+return
+}
+case 'chaosWheel':{
+    if (room.phase !== 'chaosWheel') return;
+    totals(room).draws++;tally(room,room.loserID,"spins");room.phase = 'chaosPrize';room.match26=Party.match(room.chaosTask,room.loserID,live25(room));
+    room.drawnTasks.push(room.chaosTask);
+    room.chaosPool=room.chaosWheelItems.filter(t=>t!==room.chaosTask);
+    room.turnsLeft--;
+    stop(room);
+    broadcast(room);
+return
+}
+case 'roulettePick':{
+    if (room.phase !== 'roulettePick') return;
+    if (!room.roulettePicker || !room.players.get(room.roulettePicker)?.online) {
+      room.roulettePicker = nextRoulettePlayer(room);
+      if (!room.roulettePicker) {
+        schedule(room, 3);
+        broadcast(room);
+        return;
+      }
+    }
+    const available = Array.from({length:room.rouletteSize}, (_, i) => i)
+      .filter(i => !room.rouletteOpened.includes(i));
+    if (available.length) chooseRoulette(room, room.roulettePicker, available[randomInt(0, available.length)], true);
+return
+}
+case 'fateSpin':{
+    if (room.phase !== 'fateSpin') return;
+    const name = room.players.get(room.fatePlayer)?.name || 'Spieler';
+    const index = room.fateSelectedIndex;
+    const label = fieldsFor(room)[index];room.match26=Party.match(label,room.fatePlayer,live25(room));
+    if (label === 'Du bist dran') room.fateOutcome = `${name} kann freiwillig einen Schluck trinken (auch alkoholfrei) oder eine kleine Aufgabe machen.`;
+    else if (label === 'Alle außer dir') room.fateOutcome = `Alle außer ${name} können freiwillig einen Schluck trinken oder eine lustige Aufgabe machen.`;
+    else if (label === 'Freilos') room.fateOutcome = `${name} hat Freilos – keine Aufgabe!`;
+    else if (label === 'Wähle einen Mitspieler') room.fateOutcome = `${name} darf eine Person für eine freiwillige Challenge auswählen.`;
+    else if (label === 'Mini-Challenge') room.fateOutcome = `${name}: ${Decks.draw('chaos','party',1,room.bag??={},room.starPrefs)[0]}`;
+    else if (label === 'Noch mal drehen') room.fateOutcome = `${name} darf direkt noch einmal drehen!`;
+    else room.fateOutcome = `${name}: ${label} (freiwillig).`;
+    totals(room).draws++;tally(room,room.fatePlayer,"spins");room.phase = 'fateResult';
+    stop(room);
+    broadcast(room);
+return
+}
+case 'vote':case 'tievote':return finishVote(room)
+case 'rps':return finishRps(room)
+case 'chaosPlay':return finishChaos(room)
+case 'chaosReveal':return startChaosWheel(room)
+case 'rouletteSafe':return startRouletteTurn(room)
+case 'ballot':return endPoll(room)
+}}

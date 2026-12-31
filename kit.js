@@ -59,7 +59,7 @@ style.textContent=`
 document.head.append(style)
 function box(title){
  const d=document.createElement('dialog');d.className='mwBox';document.body.append(d)
- d.innerHTML='<button style="float:right" aria-label="Schließen">✕</button><div class="mwTag">MITTERNACHTSWAHL · 2.33</div><h2>'+title+'</h2><section></section>'
+ d.innerHTML='<button style="float:right" aria-label="Schließen">✕</button><div class="mwTag">MITTERNACHTSWAHL · 3.1</div><h2>'+title+'</h2><section></section>'
  d.querySelector('button').onclick=()=>d.close()
  d.onclose=()=>d.remove();d.showModal();return d
 }
@@ -298,15 +298,40 @@ function cast25(m){
  save();render()
 }
 let run25
+function readyDuel(){
+ const local=offline(),g=local?S:state,d=g.duel
+ if(!d)return
+ if(local){d.started=true;save();render()}
+ else send('duel25',{token:d.token,ready:true})
+}
+function guide(g,d,local,player){
+ const [title,one,two,three]={
+  reaction:['Reaktion','Tippe auf „Versuch starten“. Das Feld wird rot.','Warte auf Grün und „JETZT!“. Dann tippe einmal. Wer vorher tippt, hat einen Fehlstart.','Die kürzere Reaktionszeit gewinnt.'],
+  click:['Klickduell','Lege einen Finger über das große Feld. „Versuch starten“ startet die fünf Sekunden.','Tippe dann so oft wie möglich auf dasselbe Feld. Der erste Starttipp zählt noch nicht.','Nach fünf Sekunden stoppt das Spiel. Die meisten Tipps gewinnen.'],
+  time:['Zeitgefühl','Dein Ziel sind '+d.goal+' Sekunden. Mit „Versuch starten“ läuft die Zeit unsichtbar.','Zähle im Kopf. Tippe auf „Stopp“, sobald du glaubst, dass die Zeit um ist.','Wer näher an '+d.goal+' Sekunden liegt, gewinnt. Zu früh und zu spät zählen gleich.'],
+  memory:['Farbfolge','Nach „Versuch starten“ siehst du sieben Farbpunkte für vier Sekunden. Merke sie dir von links nach rechts.','Danach erscheinen vier Tasten. Tippe die sieben Farben in derselben Reihenfolge. Eine Farbe kann mehrfach vorkommen.','Jede richtige Position gibt einen Punkt. Wer mehr Punkte hat, gewinnt.'],
+  sign:['Stein, Schere, Papier','Wähle verdeckt ein Zeichen. Beide Entscheidungen werden gemeinsam aufgedeckt.','Stein schlägt Schere, Schere schlägt Papier und Papier schlägt Stein. Gleiche Zeichen geben keinen Punkt.','Wer zuerst zwei Punkte hat, gewinnt das Duell.']
+ }[d.kind]
+ const ready=d.ready||[],waiting=d.pair.filter(p=>!ready.includes(p.id))
+ const name=p=>safe25(p.name)
+ return `<section class="card guide4"><div class="eyebrow">${d.bonus?'⚡ Bonusduell':'Duell '+d.no+' / '+Party.count(g)}</div>
+ <h2>${title}</h2><p style="font-size:19px;color:#ffde94;font-weight:bold">${d.pair.map(name).join(' &nbsp;×&nbsp; ')}</p>
+ ${[one,two,three].map((x,i)=>`<div style="display:flex;align-items:baseline;gap:12px;margin:15px 0;line-height:1.45"><b style="color:#80ead6">${i+1}</b><div>${x}</div></div>`).join('')}
+ <p class="tiny">${local?'Ihr spielt nacheinander. Gib das Handy zuerst an '+name(d.pair[0])+'.':(player?'':'Du schaust zu. ')+'Noch nicht bereit · '+waiting.map(name).join(', ')}</p>
+ ${local||player&&!ready.includes(player.id)?'<button class="btn" onclick="Kit.readyDuel()">'+(local?'Verstanden · zum Duell':'Ich bin bereit')+'</button>':''}
+ ${local||g.host?'<button class="btn secondary" onclick="Kit.attempt(true)">Duell überspringen</button>':''}</section>`
+}
+
 function battle(g){
  const d=g.duel,local=offline(),done=d.tie||d.loser
  const player=local?d.pair[Object.keys(d.scores).length]:d.pair.find(p=>p.id===me?.id)
+ if(!done&&!d.started)return guide(g,d,local,player)
  const intro={sign:'Stein, Schere, Papier · Wer zuerst zweimal gewinnt, holt das Duell.',memory:'Gedächtnis · Merke dir sieben Farben und tippe sie in der richtigen Reihenfolge an. Jeder Treffer zählt.',reaction:'Reaktion · Tippe erst bei Grün. Zu früh zählt als Fehlstart.',click:'Klickduell · Tippe fünf Sekunden lang so oft du kannst.',time:'Zeitgefühl · Stoppe nach '+d.goal+' Sekunden. Die kleinste Abweichung gewinnt.'}
  let body=`<span class="eyebrow">${d.bonus?'⚡ BONUSDUELL':'⚔️ DUELL · '+d.no+'/'+Party.count(g)}</span><h2>${d.pair.map(p=>safe25(p.name)).join(' vs. ')}</h2><p class="sub">${intro[d.kind]}</p>`
  const signs=['✊ Stein','📄 Papier','✌️ Schere']
  if(d.previous)body+=`<div class="mwMix">${d.previous.map(i=>signs[i]).join(' · ')}<span>Stand ${d.points.join(' zu ')}</span></div>`
  if(done){
-  body+=d.pair.map(p=>`<p style="font-size:21px;color:${d.tie?'#ffe19b':d.loser.id===p.id?'#ff879e':'#78e6af'}">${safe25(p.name)} · ${d.scores[p.id]===60000?'Fehlstart':d.scores[p.id]+(d.kind==='sign'?' Siege':d.kind==='memory'?' / 7':d.kind==='click'?' Tipps':d.kind==='time'?' ms daneben':' ms')}</p>`).join('')
+  body+=d.pair.map(p=>`<p style="font-size:21px;color:${d.tie?'#ffe19b':d.loser.id===p.id?'#ff879e':'#78e6af'}">${safe25(p.name)} · ${d.scores[p.id]===60000?(d.kind==='reaction'?'Fehlstart':'Zeit abgelaufen'):d.scores[p.id]+(d.kind==='sign'?' Siege':d.kind==='memory'?' / 7':d.kind==='click'?' Tipps':d.kind==='time'?' ms daneben':' ms')}</p>`).join('')
   if(d.tie)body+='<h2>Gleichstand · Beide frei!</h2>'
   else{
    if(Decks.sportCards.has(d.items[d.index]))body+=sport26(d.pair.map(p=>p.name))
@@ -340,6 +365,7 @@ function attempt(next=false,choice){
   run25=null
   return local?after25():send('duel25',{token:d.token,next:true})
  }
+ if(!d.started)return
  if(run25?.token===d.token)return run25.press?.(choice)
  const id=local?d.pair[Object.keys(d.scores).length].id:me.id
  const start=performance.now(),kind=d.kind
@@ -641,7 +667,7 @@ function stats(t,players){
  const people={...t.players}
  for(const p of players)people[p.id]??={name:p.name}
  const rows=Object.values(people)
- const keys={selected:'Stimmen erhalten',minority:'In der Minderheit',truth:'Wahrheit',dare:'Pflicht',spins:'Raddrehungen',roulette:'Nieten',chaos:'Countdown verloren'}
+ const keys={wins:'Siege',losses:'Niederlagen',cards:'Kartensiege',duels:'Gewonnene Duelle',bus:'Busfahrten',selected:'Stimmen erhalten',minority:'In der Minderheit',truth:'Wahrheit',dare:'Pflicht',spins:'Raddrehungen',roulette:'Nieten',chaos:'Countdown verloren'}
  const sum=k=>rows.reduce((n,p)=>n+(p[k]||0),0)
  area.innerHTML='<div class="mwGrid">'+[[t.questions,'Abstimmungen'],[t.votes,'Stimmen'],[sum('truth')+sum('dare'),'Karten erledigt'],[t.draws,'Raddrehungen']].map(([n,l])=>`<div class="mwStat"><b>${Number(n)||0}</b>${l}</div>`).join('')+'</div><div class="mwTag">WER LIEGT VORN?</div>'
  if(typeof Faces!=='undefined')Faces.awards(area,t,players)
@@ -908,5 +934,5 @@ document.addEventListener('pointerdown',e=>{
 function soundChip(){
  return `<button data-audio class="mwBtn" style="min-height:40px;width:auto;margin:5px" aria-pressed="${on()}" onclick="Kit.toggle()">${on()?'🔊 Ton an':'🔇 Ton aus'}</button>`
 }
-return {remember,neverVote,neverResult,battle,ballot,attempt,cast25,editAmount,soundChip,toggle,mixer,setVolume,pulse,sfx,react,showReact,countdown,burst,buzz,stats,banner,effects,fxControls,fxToggle,todScreen,catalogue,starPayload,open,tutorial,choice,source,set,suggest,pick,wheel,collect,keep}
+return {readyDuel,remember,neverVote,neverResult,battle,ballot,attempt,cast25,editAmount,soundChip,toggle,mixer,setVolume,pulse,sfx,react,showReact,countdown,burst,buzz,stats,banner,effects,fxControls,fxToggle,todScreen,catalogue,starPayload,open,tutorial,choice,source,set,suggest,pick,wheel,collect,keep}
 })()

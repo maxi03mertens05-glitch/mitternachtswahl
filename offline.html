@@ -39,6 +39,45 @@
 .tiles.mwBoard,.roulette-grid.mwBoard{grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(5px,1.8vw,10px);margin:16px 0}
 .mwBoard button.tile,.mwBoard button.roulette-tile{min-width:0;min-height:44px;height:clamp(48px,calc(77vw / var(--cols)),82px);padding:0;border-radius:14px;font-size:clamp(21px,6vw,32px);line-height:1;gap:3px}
 .mwBoard .roulette-tile small{font-size:10px}
+</style><link rel="manifest" href="/app.webmanifest">
+<meta name="author" content="Maximilian Mertens">
+<meta name="application-name" content="Mitternachtswahl">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mitternachtswahl">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<style>
+@media(display-mode:standalone){body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}}
+</style><script src="/pwa.js" defer></script>
+<style>
+#mwLaunch{display:none}
+@media(display-mode:standalone){
+#mwLaunch:not([hidden]){position:fixed;inset:0;z-index:10000;display:grid;align-content:center;justify-items:center;gap:24px;background:radial-gradient(circle at center,#371147,#101021 65%);color:#ffdc95;letter-spacing:3px;font:800 16px system-ui;animation:mwOut 1.15s ease both}
+#mwLaunch img{border-radius:29%;box-shadow:0 12px 70px #fd53a133;animation:mwRise .72s cubic-bezier(.15,.83,.44,1.3) both}
+}
+@keyframes mwRise{from{transform:scale(.7) rotate(-13deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes mwOut{0%,74%{opacity:1}100%{opacity:0;visibility:hidden;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){#mwLaunch:not([hidden]){display:none}}
+#mwHome{margin:18px auto 0;display:flex;align-items:center;justify-content:center;gap:8px 14px;flex-wrap:wrap;font:500 13px system-ui;color:#c7bdd8}
+.mwReady{color:#90e6bf!important}
+#mwHome button,[data-install],#mwInstall button{cursor:pointer;background:#ffffff0b;border:1px solid #786190;border-radius:14px;color:#ffdfa8;padding:11px 15px;font:650 14px system-ui}
+#mwHome #mwUpdate,#mwInstall .mwPrimary{width:100%;margin:8px auto;background:#ffe09e;color:#26192e;border:0;min-height:44px}
+#mwHome [hidden],#mwInstall [hidden]{display:none!important}
+#mwInstall{position:fixed;background:linear-gradient(160deg,#322340,#19192f 58%);border:1px solid #716184;color:white;width:min(410px,92vw);box-sizing:border-box;max-height:86dvh;overflow:auto;overscroll-behavior:contain;border-radius:26px;padding:24px;font:16px/1.48 system-ui;text-align:left;overflow-wrap:anywhere}
+#mwInstall::backdrop{background:#080515ce;backdrop-filter:blur(6px)}
+#mwInstall h2{font:800 clamp(21px,6vw,27px) system-ui;margin:10px 0 0}
+#mwInstall h3{margin:22px 0 12px;font:700 17px system-ui}
+#mwInstall img{border-radius:20px}
+#mwInstall .mwClose{position:absolute;top:17px;right:17px;font-size:23px;width:44px;padding:5px;height:44px}
+#mwInstall details{margin:8px 0;padding:12px 14px;border:1px solid #5b506f;border-radius:15px}
+#mwInstall summary{cursor:pointer;color:#ffde9a;font-weight:650}
+#mwInstall ol{padding-left:22px;margin-bottom:4px}
+#mwInstall li{margin-top:8px}
+#mwInstall .mwBy,#mwNote{font-size:14px;color:#d1c7de;line-height:1.55;margin:10px 0}
+#mwInstall [data-ready]{font:600 14px system-ui}
+.footer .author27{display:block;color:#b5aac8;margin-top:6px;line-height:1.6}
 </style></head>
 <body><main><div class="brand"><div class="brand-title">✦ MITTERNACHTSWAHL</div><button id="offlineGear" class="gear-btn" aria-label="Einstellungen öffnen" aria-expanded="false" title="Einstellungen" onclick="toggleOfflineSettings()">⚙️</button></div><section id="offlineSettings" class="offline-settings" hidden></section><div id="app"></div><p id="msg" class="alert" role="status"></p><div class="footer">Offline-Edition · Daten bleiben auf diesem Handy · Aufgaben und Trinkaktionen sind freiwillig</div></main>
 <script src="/deck.js"></script><script src="/kit.js"></script><script>
@@ -188,7 +227,7 @@ function refreshOfflineSettings(){
  panel.innerHTML=`<div class="row"><h2>⚙️ Einstellungen</h2><button class="settings-open-btn" style="width:auto;padding:8px 11px" onclick="toggleOfflineSettings()">✕</button></div><button class="btn secondary" onclick="Kit.catalogue()">📚 Allgemeine Sammlung</button><button class="btn secondary" onclick="Kit.open()">🔒 Meine Sammlung</button>${Kit.fxControls()}<span class="setting-title">🔊 Ton auf diesem Handy</span>${soundButton()}${S?`<hr style="border:0;border-top:1px solid #655374;margin:16px 0"><span class="setting-title">⏱️ Abstimmung pro Person</span><select aria-label="Abstimmungszeit" class="field" onchange="setting('vote',this.value)">${[15,30,45,60,90].map(t=>`<option value="${t}" ${S.settings.vote===t?'selected':''}>${t} Sekunden</option>`).join('')}</select><span class="setting-title">✊ Stein, Schere, Papier</span><select aria-label="Zeit für Stein Schere Papier" class="field" onchange="setting('rps',this.value)">${[10,15,20,30].map(t=>`<option value="${t}" ${S.settings.rps===t?'selected':''}>${t} Sekunden</option>`).join('')}</select><p class="tiny">Die Zeiten gelten für die nächste jeweilige Aktion. Die Abstimmungszeit gilt pro Person.</p><hr style="border:0;border-top:1px solid #655374;margin:16px 0"><span class="setting-title">🎡 Schicksalsrad: Felder</span>${offlineFateHTML()}`:'<p class="tiny">Die Spielzeiten kannst du einstellen, sobald du die Offline-Partie eingerichtet hast.</p>'}`;
 }
 function soundButton(){return Kit.mixer()}
-function welcome(){return `<div class="eyebrow">📱 EIN HANDY / OFFLINE</div><h1 class="hero">Alle spielen <span class="grad">zusammen.</span></h1><p class="sub">Wählt ein Spiel aus. Wir zeigen euch dann genau, was ihr tun müsst. Ihr braucht nur ein Handy.</p><div class="card compact-card"><button class="btn" onclick="beginSetup()">🎮 Spiel auswählen</button><a class="btn secondary" href="/">← Spielart auswählen</a></div><p class="tiny" id="cacheStatus">Offline-Speicherung wird geprüft …</p><p class="tiny">Einmal mit Internet öffnen und offline speichern lassen, damit das Spiel später auch ohne Verbindung geladen werden kann.</p>`}
+function welcome(){return `<div class="eyebrow">📱 EIN HANDY / OFFLINE</div><h1 class="hero">Alle spielen <span class="grad">zusammen.</span></h1><p class="sub">Wählt ein Spiel aus. Wir zeigen euch dann genau, was ihr tun müsst. Ihr braucht nur ein Handy.</p><div class="card compact-card"><button class="btn" onclick="beginSetup()">🎮 Spiel auswählen</button><a class="btn secondary" href="/">← Spielart auswählen</a></div><div id="mwHome"><span data-ready role="status">Offline-Speicher wird geprüft …</span><button type="button" data-install>App installieren</button><button type="button" id="mwUpdate" hidden>Neue Version laden ↻</button></div>`}
 function beginSetup(){namesDraft=undefined;S=initial();save();render()}
 const EXPLAIN={mix:['Party-Mix','Nach jeder Runde wechselt das Spiel automatisch.','Wählt mindestens zwei Spiele. Die Karten kommen aus der allgemeinen Sammlung.'],
  tod:['Wahrheit oder Pflicht','Wer dran ist, wählt eine persönliche Frage oder eine Aufgabe.','Gebt das Handy danach weiter. Passen ist immer erlaubt.'],
@@ -251,8 +290,7 @@ function todAct(cmd,resume=false){if(!resume&&["pass","done"].includes(cmd)&&bon
 function render(){const show25=document.querySelector('[data-options25]')?.open,amount25=document.querySelector('[data-amount25]')?.open;wheelBusy=false; if(!S){Kit.effects(null);app.innerHTML=welcome();refreshOfflineSettings();cacheStatus();return}Kit.remember(S);let v={battle:()=>nav()+Kit.battle(S),ballot:()=>nav()+Kit.ballot(S),neverResult:()=>nav()+Kit.neverResult(S),tod:todView,setup,fingerPlay,entryHandoff:()=>handoff(S.players[S.entryIndex]?.name,'Anonyme Eingabe', 'gotoEntry()'),entry,voteHandoff:()=>handoff(S.players[S.voter]?.name,S.mode==='majority'?'A/B-Abstimmung':`Geheime Abstimmung · Frage ${S.idx+1}`,'readyVote()'),vote:voteScreen,majorityResult,whoResult,rpsHandoff:()=>handoff(S.players.find(p=>p.id===S.rpsPlayers[S.rpsVoter])?.name,'Stein, Schere, Papier','readyRps()'),rps:rpsReady,rpsReveal,tieFinal,chaosReady,chaosPlay,chaosLoser:loserScreen,roulettePick:board,rouletteSafe, wheel:wheelScreen, prize,fateReady,fateResult};app.innerHTML=((v[S.phase]||setup))();if(show25&&document.querySelector('[data-options25]'))document.querySelector('[data-options25]').open=true;if(amount25&&document.querySelector('[data-amount25]'))document.querySelector('[data-amount25]').open=true;refreshOfflineSettings();Kit.effects(S);if(S.phase==='wheel')animateWheel()}
 function animateWheel(){if(wheelBusy)return;wheelBusy=true;const el=document.querySelector('#spinRotor'),n=S.spinItems.length;if(!el||!n)return;let step=360/n,target=(360-(S.spinIndex+.5)*step%360)%360,full=1800+target;el.style.transition='none';el.style.transform='rotate(0deg)';requestAnimationFrame(()=>requestAnimationFrame(()=>{if(document.documentElement.classList.contains('mwStill'))return;el.style.transition='transform 4.7s cubic-bezier(.12,.77,.13,1)';el.style.transform=`rotate(${full}deg)`}));const started=S.spinStart;setTimeout(()=>{if(S?.phase==='wheel'&&S.spinStart===started)finishWheel()},Math.max(0,(S.spinStart||Date.now())+S.spinDuration-Date.now()))}
 function advanceClock(){if(!S)return;Kit.countdown(S.deadline,S.phase);if(S.phase==='wheel'&&Date.now()>S.spinStart+S.spinDuration){finishWheel();return}if(S.phase==='chaosPlay'&&Date.now()>=S.deadline){endChaos();return}if(['vote','rps'].includes(S.phase)){let diff=Math.max(0,Math.ceil((S.deadline-Date.now())/1000));const el=document.querySelector('#time');if(el)el.textContent=diff+' s';if(diff===0){if(S.phase==='vote')voteTimeout();else chooseRps(['stein','schere','papier'][random(3)])}}}
-function cacheStatus(){const el=document.querySelector('#cacheStatus');if(!el)return;el.textContent=navigator.serviceWorker?.controller?'✅ Offline-Speicherung ist aktiv. Teste sie im Flugmodus.':'Nach dem erstmaligen Laden kann die Offline-Speicherung eingerichtet werden. Öffne die Seite anschließend erneut.'}
+function cacheStatus(){window.mwPaint?.()}
 window.addEventListener('pageshow',()=>{if(S?.phase==='wheel'&&Date.now()>S.spinStart+S.spinDuration)finishWheel();advanceClock()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)advanceClock()});
-if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(()=>cacheStatus()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',cacheStatus)}
 setInterval(advanceClock,180);render();advanceClock();
 </script></body></html>

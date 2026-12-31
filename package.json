@@ -1,6 +1,7 @@
 {
   "name": "mitternachtswahl",
-  "version": "2.26.0",
+  "version": "2.27.0",
+  "author": "Maximilian Mertens",
   "type": "module",
   "scripts": {
     "start": "node server.js"

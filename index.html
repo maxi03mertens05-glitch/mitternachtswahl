@@ -1,5 +1,5 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101021"><title>Mitternachtswahl ✨</title><style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap');
+
 :root{color-scheme:dark;--bg:#101021;--card:#1b1b35;--line:#393854;--gold:#ffda8b;--pink:#ff7fb0;--muted:#a9aac1}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% 0%,#3d214b 0,transparent 42%),radial-gradient(ellipse at 90% 20%,#24275a 0,transparent 38%),var(--bg);color:#fff;font-family:'DM Sans',system-ui,sans-serif}main{max-width:560px;margin:auto;padding:28px 18px 90px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}.brand{font-family:Outfit,sans-serif;font-size:19px;font-weight:800;letter-spacing:-.4px}.spark{font-size:26px}.eyebrow{font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);font-weight:800}.hero{font-family:Outfit,sans-serif;font-size:clamp(35px,8vw,54px);line-height:1.04;letter-spacing:-1.6px;margin:12px 0 16px}.grad{background:linear-gradient(90deg,#ffdf94,#ff88b9);background-clip:text;color:transparent}.sub{color:var(--muted);line-height:1.6;font-size:15px}.card{background:linear-gradient(145deg,#22213e,#19192f);border:1px solid var(--line);border-radius:24px;padding:22px;margin:16px 0;box-shadow:0 12px 35px #0002}.card h2{font-family:Outfit;font-size:24px;margin:0 0 12px}.field{width:100%;border:1px solid #48455e;border-radius:14px;padding:15px 16px;background:#111127;color:white;font:inherit;outline:none;margin:9px 0}.field:focus{border-color:var(--gold)}.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px 16px;background:linear-gradient(100deg,#ffe29b,#ffadba);color:#251c30;font-weight:800;font:800 16px 'DM Sans';cursor:pointer;margin:12px 0}.btn:disabled{opacity:.5;cursor:default}.btn.secondary{background:#32314d;color:white;border:1px solid #4d4a66}.btn.choice{background:#2a2a46;color:white;text-align:left;border:1px solid #46445e}.btn.choice:active{border-color:var(--gold)}.pill{display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:#38304b;border:1px solid #6c4a71;padding:8px 13px;color:#ffddad;font-weight:700;font-size:13px}.row{display:flex;gap:12px;align-items:center;justify-content:space-between}.tiny{font-size:13px;color:var(--muted)}.code{font:800 37px Outfit;letter-spacing:7px;color:var(--gold)}.avatars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:18px 0}.person{background:#292844;border:1px solid #43415e;border-radius:13px;padding:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.person.off{opacity:.5}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#79e0ad;margin-right:8px}.off .dot{background:#888}.bar{height:9px;background:#37334e;border-radius:12px;overflow:hidden;margin:12px 0}.bar>span{display:block;height:100%;background:linear-gradient(90deg,#ffdd94,#ff87b5);border-radius:12px;transition:width .25s}.count{font:900 58px Outfit;color:var(--gold);text-align:center}.q{font:700 clamp(25px,6vw,35px) Outfit;line-height:1.25;margin:18px 0 24px}.result{padding:14px 0;border-bottom:1px solid #393650}.result:last-child{border:0}.result b{font-size:18px}.result .bar{margin:8px 0 0}.footer{text-align:center;color:#8f90a9;font-size:12px;margin:35px 0}.alert{position:sticky;bottom:15px;background:#632d49;color:white;border:1px solid #e281a6;border-radius:14px;padding:14px;display:none}.hidden{display:none}.setting{display:flex;flex-wrap:wrap;gap:8px}.setting button{width:auto;flex:1;min-width:66px;margin:0}.setting button.selected{background:var(--gold);color:#211d2a}.move{font-size:27px}.status{background:#252943;border-radius:12px;padding:12px;margin:8px 0}.link{color:var(--gold);text-decoration:underline;cursor:pointer}.menu-button{border:1px solid #6c647b;background:#2c2947;color:#fff;border-radius:12px;padding:10px 14px;font:700 14px DM Sans;cursor:pointer}.room-menu{margin:12px 0 18px}.danger-btn{background:#5b2942!important;color:#ffe9ef!important;border:1px solid #b75a79!important}.confetti{font-size:45px;text-align:center;margin:15px}
 
 .qr-wrap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin:17px 0 8px}
@@ -269,8 +269,55 @@ body h2,.code,.pill,.person-name{font-family:system-ui,sans-serif}
 .tiles.mwBoard,.roulette-grid.mwBoard{grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(5px,1.8vw,10px);margin:16px 0}
 .mwBoard button.tile,.mwBoard button.roulette-tile{min-width:0;min-height:44px;height:clamp(48px,calc(77vw / var(--cols)),82px);padding:0;border-radius:14px;font-size:clamp(21px,6vw,32px);line-height:1;gap:3px}
 .mwBoard .roulette-tile small{font-size:10px}
-</style></head><body><main><div class="top"><div class="brand"><span class="spark">✦</span> MITTERNACHTSWAHL</div><button id="globalGear" type="button" class="gear-btn" onclick="toggleGlobalSettings()" aria-label="Einstellungen öffnen" aria-expanded="false" title="Einstellungen">⚙️</button></div><div id="globalSettings" class="settings-drawer" hidden></div><div id="connection" class="connection" role="status">📶 Verbindung unterbrochen – Wiederverbinden läuft …</div><div id="app"></div><div id="error" class="alert"></div><div class="footer">Mitternachtswahl 2.26 · Mitmachen ist freiwillig</div></main><script src="/socket.io/socket.io.js"></script><script src="/deck.js"></script><script src="/kit.js"></script><script>
-const socket=typeof io==='function'?io():{connected:false,on(){},emit(){}};const app=document.querySelector('#app'),error=document.querySelector('#error');let me=JSON.parse(localStorage.getItem('mw-session')||'null'),state=null,menuOpen=false,settingsOpen=false,onlineEntryOpen=Boolean(new URLSearchParams(location.search).get('room')),fateEditorOpen=false,fateDraft=null;const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+</style><link rel="manifest" href="/app.webmanifest">
+<meta name="author" content="Maximilian Mertens">
+<meta name="application-name" content="Mitternachtswahl">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mitternachtswahl">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<style>
+@media(display-mode:standalone){body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}}
+</style><script src="/pwa.js" defer></script>
+<style>
+#mwLaunch{display:none}
+@media(display-mode:standalone){
+#mwLaunch:not([hidden]){position:fixed;inset:0;z-index:10000;display:grid;align-content:center;justify-items:center;gap:24px;background:radial-gradient(circle at center,#371147,#101021 65%);color:#ffdc95;letter-spacing:3px;font:800 16px system-ui;animation:mwOut 1.15s ease both}
+#mwLaunch img{border-radius:29%;box-shadow:0 12px 70px #fd53a133;animation:mwRise .72s cubic-bezier(.15,.83,.44,1.3) both}
+}
+@keyframes mwRise{from{transform:scale(.7) rotate(-13deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes mwOut{0%,74%{opacity:1}100%{opacity:0;visibility:hidden;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){#mwLaunch:not([hidden]){display:none}}
+#mwHome{margin:18px auto 0;display:flex;align-items:center;justify-content:center;gap:8px 14px;flex-wrap:wrap;font:500 13px system-ui;color:#c7bdd8}
+.mwReady{color:#90e6bf!important}
+#mwHome button,[data-install],#mwInstall button{cursor:pointer;background:#ffffff0b;border:1px solid #786190;border-radius:14px;color:#ffdfa8;padding:11px 15px;font:650 14px system-ui}
+#mwHome #mwUpdate,#mwInstall .mwPrimary{width:100%;margin:8px auto;background:#ffe09e;color:#26192e;border:0;min-height:44px}
+#mwHome [hidden],#mwInstall [hidden]{display:none!important}
+#mwInstall{position:fixed;background:linear-gradient(160deg,#322340,#19192f 58%);border:1px solid #716184;color:white;width:min(410px,92vw);box-sizing:border-box;max-height:86dvh;overflow:auto;overscroll-behavior:contain;border-radius:26px;padding:24px;font:16px/1.48 system-ui;text-align:left;overflow-wrap:anywhere}
+#mwInstall::backdrop{background:#080515ce;backdrop-filter:blur(6px)}
+#mwInstall h2{font:800 clamp(21px,6vw,27px) system-ui;margin:10px 0 0}
+#mwInstall h3{margin:22px 0 12px;font:700 17px system-ui}
+#mwInstall img{border-radius:20px}
+#mwInstall .mwClose{position:absolute;top:17px;right:17px;font-size:23px;width:44px;padding:5px;height:44px}
+#mwInstall details{margin:8px 0;padding:12px 14px;border:1px solid #5b506f;border-radius:15px}
+#mwInstall summary{cursor:pointer;color:#ffde9a;font-weight:650}
+#mwInstall ol{padding-left:22px;margin-bottom:4px}
+#mwInstall li{margin-top:8px}
+#mwInstall .mwBy,#mwNote{font-size:14px;color:#d1c7de;line-height:1.55;margin:10px 0}
+#mwInstall [data-ready]{font:600 14px system-ui}
+.footer .author27{display:block;color:#b5aac8;margin-top:6px;line-height:1.6}
+</style></head><body><div id="mwLaunch" hidden aria-hidden="true"><img src="/icon-192.png" width="136" height="136" alt="">MITTERNACHTSWAHL</div>
+<script>
+try{
+ if(!sessionStorage.getItem('mw-launch')&&!location.search&&!localStorage.getItem('mw-session')){
+  document.getElementById('mwLaunch').hidden=false
+  sessionStorage.setItem('mw-launch','1')
+ }
+}catch{}
+</script><main><div class="top"><div class="brand"><span class="spark">✦</span> MITTERNACHTSWAHL</div><button id="globalGear" type="button" class="gear-btn" onclick="toggleGlobalSettings()" aria-label="Einstellungen öffnen" aria-expanded="false" title="Einstellungen">⚙️</button></div><div id="globalSettings" class="settings-drawer" hidden></div><div id="connection" class="connection" role="status">📶 Verbindung unterbrochen – Wiederverbinden läuft …</div><div id="app"></div><div id="error" class="alert"></div><div class="footer">Mitternachtswahl 2.27 · Mitmachen ist freiwillig<span class="author27">Entwickelt von Maximilian Mertens</span></div></main><script src="/socket.io/socket.io.js"></script><script src="/deck.js"></script><script src="/kit.js"></script><script>
+const socket=typeof io==='function'?io({autoConnect:navigator.onLine!==false}):{connected:false,on(){},emit(){}};window.addEventListener('online',()=>{if(!socket.connected)socket.connect?.()});const app=document.querySelector('#app'),error=document.querySelector('#error');let me=JSON.parse(localStorage.getItem('mw-session')||'null'),state=null,menuOpen=false,settingsOpen=false,onlineEntryOpen=Boolean(new URLSearchParams(location.search).get('room')),fateEditorOpen=false,fateDraft=null;const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Faces=(()=>{
 const styles=[
  ['Haut',['#ffddbd','#f9bf8e','#df9368','#b96e4a','#874931','#592f27']],
@@ -415,11 +462,11 @@ function closeRoom(){
 let joining=false;function join(create){if(joining||state)return;let name=document.querySelector('#name')?.value.trim(),code=document.querySelector('#roomcode')?.value.trim();if(!socket.connected)return notice('Keine Internetverbindung. Bitte erneut versuchen.');if(!name)return notice('Bitte gib einen Spielernamen ein.');if(!create&&!/^\d{6}$/.test(code))return notice('Gib den sechsstelligen Raumcode ein.')
  joining=true;socket.emit('join',{name,code,create,avatar:Faces.avatar()},r=>{joining=false;if(r.error)return notice(r.error);Faces.reset();me=r;localStorage.setItem('mw-session',JSON.stringify(r));history.replaceState(null,'',`?room=${r.code}`);render();})}
 function invite(){let url=location.origin+location.pathname+'?room='+state.code;if(navigator.clipboard?.writeText){navigator.clipboard.writeText(url).then(()=>notice('Einladungslink kopiert!')).catch(()=>prompt('Link kopieren:',url))}else prompt('Link kopieren:',url)}
-function chooseOnline(){onlineEntryOpen=true;settingsOpen=false;render();document.querySelector('#name')?.focus()}
+function chooseOnline(){if(!navigator.onLine)return notice('Ohne Internet bitte „Ein Handy / Offline“ wählen.');onlineEntryOpen=true;settingsOpen=false;render();document.querySelector('#name')?.focus()}
 function backToModeChoice(){onlineEntryOpen=false;settingsOpen=false;history.replaceState(null,'',location.pathname);render()}
 function welcome(){
  const code=new URLSearchParams(location.search).get('room')||'';
- if(!onlineEntryOpen)return `<div class="home19"><div class="cast19" aria-hidden="true">${Faces.art([3,2,0,0,3,0,1,0,3,2])}${Faces.art([1,1,5,3,0,0,0,3,1,1])}${Faces.art([4,3,0,0,1,0,4,1,2,4])}</div><div class="eyebrow">MITTERNACHTSWAHL · PARTY EDITION</div><h1 class="hero choice-hero">Wie wollt ihr <span class="grad">spielen?</span></h1><p class="sub">Acht Spiele und Party-Mix · zwei Extras am gemeinsamen Handy</p><div class="choice-grid"><button type="button" class="mode-card online" onclick="chooseOnline()"><span class="mode-icon">🌐</span><span class="mode-detail"><strong>Online spielen</strong><small>Jeder mit eigenem Handy · 2–10 Personen · Raumcode</small></span><span class="mode-arrow">›</span></button><a class="mode-card" href="/offline.html"><span class="mode-icon">📱</span><span class="mode-detail"><strong>Ein Handy / Offline</strong><small>Handy weitergeben · 1–10 Personen · kein Raumcode</small></span><span class="mode-arrow">›</span></a></div><p class="choice-caption">Ton und Einstellungen findet ihr oben rechts.</p></div>`;
+ if(!onlineEntryOpen)return `<div class="home19"><div class="cast19" aria-hidden="true">${Faces.art([3,2,0,0,3,0,1,0,3,2])}${Faces.art([1,1,5,3,0,0,0,3,1,1])}${Faces.art([4,3,0,0,1,0,4,1,2,4])}</div><div class="eyebrow">MITTERNACHTSWAHL · PARTY EDITION</div><h1 class="hero choice-hero">Wie wollt ihr <span class="grad">spielen?</span></h1><p class="sub">Acht Spiele und Party-Mix · zwei Extras am gemeinsamen Handy</p><div class="choice-grid"><button type="button" class="mode-card online" onclick="chooseOnline()"><span class="mode-icon">🌐</span><span class="mode-detail"><strong>Online spielen</strong><small>Jeder mit eigenem Handy · 2–10 Personen · Raumcode</small></span><span class="mode-arrow">›</span></button><a class="mode-card" href="/offline.html"><span class="mode-icon">📱</span><span class="mode-detail"><strong>Ein Handy / Offline</strong><small>Handy weitergeben · 1–10 Personen · kein Raumcode</small></span><span class="mode-arrow">›</span></a></div><div id="mwHome"><span data-ready role="status">Offline-Speicher wird geprüft …</span><button type="button" data-install>App installieren</button><button type="button" id="mwUpdate" hidden>Neue Version laden ↻</button></div></div>`;
  return `<button type="button" class="back-link" onclick="backToModeChoice()">← Spielart auswählen</button><div class="eyebrow">🌐 Online mit mehreren Handys</div><h1 class="hero">Zusammen <span class="grad">spielen.</span></h1><div class="card"><label class="tiny" for="name">DEIN SPIELERNAME</label><input id="name" class="field" maxlength="24" placeholder="Dein Name" value="${esc(me?.name||'')}"><div style="margin-top:12px">${Faces.start()}</div><p class="tiny">Dein Name und deine Figur bleiben für alle Spiele im Raum.</p>${code?'<p class="eyebrow">DEINE EINLADUNG</p>':'<button class="btn" onclick="join(true)">✨ Raum erstellen</button><p class="tiny" style="text-align:center;margin:15px 0 7px">ODER EINEM RAUM BEITRETEN</p>'}<input id="roomcode" aria-label="Sechsstelliger Raumcode" class="field" maxlength="6" inputmode="numeric" placeholder="6-stelliger Raumcode" value="${esc(code)}"><button class="btn ${code?'':'secondary'}" onclick="join(false)">${code?'Raum beitreten':'Mit Code beitreten'} →</button></div><p class="choice-caption">Für das Online-Spiel brauchst du Internet.</p>`;
 }
 function toggleGlobalSettings(){settingsOpen=!settingsOpen;refreshGlobalSettings()}
@@ -454,7 +501,7 @@ function refreshGlobalSettings(){
  if(!panel||!btn)return;
  btn.classList.toggle('active',settingsOpen);btn.setAttribute('aria-expanded',String(settingsOpen));panel.hidden=!settingsOpen;
  if(!settingsOpen)return;
- let content=`<div class="drawer-heading"><h2>⚙️ Einstellungen</h2><button class="menu-button" onclick="toggleGlobalSettings()" aria-label="Einstellungen schließen">✕</button></div><button class="btn secondary" onclick="Kit.catalogue()">📚 Allgemeine Sammlung</button><button class="btn secondary" onclick="Kit.open()">🔒 Meine Sammlung</button>${Kit.fxControls()}<h3>Ton auf diesem Handy</h3>${Kit.mixer()}`;
+ let content=`<div class="drawer-heading"><h2>⚙️ Einstellungen</h2><button class="menu-button" onclick="toggleGlobalSettings()" aria-label="Einstellungen schließen">✕</button></div><button class="btn secondary" onclick="Kit.catalogue()">📚 Allgemeine Sammlung</button><button type="button" data-install>App installieren</button><button class="btn secondary" onclick="Kit.open()">🔒 Meine Sammlung</button>${Kit.fxControls()}<h3>Ton auf diesem Handy</h3>${Kit.mixer()}`;
  if(state?.host){
   content+=`<div class="settings-divider"></div>${state.phase==='lobby'?'':'<button class="btn" onclick="switchGame()">Zur Spielauswahl</button>'}
   <h3>⏱️ Zeit für Abstimmungen</h3><div class="setting">${[15,30,45,60,90].map(t=>`<button class="btn secondary ${state.settings.seconds===t?'selected':''}" onclick="send('settings',{seconds:${t}})">${t}s</button>`).join('')}</div>
@@ -686,7 +733,7 @@ function render(){
   const draftA=document.querySelector('#optionA')?.value;
   const draftB=document.querySelector('#optionB')?.value;
   cancelAnimationFrame(wheelFrame);
-  if(!state){Kit.effects(null);app.innerHTML=welcome();refreshGlobalSettings();return}
+  if(!state){Kit.effects(null);app.innerHTML=welcome();window.mwPaint?.();connectionStatus(!navigator.onLine);refreshGlobalSettings();return}
   Kit.remember(state);app.innerHTML=({battle:()=>header()+Kit.battle(state),ballot:()=>header()+Kit.ballot(state),tod:todView,fateReady,fateSpin,fateResult,lobby,waiting,submit,vote:voting,tievote:voting,result:results,rps,rpsresult,resolved,roulettePick,rouletteSafe,chaosAnnounce,chaosPlay,chaosReveal,chaosWheel,chaosPrize}[state.phase]||lobby)();
   if(state.phase==='submit'&&!state.hasSubmitted){
     if(previousKeep!==undefined&&document.querySelector('#mwKeep'))document.querySelector('#mwKeep').checked=previousKeep;
@@ -707,7 +754,7 @@ function render(){
   if(['chaosWheel','fateSpin'].includes(state.phase))animateWheel();
 }
 function tick(){Kit.countdown(state?.deadline,state?.phase);let el=document.querySelector('#clock');if(el&&state?.deadline)el.textContent=Math.max(0,Math.ceil((state.deadline-Date.now())/1000))+(state.phase==='rps'?'':' s')}
-function connectionStatus(offline){document.querySelector('#connection').classList.toggle('show',offline)}
+function connectionStatus(offline){document.querySelector('#connection').classList.toggle('show',offline&&Boolean(state||onlineEntryOpen||me?.token))}
 setInterval(tick,200);
 socket.on('state',s=>{const before=state;state=s;
  if(before?.phase!==s.phase){
@@ -720,5 +767,5 @@ socket.on('roomClosed',()=>{resetSession();notice('Der Gastgeber hat den Raum ge
 socket.on('disconnect',()=>{joining=false;connectionStatus(true)});
 socket.on('connect',()=>{connectionStatus(false);const invited=new URLSearchParams(location.search).get('room');if(invited&&me?.code&&invited!==me.code){me=null;state=null;localStorage.removeItem('mw-session');render();return;}if(me?.token)socket.emit('join',{code:me.code,token:me.token,name:me.name},r=>{if(r?.error){me=null;state=null;localStorage.removeItem('mw-session');render();notice('Der vorherige Raum ist nicht mehr verfügbar.')}})});socket.on('connect_error',()=>connectionStatus(true));
 render();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+
 </script></body></html>

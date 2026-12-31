@@ -59,7 +59,7 @@ style.textContent=`
 document.head.append(style)
 function box(title){
  const d=document.createElement('dialog');d.className='mwBox';document.body.append(d)
- d.innerHTML='<button style="float:right" aria-label="Schließen">✕</button><div class="mwTag">MITTERNACHTSWAHL · 2.26</div><h2>'+title+'</h2><section></section>'
+ d.innerHTML='<button style="float:right" aria-label="Schließen">✕</button><div class="mwTag">MITTERNACHTSWAHL · 2.27</div><h2>'+title+'</h2><section></section>'
  d.querySelector('button').onclick=()=>d.close()
  d.onclose=()=>d.remove();d.showModal();return d
 }

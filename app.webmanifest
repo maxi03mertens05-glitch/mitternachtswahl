@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Mitternachtswahl",
+  "short_name": "Mitternachtswahl",
+  "description": "Partyspiele für die ganze Runde – gemeinsam an einem Handy oder online mit Freunden.",
+  "lang": "de",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#101021",
+  "background_color": "#101021",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {"src":"/icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"/icon-512.png","sizes":"512x512","type":"image/png"}
+  ],
+  "shortcuts": [{"name":"Ein Handy / Offline","url":"/offline.html","icons":[{"src":"/icon-192.png","sizes":"192x192"}]}]
+}

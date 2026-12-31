@@ -1,4 +1,24 @@
-# Mitternachtswahl 2.26
+# Mitternachtswahl 2.27
+
+Entwickelt von Maximilian Mertens
+
+## Web-App installieren
+
+1. Alle 15 Dateien aus der ZIP gemeinsam im Hauptverzeichnis hochladen. Der Server muss auch die fünf neuen Dateien app.webmanifest, pwa.js, icon-180.png, icon-192.png und icon-512.png ausliefern. Auf Render wie bisher npm install und npm start verwenden.
+2. Nach dem Deployment die Hauptadresse in Safari öffnen. Unten muss Version 2.27 stehen. Bei alter Anzeige alle offenen Spieltabs schließen und online neu öffnen.
+3. Am iPhone in Safari „Teilen“ und „Zu Home-Bildschirm hinzufügen“ wählen. Falls angeboten „Als Web-App öffnen“ aktivieren. Dann „Hinzufügen“ antippen. Unter Android in Chrome die Installation über das Menü starten.
+4. Über das neue Symbol einmal mit Internet öffnen. Auf „Offline bereit“ warten, dann im Flugmodus „Ein Handy / Offline“ testen. Online-Räume brauchen eine Verbindung. Die Web-App nutzt den eigenständigen Anzeigemodus. Systemleisten können sichtbar bleiben.
+5. Die Startseite und die App-Info melden Updates. Mit „Neue Version laden“ lässt sich ein bereitstehendes Update übernehmen. Die App lädt laufende Spiele nicht von selbst neu. Ein Server-Neustart beim Deployment kann laufende Online-Räume beenden.
+
+Nur die öffentliche Oberfläche wird vorab gespeichert. Der Browser kann Speicher freigeben. Private Sammlung und Spielstände sind an den jeweiligen Browserspeicher gebunden. Beim Installieren kann ein separater Speicher entstehen. Vorhandene Browserdaten nicht löschen.
+
+Für neue Releases auch die Version in sw.js erhöhen. Installation erfordert HTTPS oder localhost.
+
+Anleitungen von Apple und Google
+
+- https://support.apple.com/de-de/guide/iphone/iphea86e5236/ios
+- https://support.google.com/chrome/answer/9658361?hl=de&co=GENIE.Platform%3DAndroid
+
 
 ## Einsteiger · 16+
 
@@ -15,7 +35,7 @@ Unter den Aufgaben sind 30 Sportduelle. Bei einer solchen Karte zeigt das Spiel 
 Die Einsteigerstapel sind separat. Eigene Eingaben bleiben eure Verantwortung. Es gibt keine zusätzlichen Übungsrunden.
 
 
-## Neu in 2.26
+## Neu in 2.27
 
 - „Ich hab noch nie“ hat 25 lockere und 25 Flirt-Aussagen ab 16 sowie 50 Aussagen ab 18. Eigene Eingaben und Vorschläge funktionieren wie bei „Wer würde eher?“. Eine Person gibt jeweils eine Aussage ein, freie Plätze werden aufgefüllt. Ihr könnt passen. Die Auswertung zeigt Namen oder nur Anzahlen. Bei kleinen Gruppen kann man Antworten trotzdem erschließen. Wer „Schon gemacht“ wählt, kann einen Schluck nehmen oder die gemeinsame Aufgabe machen.
 - Unter „Spieloptionen“ lassen sich Überraschungen und Bonusduelle einzeln aktivieren. Beide sind anfangs aus. Pro geeignetem Zug gilt für jeden Schalter eine eigene Chance von 15 %. Alle sehen die ausgeloste Person und die Regel. Bei „Wer würde eher?“ zählt ihre Stimme doppelt oder eine Stimme gegen sie verfällt. Die übrigen Spiele nutzen freiwillige Sonderregeln, die ihr selbst umsetzt.
@@ -57,9 +77,9 @@ Bei „Wer würde eher?“ zeigt die Treppe, wer die meisten Stimmen hat. Diese 
 ## Update auf dem Handy
 
 1. ZIP in der Dateien-App antippen. Den entpackten Ordner öffnen.
-2. Alle zehn Dateien zusammen im Hauptverzeichnis des bisherigen GitHub-Projekts hochladen. Gleichnamige Dateien ersetzen. Keine ZIP und keinen Unterordner hochladen.
+2. Alle 15 Dateien zusammen im Hauptverzeichnis des bisherigen GitHub-Projekts hochladen. Gleichnamige Dateien ersetzen. Keine ZIP und keinen Unterordner hochladen.
 3. Änderungen auf main speichern. Auf Render die Bereitstellung prüfen, bei Bedarf Manual Deploy → Deploy latest commit. Build mit npm install, Start mit npm start. Eine Serverinstanz verwenden. Laufende Online-Räume gehen bei einem Neustart verloren.
-4. Die bisherige Adresse mit Internet aufrufen und nach dem Laden erneut öffnen. Die Sammlung zeigt 2.26 an. Vor der Party die Offline-Seite im Flugmodus testen. Browserdaten behalten.
+4. Die bisherige Adresse mit Internet aufrufen und nach dem Laden erneut öffnen. Die Sammlung zeigt 2.27 an. Vor der Party die Offline-Seite im Flugmodus testen. Browserdaten behalten.
 
 ## Wahrheit oder Pflicht
 

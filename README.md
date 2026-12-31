@@ -1,6 +1,18 @@
-# Mitternachtswahl 4.1
+# Mitternachtswahl 4.3
 
 Entwickelt von Maximilian Mertens
+
+## Änderungen in 4.3
+
+Die App schließt das Rollenfenster erst nach Bestätigung durch den Server. Bei einem Fehler bleibt die Auswahl erhalten. Bei „Wer würde eher?“ schützt die eigene private Rolle der Spielleitung vor allen Stimmen (Unantastbar) oder einer Stimme (Glückspilz). Diese Stimmen entfallen bei der Auswertung. Wer erst nach dem Abstimmen eine Rolle setzt, ändert keine abgeschlossene Auswertung. Bei anderen Spielen gelten weiterhin die jeweiligen Effekte auf Abendwertung und Startkarten.
+
+## Inhalte ab 18
+
+„18+ Only“ wählt ausschließlich vorgegebene Karten ab 18. „Alles-Mix 18+“ enthält auch Karten ab 16 und Einsteigerkarten. Eigene Eingaben bewertet die App nicht. Bei „Eigene + Mix“ gilt die Altersauswahl für die automatisch ergänzten Karten. Im Party-Mix mit „18+ Only“ verwenden die Räder die 18+-Aufgaben. Neutrale Spielregeln und Geschicklichkeitsduelle bleiben gleich. Beim einzelnen Schicksalsrad unter „Rad auswählen“ und bei Duellen unter „Spieloptionen“ das Rad „18+ Only“ wählen.
+
+## Neu in 4.2
+
+Alle acht Partyspiele und der Party-Mix zeigen eigene Illustrationen und Beispiele in den Spielregeln. Die Animationen lassen sich über die Einstellungen abschalten. Die Finger-Auswahl nutzt das gesamte Browserfenster. Legt je einen Finger auf und kontrolliert die erkannte Anzahl. Bei zu wenigen Kontakten alle Finger vor Ablauf anheben und mit kleineren Gruppen spielen. Zum Verlassen alle Finger anheben und „Spiele“ wählen.
 
 ## Neu in 4.1
 
@@ -25,7 +37,7 @@ Vor jedem Duell und Bonusduell erscheinen drei Schritte. Online bestätigen die 
 
 1. ZIP entpacken und alle 15 Dateien gemeinsam im Hauptverzeichnis des GitHub-Projekts ersetzen. Keine laufende Partie aktualisieren.
 2. Auf Render eine Instanz mit „npm install“ und „npm start“ betreiben. Den erfolgreichen Deploy prüfen.
-3. Hauptadresse öffnen, bei Bedarf „Nach Updates suchen“ und „Neue Version laden“ wählen. Vor dem Beitritt auf allen Handys Version 4.1 prüfen. Eine installierte App ebenfalls einmal online öffnen.
+3. Hauptadresse öffnen, bei Bedarf „Nach Updates suchen“ und „Neue Version laden“ wählen. Vor dem Beitritt auf allen Handys Version 4.3 prüfen. Eine installierte App ebenfalls einmal online öffnen.
 4. Eine Einladung mit zwei Handys testen. Über „Offline bereit“ erkennt ihr, ob die Ein-Handy-Spiele für einen Netzausfall bereit sind. Ein Online-Raum kann nicht in ein Offline-Spiel umgewandelt werden.
 
 ## Wenn es hakt
@@ -69,7 +81,7 @@ QR-Code und Link mit ?room= führen direkt zu Name und Figur. Über das Zahnrad 
 ## Web-App installieren
 
 1. Alle 15 Dateien aus der ZIP gemeinsam im Hauptverzeichnis hochladen. Der Server muss auch die fünf neuen Dateien app.webmanifest, pwa.js, icon-180.png, icon-192.png und icon-512.png ausliefern. Auf Render wie bisher npm install und npm start verwenden.
-2. Nach dem Deployment die Hauptadresse in Safari öffnen. Unten muss Version 4.1 stehen. Bei alter Anzeige alle offenen Spieltabs schließen und online neu öffnen.
+2. Nach dem Deployment die Hauptadresse in Safari öffnen. Unten muss Version 4.3 stehen. Bei alter Anzeige alle offenen Spieltabs schließen und online neu öffnen.
 3. Am iPhone in Safari „Teilen“ und „Zu Home-Bildschirm hinzufügen“ wählen. Falls angeboten „Als Web-App öffnen“ aktivieren. Dann „Hinzufügen“ antippen. Unter Android in Chrome die Installation über das Menü starten.
 4. Über das neue Symbol einmal mit Internet öffnen. Auf „Offline bereit“ warten, dann im Flugmodus „Ein Handy / Offline“ testen. Online-Räume brauchen eine Verbindung. Die Web-App nutzt den eigenständigen Anzeigemodus. Systemleisten können sichtbar bleiben.
 5. Die Startseite und die App-Info melden Updates. Mit „Neue Version laden“ lässt sich ein bereitstehendes Update übernehmen. Die App lädt laufende Spiele nicht von selbst neu. Ein Server-Neustart beim Deployment kann laufende Online-Räume beenden.

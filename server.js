@@ -523,6 +523,13 @@ function finishVote(room) {
     if (counts.has(target)) counts.set(target, counts.get(target) + (room.effect?.double&&room.effect.id===voter?2:1));
   }
   if(room.effect?.shield&&counts.has(room.effect.id))counts.set(room.effect.id,Math.max(0,counts.get(room.effect.id)-1))
+  // Private Schutzrolle der Spielleitung, nur bei der Personenwahl.
+  const role=room.manual3?.[room.host]
+  if(room.mode==='who'&&role&&counts.has(room.host)){
+    const before=counts.get(room.host)
+    const saved=role.type==='safe'?before:role.type==='luck'?Math.min(before,1):0
+    if(saved)counts.set(room.host,before-saved)
+  }
   if (!counts.size) { prepareRound(room); return; }
   totals(room).questions++
   for(const [pid,n] of counts){totals(room).votes+=n;tally(room,pid,'selected',n)}
@@ -738,7 +745,7 @@ function chooseRoulette(room, id, index, automatic = false) {
 // Jedes Handy animiert dasselbe Ergebnis anhand des gemeinsamen Zeitstempels.
 function fieldsFor(room){return room.drinkFields||room.fateItems}
 function refillDrink(room){
- room.drinkFields=Party.warmWheel(room)?Decks.draw('fate','warm',12,room.bag??={},room.starPrefs):Party.drinking(room)?Decks.draw('drink','mix',12,room.bag??={},room.starPrefs):null
+ room.drinkFields=Party.adultWheel(room)?Decks.draw('chaos','hot',12,room.bag??={},room.starPrefs):Party.warmWheel(room)?Decks.draw('fate','warm',12,room.bag??={},room.starPrefs):Party.drinking(room)?Decks.draw('drink','mix',12,room.bag??={},room.starPrefs):null
 }
 function prepareFateTurn(room) {
   refillDrink(room)
@@ -1100,7 +1107,7 @@ io.on('connection', socket => {
       if (!room || room.players.get(id)?.socket !== socket.id)
         return fail(ack, 'Nicht verbunden.');
       if(room.paused&&!['control3','lobby','starPrefs','dev3'].includes(event))return fail(ack,'Das Spiel pausiert.')
-      try { callback(room, id, data); broadcast(room); if(typeof ack==='function')ack({ ok: true }); }
+      try { const response=callback(room, id, data); broadcast(room); if(typeof ack==='function')ack(event==='dev3'&&response?{ok:true,confirmation:response}:{ok:true}); }
       catch (error) { fail(ack, error.message); }
     });
   }
@@ -1203,7 +1210,7 @@ io.on('connection', socket => {
   });
   action('settings', (room, id, data) => {
     if (id !== room.host) throw Error('Nur der Gastgeber kann Einstellungen ändern.');
-    const allowed25={mixStyle:['blocks','shuffle','vote'],duelWheel:['chaos','fate','drink','warm'],bonus:[true,false],surprises:[true,false],neverTask:[true,false],anonymous:[true,false]}
+    const allowed25={mixStyle:['blocks','shuffle','vote'],duelWheel:['chaos','fate','drink','warm','hot'],bonus:[true,false],surprises:[true,false],neverTask:[true,false],anonymous:[true,false]}
     const option=Object.keys(allowed25).find(k=>Object.hasOwn(data,k))
     if(option||Object.hasOwn(data,'amounts')){
      if(room.phase!=='lobby')throw Error('Nur vor dem Start.')
@@ -1216,8 +1223,8 @@ io.on('connection', socket => {
     if(Object.hasOwn(data,'penaltyWheel')||Object.hasOwn(data,'singleWheel')){
       if(room.phase!=='lobby')throw Error('Das Rad wird vor dem Start gewählt.')
       const key=Object.hasOwn(data,'penaltyWheel')?'penaltyWheel':'singleWheel'
-      if(!(key==='singleWheel'&&data[key]==='warm')&&!['fate','drink'].includes(data[key])&&!(key==='penaltyWheel'&&data[key]==='task'))throw Error('Unbekanntes Rad.')
-      if(key==='penaltyWheel'&&data[key]!=='task'&&room.settings.cat==='warm')room.settings.cat='mix';room.settings[key]=data[key];return
+      if(!(key==='singleWheel'&&['hot','warm'].includes(data[key]))&&!['fate','drink'].includes(data[key])&&!(key==='penaltyWheel'&&data[key]==='task'))throw Error('Unbekanntes Rad.')
+      if(key==='penaltyWheel'&&data[key]!=='task'&&['warm','hot'].includes(room.settings.cat))room.settings.cat='mix';room.settings[key]=data[key];return
     }
     if(['rotation','randomTurn','level','turnCount'].some(k=>Object.hasOwn(data,k))){
       if(room.phase!=='lobby')throw Error('Bitte vor dem Start einstellen.')
@@ -1234,7 +1241,7 @@ io.on('connection', socket => {
       else {
         if(['group','group18','solo18','groups18'].includes(data.cat)&&!['chaos','roulette'].includes(room.mode))throw Error('Nur für das Aufgabenrad.')
         if(data.cat==='stars'&&(room.settings.source!=='auto'||!['who','never','majority','chaos','roulette'].includes(room.mode)))throw Error('Favoriten nur bei zufälliger Auswahl.')
-        room.settings.cat=data.cat;if(data.cat==='warm'&&['chaos','roulette'].includes(room.mode))room.settings.penaltyWheel='task'
+        room.settings.cat=data.cat;if(['warm','hot'].includes(data.cat)&&['chaos','roulette'].includes(room.mode))room.settings.penaltyWheel='task'
       }
     } else if (Object.hasOwn(data, 'rpsSeconds')) {
       if (![10, 15, 20, 30].includes(Number(data.rpsSeconds)))
@@ -1637,7 +1644,14 @@ function dev3(g,id,d,socket){
   if(!types3.includes(d.type)||!g.players.has(d.id)||!['once','round','always'].includes(d.span))throw Error('Ungültige Rolle.')
   if(g.random3?.id===d.id&&!g.outcome3&&g.phase!=='lobby')throw Error('Diese Person hat bereits eine Zufallsrolle.')
   g.dev={...g.dev,[d.id]:{type:d.type,id:d.id,span:d.span}}
-  if(g.active.includes(d.id)&&!g.outcome3&&g.phase!=='lobby')activate3(g,d.id)
+  if(g.active.includes(d.id)&&!g.outcome3&&!['lobby','submit','ballot'].includes(g.phase)&&
+     (g.mode!=='who'||['vote','tievote','battle'].includes(g.phase)))activate3(g,d.id)
+ }
+ if(d.confirm43&&(d.type||d.cancel)){
+  if(d.cancel)return {cleared:true}
+  const current=g.manual3?.[d.id]
+  const active=current?.type===d.type&&current.span===d.span&&!g.outcome3&&!['lobby','submit','ballot','result','resolved'].includes(g.phase)
+  return {id:d.id,type:d.type,span:d.span,active,mode:g.mode}
  }
  const list=Object.values({...g.manual3,...g.dev})
  socket.emit('private3',{...list.find(x=>x.id===d.id),list})

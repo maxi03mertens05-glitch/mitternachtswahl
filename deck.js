@@ -2439,10 +2439,11 @@ globalThis.Party={
   const other=this.order(people.filter(p=>p.id!==id))[0]
   return player&&other?[player.name,other.name]:[]
  },
+ adultWheel(game){return game.settings.cat==='hot'||game.mode==='fate'&&!game.mixing&&game.settings.singleWheel==='hot'},
  warmWheel(game){return game.settings.cat==='warm'||game.mode==='fate'&&game.settings.singleWheel==='warm'},
- special(game){if(game.settings.cat==='warm')return false;return ['chaos','roulette'].includes(game.mode)&&['fate','drink'].includes(game.settings.penaltyWheel)},
+ special(game){if(['warm','hot'].includes(game.settings.cat))return false;return ['chaos','roulette'].includes(game.mode)&&['fate','drink'].includes(game.settings.penaltyWheel)},
  drinking(game){if(this.warmWheel(game))return false;return (game.mode==='fate'?game.settings.singleWheel:game.settings.penaltyWheel)==='drink'},
- wheelName(game){if(this.warmWheel(game))return 'Einsteigerrad';return this.drinking(game)?'Trinkrad':'Schicksalsrad'},
+ wheelName(game){if(this.adultWheel(game))return '18+ Only';if(this.warmWheel(game))return 'Einsteigerrad';return this.drinking(game)?'Trinkrad':'Schicksalsrad'},
  modes:['who','majority','never','tod','roulette','chaos','fate','duel'],
  order(list,previous){
   const a=[...list]
@@ -2550,9 +2551,9 @@ Object.assign(Party,{
    if(!d.tie){
     d.loser=d.pair[(['click','sign','memory'].includes(d.kind)?a<b:a>b)?0:1]
     d.winner=d.pair.find(p=>p.id!==d.loser.id)
-    const option=g.settings.cat==='warm'||g.settings.duelWheel==='warm'?'warm':g.settings.duelWheel
-    const mode=option==='warm'?'duel':option||'chaos'
-    d.items=Decks.draw(mode,mode==='duel'?'warm':mode==='chaos'?g.settings.cat||'mix':'mix',12,g.bag??={},g.starPrefs)
+    const option=['warm','hot'].includes(g.settings.cat)?g.settings.cat:g.settings.duelWheel
+    const mode=option==='hot'?'chaos':option==='warm'?'duel':option||'chaos'
+    d.items=Decks.draw(mode,option==='hot'?'hot':mode==='duel'?'warm':mode==='chaos'?g.settings.cat||'mix':'mix',12,g.bag??={},g.starPrefs)
     if(mode==='fate'){
      // Die interaktiven Sonderfelder gehören zum eigenständigen Schicksalsrad.
      const reserved=['Noch mal drehen','Wähle einen Mitspieler','Mini-Challenge']

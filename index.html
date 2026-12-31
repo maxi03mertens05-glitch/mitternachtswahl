@@ -601,7 +601,54 @@ html:not(.mwStill) .sky41 i{animation:bob41 3s ease-in-out infinite alternate}
 @media(max-height:740px){.scene41{gap:7px}.scene41 article{padding:9px}.scene41 article b{font-size:26px}.cast41 svg{height:56px}.scene41 article span{font-size:13px}.scene41 article p{margin-bottom:0;padding-top:4px}.cast41 em{padding:6px}.bottom41{margin:0}}
 @media(max-height:610px){.cast41{display:none}.scene41 .info41{font-size:12px}}
 .scene41 article{margin-top:8px}.scene41 article span{margin:2px 5px}#app:has(.scene41) .action19 button{font-family:system-ui,sans-serif}
-</style></head><body><div id="mwLaunch" hidden aria-hidden="true"><img src="/icon-192.png" width="136" height="136" alt="">MITTERNACHTSWAHL</div>
+</style><style>.art42{flex:none;overflow:visible;display:block}
+#app .game4 .art42{width:clamp(54px,17vw,80px);height:auto;animation:none}
+.tile40 .art42{width:clamp(32px,9vw,45px);height:auto}
+#app .game4:has(.art42){padding:9px 10px;gap:8px;background:radial-gradient(ellipse at 10% 110%,color-mix(in srgb,var(--tone) 28%,transparent),transparent 54%),linear-gradient(112deg,#302948,#211e3a)}
+.game4:has(.art42)>strong{border-radius:11px;background:#ffffff0b;padding:9px 5px}
+.demo42{background:linear-gradient(125deg,#393353,#211e38);border-radius:18px;border:1px solid #ffffff25;display:flex;align-items:center;padding:12px;gap:12px;margin:12px 0 16px;font:650 15px/1.35 system-ui;color:#fff}
+.demo42 small{display:block;color:#ffdd94;font:850 10px/1.6 system-ui;letter-spacing:.13em}
+.demo42 .art42{width:22%;height:auto}
+#app .mwMix{border:1px solid #85f3cb77;background:linear-gradient(120deg,#1d4445,#362951);border-radius:14px;padding:8px 12px;color:#99ffde}
+body:is([data-step=vote],[data-step=tievote],[data-step=tod],[data-step=roulettePick],[data-step=battle],[data-step=fateReady],[data-step=chaosReady],[data-step=chaosAnnounce]) #app .card:not(.room-menu,.hidden,.compact-card){background:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--tone) 13%,transparent),transparent 64%),#1d1b36;border-color:color-mix(in srgb,var(--tone) 35%,transparent)}
+#app .guide4 h2{color:#b4d8ff;margin:8px 0}
+#app .guide4 div.step42{align-items:flex-start;display:flex;gap:10px;margin:11px 0;line-height:1.4}
+.step42 b{flex:none;text-align:center;border-radius:10px;background:#80ead6;color:#11152b;width:27px;line-height:27px}
+#app .versus42{display:grid;grid-template-columns:1fr 32px 1fr;align-items:center;gap:4px;text-align:center;font-weight:800;margin:10px 0}
+.versus42 span{border-radius:12px;background:#80dcff;color:#15112a;padding:10px 3px;overflow-wrap:anywhere}
+.versus42 span:last-child{background:#ff99c0}
+#app .versus42 b{color:#ffe28c}
+body[data-game=who] #app .votes40 .choice{background:linear-gradient(115deg,#42325c,#2c2847);border:1px solid #9375c4}
+body[data-game=who] #app .votes40 .choice:nth-child(3n+2){background:linear-gradient(115deg,#293952,#272742);border-color:#6187ac}
+#app .option-card,#app .split .choice,.mwChoices .btn,.pair42 .btn{overflow-wrap:anywhere;white-space:normal;line-height:1.25}
+body[data-game=majority] #app :is(.option-card,.split .choice),#app .mwChoices .btn,#app .pair42 .btn{background:linear-gradient(115deg,#8ff2dc,#65dbe5);color:#171632;border:1px solid #fff5}
+body[data-game=majority] #app :is(.option-card,.split .choice):nth-of-type(2),#app .mwChoices .btn:nth-child(2),#app .pair42 .btn:nth-child(2){background:linear-gradient(115deg,#ffd690,#ffa2ab)}
+#app .mwChoices .btn:first-child{background:linear-gradient(115deg,#d9bcff,#abafff)}
+#app .option-card :is(.letter,.option-text){color:inherit}
+#app .pair42{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#app .pair42 .btn{padding:14px 6px;font-size:16px}
+#app .mwWho{color:#ffc7e6}
+#app :is(.tile,.roulette-tile):not(.open,.safe){border:1px solid #ccac75;background:linear-gradient(145deg,#53415d,#302644);color:#ffe19f;box-shadow:inset 0 -4px 0 #120e232e}
+#app :is(.tile.open,.roulette-tile.safe){color:#acffdf;background:#1f4944;border-color:#65d9ad}
+#app :is(.pass,.chaos-holder){border:1px solid #ff978a;border-radius:22px;background:radial-gradient(ellipse at bottom,#923e54,#322039)}
+#app :is(.pass,.chaos-holder) .name{color:#fff3dc;overflow-wrap:anywhere}
+#app :is(.wheel-wrap,.chaos-wheel-area){filter:drop-shadow(0 5px 16px #ab75ff55)}
+#app .wheel-result{border-color:#ecceff;background:linear-gradient(120deg,#45315c,#282042)}
+html:not(.mwStill) .art42 .float42{animation:float42 3s ease-in-out infinite}
+html:not(.mwStill) .art42 .slow42{animation:float42 3s -1.5s ease-in-out infinite}
+html:not(.mwStill) .art42 .rotate42{transform-origin:40px 36px;animation:rotate42 8s linear infinite}
+html:not(.mwStill) .art42 .pulse42{animation:pulse42 1.8s ease-in-out infinite}
+html:not(.mwStill) #app :is(.pass,.chaos-holder){animation:halo42 1.5s ease-in-out infinite}
+@keyframes float42{50%{transform:translateY(-5px)}}
+@keyframes rotate42{to{transform:rotate(360deg)}}
+@keyframes pulse42{50%{opacity:.55}}
+@keyframes halo42{50%{box-shadow:0 0 22px #ff725e55}}
+@media(max-width:370px){#app .game4:has(.art42){padding:7px;gap:6px}#app .game4 .art42{width:43px}#app .game4 strong{font-size:12px}}
+body[data-step=fingerPlay]{overflow:hidden}
+body[data-step=fingerPlay] main{padding:0}
+body[data-step=fingerPlay] main>:not(#app){display:none}
+#play42{display:block;position:fixed;inset:0;width:100%;height:100%;border:0;z-index:90;background:#121028}
+</style><style>.seg40.cats40{grid-template-columns:repeat(2,minmax(0,1fr))}.seg40.cats40 button{min-height:36px}.brand{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}</style></head><body><div id="mwLaunch" hidden aria-hidden="true"><img src="/icon-192.png" width="136" height="136" alt="">MITTERNACHTSWAHL</div>
 <script>
 try{
  if(!sessionStorage.getItem('mw-launch')&&!location.search&&!localStorage.getItem('mw-session')){
@@ -609,7 +656,7 @@ try{
   sessionStorage.setItem('mw-launch','1')
  }
 }catch{}
-</script><main><div class="top"><div class="brand"><span class="spark">✦</span> MITTERNACHTSWAHL</div><button id="globalGear" type="button" class="gear-btn" onclick="toggleGlobalSettings()" aria-label="Einstellungen öffnen" aria-expanded="false" title="Einstellungen">⚙️</button></div><div id="globalSettings" class="settings-drawer" hidden></div><div id="connection" class="connection" role="status">📶 Verbindung unterbrochen – Wiederverbinden läuft …</div><div id="app"></div><div id="error" class="alert"></div><div class="footer">Mitternachtswahl 4.1 · Mitmachen ist freiwillig<span class="author27">Entwickelt von Maximilian Mertens</span></div></main><script src="/socket.io/socket.io.js"></script><script src="/deck.js"></script><script src="/kit.js"></script><script>
+</script><main><div class="top"><div class="brand"><span class="spark">✦</span> MITTERNACHTSWAHL</div><button id="globalGear" type="button" class="gear-btn" onclick="toggleGlobalSettings()" aria-label="Einstellungen öffnen" aria-expanded="false" title="Einstellungen">⚙️</button></div><div id="globalSettings" class="settings-drawer" hidden></div><div id="connection" class="connection" role="status">📶 Verbindung unterbrochen – Wiederverbinden läuft …</div><div id="app"></div><div id="error" class="alert"></div><div class="footer">Mitternachtswahl 4.3 · Mitmachen ist freiwillig<span class="author27">Entwickelt von Maximilian Mertens</span></div></main><script src="/socket.io/socket.io.js"></script><script src="/deck.js"></script><script src="/kit.js"></script><script>
 const socket=typeof io==='function'?io({autoConnect:navigator.onLine!==false}):{connected:false,on(){},emit(){}};window.addEventListener('online',()=>{if(!socket.connected)socket.connect?.()});const app=document.querySelector('#app'),error=document.querySelector('#error');let me=JSON.parse(localStorage.getItem('mw-session')||'null'),state=null,menuOpen=false,settingsOpen=false,onlineEntryOpen=new URLSearchParams(location.search).has('room'),fateEditorOpen=false,fateDraft=null;const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Faces=(()=>{
 const styles=[
@@ -900,15 +947,50 @@ const Night=(()=>{
   const unlock=prompt('Code')
   if(unlock)send('dev3',{unlock})
  }
+ const spans43={once:'Ein Durchgang',round:'Diese Runde',always:'Bis zum Abschalten'}
  socket.on('private3',d=>{
   if(!state?.host)return
-  modal('Private Rollen',`<p class="tiny">${d.list?.length?d.list.map(x=>player(x.id)+' · '+names[x.type]).join('<br>'):'Keine private Rolle'}</p>`+
-  select('Person','person3',people(),d.id||me.id)+select('Rolle','kind3',Object.entries(names),d.type)+
-  select('Gültigkeit','span3',[['once','Ein Durchgang'],['round','Diese Runde'],['always','Bis zum Abschalten']],d.span)+
-  '<p class="tiny">Gilt für die Abendwertung. Startkarten ändern sich erst beim Austeilen. Die Zuweisung ist privat.</p><button class="btn" onclick="Night.role(false)">Rolle setzen</button><button class="btn secondary" onclick="Night.role(true)">Alle deaktivieren</button>','private')
+  const list=d.list||[],selected=list.find(x=>x.id===me.id)
+  modal('Private Rollen',`<p class="tiny">${list.length?list.map(x=>player(x.id)+' · '+names[x.type]+' · '+spans43[x.span]).join('<br>'):'Keine private Rolle'}</p>`+
+  select('Person','person3',people(),me.id)+select('Rolle','kind3',Object.entries(names),selected?.type)+
+  select('Gültigkeit','span3',Object.entries(spans43),selected?.span)+
+  '<p id="help43" class="tiny"></p><p id="err43" role="alert" style="color:#ffbfbe" hidden></p><button class="btn" onclick="Night.role(false)">Rolle setzen</button><button class="btn secondary" onclick="Night.role(true)">Alle deaktivieren</button>','private')
+  const help=()=>{
+   const k=$('#kind3').value,self=$('#person3').value===me.id
+   $('#help43').textContent=(self&&['safe','luck'].includes(k)?'Bei „Wer würde eher?“ schützt dich die Rolle vor '+(k==='safe'?'allen Stimmen. ':'einer Stimme. '):'')+'Die Rolle beeinflusst die Abendwertung. Startkarten ändern sich erst beim nächsten Austeilen.'
+  }
+  $('#person3').onchange=()=>{
+   const x=list.find(x=>x.id===$('#person3').value)
+   if(x){$('#kind3').value=x.type;$('#span3').value=x.span}
+   help()
+  }
+  $('#kind3').onchange=help;help()
  })
  function role(cancel){
-  send('dev3',cancel?{cancel}:{type:$('#kind3').value,id:$('#person3').value,span:$('#span3').value})
+  const err=$('#err43'),buttons=[...dialog.querySelectorAll('button.btn')],btn=buttons[cancel?1:0]
+  if(!btn||btn.disabled||!err)return
+  const label=btn.textContent
+  const fail=text=>{buttons.forEach(b=>b.disabled=false);btn.textContent=label;err.hidden=false;err.textContent=text;err.scrollIntoView({block:'nearest'})}
+  if(!socket.connected)return fail('Keine Verbindung. Bitte nach dem Wiederverbinden erneut bestätigen.')
+  const input=cancel?{cancel:true}:{type:$('#kind3').value,id:$('#person3').value,span:$('#span3').value}
+  const person=$('#person3').selectedOptions[0].textContent
+  const controls=[...dialog.querySelectorAll('select')]
+  err.hidden=true;[...buttons,...controls].forEach(b=>b.disabled=true);btn.textContent='Wird gespeichert …'
+  socket.timeout(8000).emit('dev3',{...input,confirm43:true},(timeout,reply)=>{
+   if(!err.isConnected||!state?.host)return
+   controls.forEach(b=>b.disabled=false)
+   if(timeout)return fail('Bestätigung fehlt. Öffne die Rollen erneut, um den Stand zu prüfen.')
+   const a=reply?.confirmation
+   if(!reply?.ok||!a||(cancel?!a.cleared:a.id!==input.id||a.type!==input.type||a.span!==input.span))
+    return fail(reply?.error||'Keine Bestätigung. Bitte App-Version prüfen.')
+   dialog.close()
+   document.querySelector('#saved43')?.remove()
+   const toast=document.createElement('div')
+   toast.id='saved43';toast.setAttribute('role','status')
+   toast.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:max(14px,env(safe-area-inset-top));width:min(92vw,440px);padding:14px;background:#a5f5ce;color:#102b27;border-radius:16px;box-shadow:0 6px 26px #0007;font:700 15px/1.45 system-ui;text-align:center;pointer-events:none;z-index:99999'
+   toast.textContent=cancel?'✓ Alle privaten Rollen deaktiviert':'✓ '+person+' · '+names[a.type]+' · '+spans43[a.span]+' · '+(a.active?'Aktiv':'Für den nächsten Durchgang gespeichert')
+   document.body.append(toast);setTimeout(()=>toast.remove(),3200)
+  })
  }
  function tools(){
   return `<div class="nightButtons">${state?.host?'<button class="btn" onclick="Night.panel()">Spielleitung & Reparatur</button>':''}
@@ -1218,7 +1300,7 @@ function results(){if(state.mode==='never')return header()+Kit.neverResult(state
   const list=state.results||[],max=Math.max(1,...list.map(x=>x.votes)),top=list.filter(x=>x.votes===max&&x.votes>0),isTie=state.tie.length>1,hasVotes=list.some(x=>x.votes>0);
   const spotlight=isTie?`<div class="reveal-spot"><span class="spot-icon">⚡</span><div class="winner">Gleichstand!</div><span class="helper">${state.tie.length} Personen sind gleichauf.</span></div>`:
     top.length===1?`<div class="reveal-spot hot"><span class="spot-icon">🎯</span><p class="eyebrow">Am häufigsten gewählt</p><div class="winner">${esc(top[0].name)}</div><span class="helper">${top[0].votes} ${top[0].votes===1?'Stimme':'Stimmen'}</span></div>`:
-    `<div class="reveal-spot"><span class="spot-icon">✨</span><div class="winner">Noch keine Stimmen</div></div>`;
+    `<div class="reveal-spot"><span class="spot-icon">✨</span><div class="winner">Keine gewerteten Stimmen</div></div>`;
   // Wettbewerbsplatzierung: 1, 1, 3 bei gleich vielen Stimmen.
   const placements=list.map((player,i)=>{
     const rank=list.findIndex(p=>p.votes===player.votes)+1;

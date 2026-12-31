@@ -9,19 +9,42 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <style>
 @media(display-mode:standalone){body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}}
-</style><style>#stage{background:radial-gradient(ellipse at 50% 40%,#42255c,transparent 62%),#121028}header{top:max(18px,env(safe-area-inset-top))}#status{color:#e1ccff}#duration{background:#342654;color:#fff;border-radius:12px;padding:8px}#count{color:#e2c6ff}#reset{background:#dabaff;bottom:max(22px,env(safe-area-inset-bottom))}</style></head><body><div id="stage"><header><h1>🎯 Finger-Auswahl</h1><div id="status">Alle legen einen Finger auf den Bildschirm.</div><div style="margin-top:12px;pointer-events:auto"><label for="duration">Auswahlzeit: </label><select id="duration" style="font-size:16px;padding:7px;border-radius:10px"><option value="5">5 Sekunden</option><option value="7" selected>7 Sekunden</option><option value="10">10 Sekunden</option></select><br><label for="turns">Durchgänge </label><select style="margin-top:8px;font-size:16px;padding:6px;border-radius:10px" id="turns"><option>10</option><option>12</option><option>15</option><option>20</option></select> <b id="progress"></b></div></header><div id="count"></div><button id="reset">Neue Runde</button></div><script src="/deck.js"></script><script src="/kit.js"></script><script>const stage=document.querySelector('#stage'),status=document.querySelector('#status'),count=document.querySelector('#count');const colors=['#f9b84c','#59d9ee','#fa79b4','#a5e775','#bba4ff','#ff876b','#f7e76b','#6de8ba','#f38bdc','#8eaaff'];let fingers=new Map(),timer=null,deadline=0,finished=false,activeId=null,chosenId=null,lastSwitch=0;
+</style><style>#stage{background:radial-gradient(ellipse at 50% 40%,#42255c,transparent 62%),#121028}header{top:max(18px,env(safe-area-inset-top))}#status{color:#e1ccff}#duration{background:#342654;color:#fff;border-radius:12px;padding:8px}#count{color:#e2c6ff}#reset{background:#dabaff;bottom:max(22px,env(safe-area-inset-bottom))}</style><style>
+ #exit42{position:absolute;top:max(9px,env(safe-area-inset-top));left:10px;color:white;background:#342654;border:1px solid #ffffff44;font-size:15px;border-radius:12px;padding:11px;z-index:4}
+ header{top:max(58px,calc(env(safe-area-inset-top) + 52px))}
+ #stage.touch42 :is(#exit42,#reset,header h1,header>div:last-child){display:none}
+ #stage.touch42 header{top:max(10px,env(safe-area-inset-top))}
+ #stage.touch42 #status{font-size:15px;font-weight:700}
+ #count{transform:translateY(-50%);opacity:.65}
+ #stage .finger{width:var(--size,70px);height:var(--size,70px);border-width:4px}
+ #stage .winner{width:calc(var(--size) + 20px);height:calc(var(--size) + 20px);border-width:7px;z-index:2;background:var(--c)}
+ #stage.done42 .finger:not(.winner){opacity:.22}
+ #stage.done42 header>div:last-child{display:none}
+ #stage.done42 header{top:60px}
+ #stage.done42 h1{display:none}
+ #stage.done42 #status{background:#121028d9;display:inline-block;padding:6px;border-radius:12px}
+ #stage.done42 header{z-index:3}
+ #stage.done42 #reset{z-index:4}
+ #stage:not(.touch42):not(.done42):after{content:"Nur erkannte Finger spielen mit.";position:absolute;left:0;right:0;text-align:center;bottom:max(86px,calc(env(safe-area-inset-bottom) + 72px));font-size:14px;color:#beb6df;pointer-events:none}
+ @media(max-height:430px){header{top:14px}header h1{font-size:18px}#stage:after{display:none}}
+ </style></head><body><div id="stage"><button id="exit42" onclick="if(parent!==window)parent.postMessage('back42',location.origin);else location.href='/offline.html'">‹ Spiele</button><header><h1>🎯 Finger-Auswahl</h1><div id="status">Alle legen einen Finger auf den Bildschirm.</div><div style="margin-top:12px;pointer-events:auto"><label for="duration">Auswahlzeit: </label><select id="duration" style="font-size:16px;padding:7px;border-radius:10px"><option value="5">5 Sekunden</option><option value="7" selected>7 Sekunden</option><option value="10">10 Sekunden</option></select><br><label for="turns">Durchgänge </label><select style="margin-top:8px;font-size:16px;padding:6px;border-radius:10px" id="turns"><option>10</option><option>12</option><option>15</option><option>20</option></select> <b id="progress"></b></div></header><div id="count"></div><button id="reset">Neue Runde</button></div><script src="/deck.js"></script><script src="/kit.js"></script><script>const stage=document.querySelector('#stage'),status=document.querySelector('#status'),count=document.querySelector('#count');const colors=['#f9b84c','#59d9ee','#fa79b4','#a5e775','#bba4ff','#ff876b','#f7e76b','#6de8ba','#f38bdc','#8eaaff'];let fingers=new Map(),timer=null,deadline=0,finished=false,activeId=null,chosenId=null,lastSwitch=0;
 let turn=1
 const turns=document.querySelector('#turns'),again=document.querySelector('#reset')
 function update(){document.querySelector('#progress').textContent=turn+' / '+turns.value;again.textContent=finished?(turn===+turns.value?'Neue Runde':'Weiter'):'Neu ansetzen'}
 turns.onchange=update;update()
 function clearTimer(){if(timer)clearInterval(timer);timer=null;count.textContent=''}
-function reset(){if(finished)turn=turn%Number(turns.value)+1;clearTimer();fingers.clear();finished=false;turns.disabled=turn!==1;update();activeId=null;chosenId=null;stage.querySelectorAll('.finger').forEach(x=>x.remove());status.textContent='Alle legen einen Finger auf den Bildschirm.'}
+function reset(){stage.classList.remove('touch42','done42');if(finished)turn=turn%Number(turns.value)+1;clearTimer();fingers.clear();finished=false;turns.disabled=turn!==1;update();activeId=null;chosenId=null;stage.querySelectorAll('.finger').forEach(x=>x.remove());status.textContent='Alle legen einen Finger auf den Bildschirm.'}
 document.querySelector('#reset').addEventListener('click',reset);
-function render(){stage.querySelectorAll('.finger').forEach(x=>x.remove());let i=0;for(const [id,p] of fingers){const d=document.createElement('div');d.className='finger'+(id===activeId?' active':'')+(p.win?' winner':'');d.style.cssText=`left:${p.x}px;top:${p.y}px;--c:${colors[i++%colors.length]}`;stage.append(d)}}
+function render(){
+ stage.classList.toggle('touch42',!finished&&fingers.size>0)
+ stage.classList.toggle('done42',finished)
+ stage.style.setProperty('--size',Math.max(38,Math.min(74,Math.floor(Math.min(innerWidth,innerHeight)/(3+fingers.size*.32))))+'px')
+ if(fingers.size&&!finished)status.textContent=fingers.size+' Finger erkannt · '+(fingers.size===1?'Noch einen auflegen':'Liegen lassen')
+ let i=0;for(const [id,p] of fingers){const d=p.el??=document.createElement('div');d.className='finger'+(id===activeId?' active':'')+(p.win?' winner':'');d.style.cssText=`left:${p.x}px;top:${p.y}px;--c:${colors[i++%colors.length]}`;if(!d.isConnected)stage.append(d)}}
 function randomIndex(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
 function start(){if(timer||finished||fingers.size<2)return;
 turns.disabled=true;const duration=Number(document.querySelector('#duration').value)*1000;deadline=Date.now()+duration;lastSwitch=0;
-status.textContent='Finger liegen lassen – die Auswahl läuft!';
+render();
 timer=setInterval(()=>{if(fingers.size<2){clearTimer();activeId=null;status.textContent='Mindestens zwei Finger auflegen.';render();return}
 const now=Date.now(),remaining=deadline-now,ids=[...fingers.keys()];
 count.textContent=Math.max(0,Math.ceil(remaining/1000));
@@ -29,4 +52,4 @@ const interval=remaining>2500?140:remaining>1000?260:420;
 if(now-lastSwitch>=interval&&remaining>0){const others=ids.filter(id=>id!==activeId);activeId=others[randomIndex(others.length)];lastSwitch=now;render()}
 if(remaining<=0){clearTimer();chosenId=ids[randomIndex(ids.length)];activeId=null;fingers.get(chosenId).win=true;finished=true;update();Kit.burst();Kit.buzz([35,55,70]);status.textContent='🎉 Dieser Finger wurde ausgewählt!';render()}
 },40)}
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('button,select,label'))return;if(finished)return;e.preventDefault();try{stage.setPointerCapture(e.pointerId)}catch{}fingers.set(e.pointerId,{x:e.clientX,y:e.clientY,win:false});render();start()});stage.addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId)||finished)return;const p=fingers.get(e.pointerId);p.x=e.clientX;p.y=e.clientY;render()});function leave(e){if(finished)return;if(fingers.delete(e.pointerId)){render();if(fingers.size<2){clearTimer();activeId=null;status.textContent='Mindestens zwei Finger auflegen.'}}}stage.addEventListener('pointerup',leave);stage.addEventListener('pointercancel',leave);window.addEventListener('contextmenu',e=>e.preventDefault());</script><script>Kit.tutorial('finger')</script></body></html>
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button,select,label'))return;if(finished)return;e.preventDefault();try{stage.setPointerCapture(e.pointerId)}catch{}fingers.set(e.pointerId,{x:e.clientX,y:e.clientY,win:false});render();start()});stage.addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId)||finished)return;const p=fingers.get(e.pointerId);p.x=e.clientX;p.y=e.clientY;render()});function leave(e){if(finished)return;fingers.get(e.pointerId)?.el?.remove();if(fingers.delete(e.pointerId)){if(fingers.size<2){clearTimer();activeId=null;status.textContent='Mindestens zwei Finger auflegen.'}render()}}stage.addEventListener('pointerup',leave);stage.addEventListener('pointercancel',leave);document.addEventListener('visibilitychange',()=>{if(document.hidden&&!finished)reset()});window.addEventListener('contextmenu',e=>e.preventDefault());</script><script>Kit.tutorial('finger')</script></body></html>

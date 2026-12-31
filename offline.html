@@ -203,8 +203,49 @@ body main{padding:6px 9px 20px}#app .home19 .cast19{max-width:150px}
 #app .lob19 .lobby-summary{padding:8px}
 #app .bar19 span{font-size:14px}
 body[data-step=setup]:has(#names:focus) .action19{position:static!important}
+</style><style>#app .action19{background:none}
+#app .action19>.btn{box-shadow:0 6px 18px #09071c66,0 0 0 3px #16152c}
+#app .game4{position:relative;isolation:isolate;overflow:hidden}
+#app .game4:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 8% 50%,color-mix(in srgb,var(--tone) 21%,transparent),transparent 25%)}
+#app .game4 b{font-size:clamp(17px,4.7vw,21px)}
+#app .game4>svg{filter:drop-shadow(0 3px 4px #12112e66)}
+#app .game4>span{min-width:0;overflow-wrap:anywhere}
+body:has(.scene41) main{min-height:100dvh;display:flex;flex-direction:column;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+body:has(.scene41) #app{flex:1;display:flex;flex-direction:column}
+body:has(.scene41) .footer{font-size:12px;margin:6px auto}
+body:has(.scene41) #msg:empty{display:none}
+#app:has(.scene41) .action19{position:static;padding:6px 0}
+#app:has(.scene41) .game4{margin-bottom:0}
+.scene41{position:relative;display:flex;flex:1;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:12px 0;gap:12px;isolation:isolate;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--tone) 13%,transparent),transparent 68%)}
+.scene41 .info41{color:var(--tone);font-size:14px;font-weight:700}
+.scene41 article{width:min(78%,265px);padding:16px 10px 20px;position:relative;border-radius:20px;background:linear-gradient(145deg,#fff,#dcfff5);color:#171436;box-shadow:0 10px 24px #08071866}
+.scene41 article:before,.scene41 article:after{content:"";position:absolute;inset:2px;z-index:-1;border-radius:19px;background:#a193ff;transform:rotate(-7deg)}
+.scene41 article:after{transform:rotate(6deg);background:#5ad1b4}
+.scene41 article b{display:block;font-size:clamp(26px,8vw,35px);line-height:1.2;margin:3px 0 9px}
+.scene41 article small{font-weight:850;font-size:10px;letter-spacing:.18em}
+.scene41 article p{margin:0 auto 6px;color:#a52a53;font-size:13px;font-weight:800;border-top:1px solid #22204429;padding-top:9px}
+.scene41 article span{display:inline-block;font-size:14px;font-weight:650;margin:2px 3px}
+.cast41{display:flex;width:min(100%,390px);justify-content:space-between;margin-top:8px;align-items:end}
+.cast41>div{width:49%;display:grid;justify-items:center;gap:8px}
+.cast41 em{font:700 clamp(12px,3.35vw,15px)/1.3 system-ui;background:#383457;border:1px solid #aaa5d267;padding:8px 11px;border-radius:17px 17px 17px 4px}
+.cast41>div+div em{border-radius:17px 17px 4px 17px;color:#211832;background:#ffe59f}
+.cast41 svg{height:clamp(60px,10dvh,100px);width:auto}
+html:not(.mwStill) .cast41 svg,html:not(.mwStill) .game4>svg{animation:bob41 4s ease-in-out infinite}
+.cast41>div+div svg{animation-delay:-2s!important}
+@keyframes bob41{50%{transform:translateY(-4px) rotate(3deg)}}
+.sky41{position:absolute;inset:0;pointer-events:none;z-index:-2;color:var(--tone)}
+.sky41 i{position:absolute;font-style:normal;opacity:.6}
+html:not(.mwStill) .sky41 i{animation:bob41 3s ease-in-out infinite alternate}
+.bottom41{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+.bottom41 small{font-size:13px;color:#d4d0e7}
+.rings41{width:min(95%,355px);height:clamp(122px,25dvh,280px);overflow:visible}
+.rings41 circle{stroke:currentColor;fill:currentColor;fill-opacity:.13;stroke-width:3}
+.rings41 g:last-child{filter:drop-shadow(0 0 8px #80ffe9)}
+@media(max-height:740px){.scene41{gap:7px}.scene41 article{padding:9px}.scene41 article b{font-size:26px}.cast41 svg{height:56px}.scene41 article span{font-size:13px}.scene41 article p{margin-bottom:0;padding-top:4px}.cast41 em{padding:6px}.bottom41{margin:0}}
+@media(max-height:610px){.cast41{display:none}.scene41 .info41{font-size:12px}}
+.scene41 article{margin-top:8px}.scene41 article span{margin:2px 5px}#app:has(.scene41) .action19 button{font-family:system-ui,sans-serif}
 </style></head>
-<body><main><div class="brand"><div class="brand-title">✦ MITTERNACHTSWAHL</div><button id="offlineGear" class="gear-btn" aria-label="Einstellungen öffnen" aria-expanded="false" title="Einstellungen" onclick="toggleOfflineSettings()">⚙️</button></div><section id="offlineSettings" class="offline-settings" hidden></section><div id="app"></div><p id="msg" class="alert" role="status"></p><div class="footer">Offline-Edition · Daten bleiben auf diesem Handy · Aufgaben und Trinkaktionen sind freiwillig</div></main>
+<body><main><div class="brand"><div class="brand-title">✦ MITTERNACHTSWAHL</div><button id="offlineGear" class="gear-btn" aria-label="Einstellungen öffnen" aria-expanded="false" title="Einstellungen" onclick="toggleOfflineSettings()">⚙️</button></div><section id="offlineSettings" class="offline-settings" hidden></section><div id="app"></div><p id="msg" class="alert" role="status"></p><div class="footer">Ein Handy · Alle Aufgaben sind freiwillig</div></main>
 <script src="/deck.js"></script><script src="/kit.js"></script><script>
 'use strict';
 const KEY='mw-local-game-2', SOUND='mw-local-sound';
@@ -412,7 +453,49 @@ fate:['🎡 Schicksalsrad','Dreht das Rad und lasst den Zufall entscheiden.','Na
 finger:['👆 Finger-Auswahl','Alle legen einen Finger aufs Display. Ein Finger wird zufällig ausgewählt.','Keine Namen nötig → Finger auflegen'],
 tabu:['🗣️ Sag’s anders!','Erklärt Begriffe, ohne die verbotenen Wörter zu sagen.','Keine Namen nötig → Teams im Spiel wählen']
 };
-function setup(){S.settings.source??='auto';let names=namesDraft??S.players.map(p=>p.name).join('\n');const quick=S.mode==='finger'||S.mode==='tabu';const desc=EXPLAIN[S.mode]||EXPLAIN.who;return `<div class="row"><button class="link40" onclick="home()">‹ Zurück</button>${Kit.display4()}</div>${Kit.game4(S.mode)}${quick?'':`<div class="card compact-card"><h2>Wer spielt mit?</h2><p class="sub">Schreibt jeden Namen in eine neue Zeile.</p><textarea id="names" class="field" rows="3" maxlength="260" placeholder="Max&#10;Lisa&#10;Tom">${escapeHTML(names)}</textarea></div>`}${Kit.source(S.mode,S.settings)}<div class="action19"><button class="btn" onclick="start()" >▶ ${quick?'Direkt spielen':'Los geht’s!'}</button></div>`}
+function sample41(m){
+ const word=m==='tabu'
+ const sky=[[4,29],[90,13],[10,56],[84,90],[96,49],[18,87],[71,66],[22,9],[48,86]]
+ return `<div class="scene41"><div class="sky41" aria-hidden="true">${sky.map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;font-size:${10+i%3*5}px;animation-delay:-${i*.43}s">✦</i>`).join('')}</div>
+ <div class="info41">${word?'2–6 Teams · 60–120 Sek. pro Zug':'Ab 2 Fingern · 5, 7 oder 10 Sekunden'}</div>
+ ${word?`<article><small>BEISPIELKARTE</small><b>Silvester</b><p>Diese Wörter sind tabu</p><span>Feuerwerk</span><span>Mitternacht</span><br><span>Neujahr</span><span>Sekt</span><span>Dezember</span></article>`:`<svg class="rings41" viewBox="0 0 320 180" aria-label="Beispiel mit vier Fingern. Der türkise Kreis ist ausgewählt." role="img">
+ <g style="color:#ff9bcc"><circle cx="60" cy="55" r="32"/></g><g style="color:#ffca76"><circle cx="108" cy="137" r="31"/></g><g style="color:#b69fff"><circle cx="257" cy="124" r="34"/></g><g style="color:#80ffe9"><circle cx="179" cy="58" r="41"/><circle cx="179" cy="58" r="49"/><path fill="currentColor" d="M179 35l7 16 16 7-16 7-7 16-7-16-16-7 16-7Z"/></g></svg>`}
+ <div class="cast41"><div><em>${word?'Die Party am 31.12.?':'Finger drauf!'}</em><svg aria-hidden="true" class="av " width="86" height="86" viewBox="0 0 120 120" stroke="#241932" stroke-linecap="round" stroke-linejoin="round">
+ <circle cx="60" cy="63" r="52" fill="#ffffff14" stroke-width="0"/>
+ 
+ <path d="M17 112Q19 89 49 87H71Q101 89 103 112Q59 125 17 112Z" fill="#27c5ab" stroke-width="3"/>
+ <path d="M25 104H95M31 112H89" fill="none" stroke-width="4"/>
+ <g class="avHead">
+ <circle cx="26" cy="64" r="9" fill="#b96e4a" stroke-width="3"/><circle cx="94" cy="64" r="9" fill="#b96e4a" stroke-width="3"/>
+ <path d="M26 53Q26 20 60 20Q94 20 94 53V67Q92 94 60 94Q28 94 26 67Z" fill="#b96e4a" stroke-width="3"/>
+ <g opacity=".32"><circle cx="36" cy="71" r="5" fill="#ff626f" stroke-width="0"/><circle cx="84" cy="71" r="5" fill="#ff626f" stroke-width="0"/></g>
+ 
+ <path d="M24 53Q8 44 20 32Q14 18 33 18Q38 3 55 12Q65 1 77 13Q94 7 96 24Q112 31 98 46Q98 55 89 51L85 41Q74 48 65 39Q55 48 44 39Q39 46 32 44L31 52Z" fill="#302135" stroke-width="3"/>
+ <path d="M39 47Q44 44 49 46M71 46Q76 44 81 47" fill="#302135" stroke-width="2.7"/>
+ <g class="eyes3"><circle cx="44" cy="59" r="8" fill="#fff" stroke-width="1.8"/><circle cx="44" cy="59" r="6" fill="#8654cb" stroke-width="0"/><circle cx="44" cy="59" r="3.8" fill="#241932" stroke-width="0"/><circle cx="42" cy="56" r="1.9" fill="white" stroke-width="0"/><circle cx="76" cy="59" r="8" fill="#fff" stroke-width="1.8"/><circle cx="76" cy="59" r="6" fill="#8654cb" stroke-width="0"/><circle cx="76" cy="59" r="3.8" fill="#241932" stroke-width="0"/><circle cx="74" cy="56" r="1.9" fill="white" stroke-width="0"/></g>
+ <circle cx="44" cy="59" r="12" fill="none" stroke-width="3"/><circle cx="76" cy="59" r="12" fill="none" stroke-width="3"/><path d="M56 57Q60 54 64 57M31 55L25 53M89 55L95 53" fill="none" stroke-width="2.6"/>
+ <path d="M52 77Q60 85 68 77" fill="none" stroke-width="3"/>
+ 
+ </g></svg></div><div><em>${word?'Silvester!':'Ich bin dran!'}</em><svg aria-hidden="true" class="av yay" width="86" height="86" viewBox="0 0 120 120" stroke="#241932" stroke-linecap="round" stroke-linejoin="round">
+ <circle cx="60" cy="63" r="52" fill="#ffffff14" stroke-width="0"/>
+ 
+ <path d="M17 112Q19 89 49 87H71Q101 89 103 112Q59 125 17 112Z" fill="#ff6397" stroke-width="3"/>
+ <path d="M28 96Q20 78 60 88Q100 78 92 96L60 106Z" fill="#ff6397" stroke-width="2.6"/><path d="M51 101V112M69 101V112" fill="#fff" stroke-width="2.6"/>
+ <g class="avHead">
+ <circle cx="26" cy="64" r="9" fill="#f9bf8e" stroke-width="3"/><circle cx="94" cy="64" r="9" fill="#f9bf8e" stroke-width="3"/>
+ <path d="M26 53Q26 20 60 20Q94 20 94 53V67Q92 94 60 94Q28 94 26 67Z" fill="#f9bf8e" stroke-width="3"/>
+ <g opacity=".32"><circle cx="36" cy="71" r="5" fill="#ff626f" stroke-width="0"/><circle cx="84" cy="71" r="5" fill="#ff626f" stroke-width="0"/></g>
+ 
+ <path d="M25 54Q13 30 39 22Q64 2 89 21Q105 28 95 54Q80 49 74 34Q57 53 34 44L30 55Z" fill="#8f58ec" stroke-width="3"/>
+ <path d="M39 47Q44 44 49 46M71 46Q76 44 81 47" fill="#8f58ec" stroke-width="2.7"/>
+ <g class="eyes3"><path d="M38 61q6 -10 12 0" fill="none" stroke-width="3.6"/><path d="M70 61q6 -10 12 0" fill="none" stroke-width="3.6"/></g>
+ 
+ <path d="M49 74H71Q60 95 49 74" fill="#fff" stroke-width="2.6"/>
+ 
+ <path d="M31 38L24 10L47 24L60 4L74 24L97 10L89 38Z" fill="#ffd654" stroke-width="2.6"/><path d="M54 26L60 18L66 26L60 33Z" fill="#ff6388" stroke-width="1.5"/></g></svg></div></div></div>
+ <div class="bottom41">${Kit.source(m,S.settings)}<small>${word?'683 Begriffe':'Ein Handy'}</small></div>`
+}
+function setup(){S.settings.source??='auto';let names=namesDraft??S.players.map(p=>p.name).join('\n');const quick=S.mode==='finger'||S.mode==='tabu';const desc=EXPLAIN[S.mode]||EXPLAIN.who;return `<div class="row"><button class="link40" onclick="home()">‹ Zurück</button>${Kit.display4()}</div>${Kit.game4(S.mode)}${quick?'':`<div class="card compact-card"><h2>Wer spielt mit?</h2><p class="sub">Schreibt jeden Namen in eine neue Zeile.</p><textarea id="names" class="field" rows="3" maxlength="260" placeholder="Max&#10;Lisa&#10;Tom">${escapeHTML(names)}</textarea></div>`}${quick?sample41(S.mode):Kit.source(S.mode,S.settings)}<div class="action19"><button class="btn" onclick="start()" >▶ ${quick?'Direkt spielen':'Los geht’s!'}</button></div>`}
 
 function setting(k,v){if(!['rps','vote'].includes(k))return;S.settings[k]=Number(v);save();refreshOfflineSettings()}
 function handoff(name,what,cmd){return `${nav()}<div class="pass anim-enter"><div class="eyebrow">HANDY WEITERREICHEN</div><h2>${escapeHTML(what)}</h2><div class="name">${escapeHTML(name)}</div><p class="sub">Die vorherige Eingabe ist verdeckt. Wenn du das Handy hast, tippe auf „Bereit“.</p><button class="btn" onclick="${cmd}">📱 Ich bin bereit</button></div>`}

@@ -1,5 +1,5 @@
 // Für jedes Release den Cache-Namen ändern. Nur vollständige Pakete aktivieren.
-const CACHE='mw-static-v4.0.0'
+const CACHE='mw-static-v4.1.0'
 const ASSETS=['/','/offline.html','/finger.html','/tabu.html','/deck.js','/kit.js',
  '/socket.io/socket.io.js','/pwa.js','/app.webmanifest','/icon-180.png','/icon-192.png','/icon-512.png']
 self.addEventListener('install', event=>event.waitUntil((async()=>{

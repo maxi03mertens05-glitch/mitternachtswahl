@@ -1,8 +1,12 @@
-# Mitternachtswahl 4.0
+# Mitternachtswahl 4.1
 
 Entwickelt von Maximilian Mertens
 
-## Neu in 4.0
+## Neu in 4.1
+
+Sag’s anders! und Finger-Auswahl zeigen vor dem Start ein Beispiel. Die Figuren und Sterne reagieren auf die Einstellung „Animationen“. Die Spiellogik ist unverändert.
+
+## Auswahl und Einstellungen
 
 - In der Lobby öffnet „Ändern“ die Spielauswahl. „Spielregeln“ zeigt die Anleitung erneut. Unter „Spieloptionen“ findet ihr die zusätzlichen Einstellungen. Auf kleinen Displays könnt ihr unter dem festen Startknopf weiterscrollen.
 - Für „Wer würde eher?“, „Mehrheit oder Minderheit“ und „Ich hab noch nie“ wählt ihr zwischen „Zufällig“, „Eigene + Mix“ und „Eigene“. Bei „Eigene + Mix“ ergeben sieben eigene Fragen und 13 Ergänzungen zusammen 20 Durchgänge. Auch bei „Eigene“ ergänzt das Spiel fehlende Plätze mit Karten aus dem Party-Stapel.
@@ -21,7 +25,7 @@ Vor jedem Duell und Bonusduell erscheinen drei Schritte. Online bestätigen die 
 
 1. ZIP entpacken und alle 15 Dateien gemeinsam im Hauptverzeichnis des GitHub-Projekts ersetzen. Keine laufende Partie aktualisieren.
 2. Auf Render eine Instanz mit „npm install“ und „npm start“ betreiben. Den erfolgreichen Deploy prüfen.
-3. Hauptadresse öffnen, bei Bedarf „Nach Updates suchen“ und „Neue Version laden“ wählen. Vor dem Beitritt auf allen Handys Version 4.0 prüfen. Eine installierte App ebenfalls einmal online öffnen.
+3. Hauptadresse öffnen, bei Bedarf „Nach Updates suchen“ und „Neue Version laden“ wählen. Vor dem Beitritt auf allen Handys Version 4.1 prüfen. Eine installierte App ebenfalls einmal online öffnen.
 4. Eine Einladung mit zwei Handys testen. Über „Offline bereit“ erkennt ihr, ob die Ein-Handy-Spiele für einen Netzausfall bereit sind. Ein Online-Raum kann nicht in ein Offline-Spiel umgewandelt werden.
 
 ## Wenn es hakt
@@ -65,7 +69,7 @@ QR-Code und Link mit ?room= führen direkt zu Name und Figur. Über das Zahnrad 
 ## Web-App installieren
 
 1. Alle 15 Dateien aus der ZIP gemeinsam im Hauptverzeichnis hochladen. Der Server muss auch die fünf neuen Dateien app.webmanifest, pwa.js, icon-180.png, icon-192.png und icon-512.png ausliefern. Auf Render wie bisher npm install und npm start verwenden.
-2. Nach dem Deployment die Hauptadresse in Safari öffnen. Unten muss Version 4.0 stehen. Bei alter Anzeige alle offenen Spieltabs schließen und online neu öffnen.
+2. Nach dem Deployment die Hauptadresse in Safari öffnen. Unten muss Version 4.1 stehen. Bei alter Anzeige alle offenen Spieltabs schließen und online neu öffnen.
 3. Am iPhone in Safari „Teilen“ und „Zu Home-Bildschirm hinzufügen“ wählen. Falls angeboten „Als Web-App öffnen“ aktivieren. Dann „Hinzufügen“ antippen. Unter Android in Chrome die Installation über das Menü starten.
 4. Über das neue Symbol einmal mit Internet öffnen. Auf „Offline bereit“ warten, dann im Flugmodus „Ein Handy / Offline“ testen. Online-Räume brauchen eine Verbindung. Die Web-App nutzt den eigenständigen Anzeigemodus. Systemleisten können sichtbar bleiben.
 5. Die Startseite und die App-Info melden Updates. Mit „Neue Version laden“ lässt sich ein bereitstehendes Update übernehmen. Die App lädt laufende Spiele nicht von selbst neu. Ein Server-Neustart beim Deployment kann laufende Online-Räume beenden.

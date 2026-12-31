@@ -560,6 +560,47 @@ body main{padding:6px 9px 20px}#app .home19 .cast19{max-width:150px}
 #app .lob19 .lobby-summary{padding:8px}
 #app .bar19 span{font-size:14px}
 body[data-step=setup]:has(#names:focus) .action19{position:static!important}
+</style><style>#app .action19{background:none}
+#app .action19>.btn{box-shadow:0 6px 18px #09071c66,0 0 0 3px #16152c}
+#app .game4{position:relative;isolation:isolate;overflow:hidden}
+#app .game4:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 8% 50%,color-mix(in srgb,var(--tone) 21%,transparent),transparent 25%)}
+#app .game4 b{font-size:clamp(17px,4.7vw,21px)}
+#app .game4>svg{filter:drop-shadow(0 3px 4px #12112e66)}
+#app .game4>span{min-width:0;overflow-wrap:anywhere}
+body:has(.scene41) main{min-height:100dvh;display:flex;flex-direction:column;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+body:has(.scene41) #app{flex:1;display:flex;flex-direction:column}
+body:has(.scene41) .footer{font-size:12px;margin:6px auto}
+body:has(.scene41) #msg:empty{display:none}
+#app:has(.scene41) .action19{position:static;padding:6px 0}
+#app:has(.scene41) .game4{margin-bottom:0}
+.scene41{position:relative;display:flex;flex:1;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:12px 0;gap:12px;isolation:isolate;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--tone) 13%,transparent),transparent 68%)}
+.scene41 .info41{color:var(--tone);font-size:14px;font-weight:700}
+.scene41 article{width:min(78%,265px);padding:16px 10px 20px;position:relative;border-radius:20px;background:linear-gradient(145deg,#fff,#dcfff5);color:#171436;box-shadow:0 10px 24px #08071866}
+.scene41 article:before,.scene41 article:after{content:"";position:absolute;inset:2px;z-index:-1;border-radius:19px;background:#a193ff;transform:rotate(-7deg)}
+.scene41 article:after{transform:rotate(6deg);background:#5ad1b4}
+.scene41 article b{display:block;font-size:clamp(26px,8vw,35px);line-height:1.2;margin:3px 0 9px}
+.scene41 article small{font-weight:850;font-size:10px;letter-spacing:.18em}
+.scene41 article p{margin:0 auto 6px;color:#a52a53;font-size:13px;font-weight:800;border-top:1px solid #22204429;padding-top:9px}
+.scene41 article span{display:inline-block;font-size:14px;font-weight:650;margin:2px 3px}
+.cast41{display:flex;width:min(100%,390px);justify-content:space-between;margin-top:8px;align-items:end}
+.cast41>div{width:49%;display:grid;justify-items:center;gap:8px}
+.cast41 em{font:700 clamp(12px,3.35vw,15px)/1.3 system-ui;background:#383457;border:1px solid #aaa5d267;padding:8px 11px;border-radius:17px 17px 17px 4px}
+.cast41>div+div em{border-radius:17px 17px 4px 17px;color:#211832;background:#ffe59f}
+.cast41 svg{height:clamp(60px,10dvh,100px);width:auto}
+html:not(.mwStill) .cast41 svg,html:not(.mwStill) .game4>svg{animation:bob41 4s ease-in-out infinite}
+.cast41>div+div svg{animation-delay:-2s!important}
+@keyframes bob41{50%{transform:translateY(-4px) rotate(3deg)}}
+.sky41{position:absolute;inset:0;pointer-events:none;z-index:-2;color:var(--tone)}
+.sky41 i{position:absolute;font-style:normal;opacity:.6}
+html:not(.mwStill) .sky41 i{animation:bob41 3s ease-in-out infinite alternate}
+.bottom41{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+.bottom41 small{font-size:13px;color:#d4d0e7}
+.rings41{width:min(95%,355px);height:clamp(122px,25dvh,280px);overflow:visible}
+.rings41 circle{stroke:currentColor;fill:currentColor;fill-opacity:.13;stroke-width:3}
+.rings41 g:last-child{filter:drop-shadow(0 0 8px #80ffe9)}
+@media(max-height:740px){.scene41{gap:7px}.scene41 article{padding:9px}.scene41 article b{font-size:26px}.cast41 svg{height:56px}.scene41 article span{font-size:13px}.scene41 article p{margin-bottom:0;padding-top:4px}.cast41 em{padding:6px}.bottom41{margin:0}}
+@media(max-height:610px){.cast41{display:none}.scene41 .info41{font-size:12px}}
+.scene41 article{margin-top:8px}.scene41 article span{margin:2px 5px}#app:has(.scene41) .action19 button{font-family:system-ui,sans-serif}
 </style></head><body><div id="mwLaunch" hidden aria-hidden="true"><img src="/icon-192.png" width="136" height="136" alt="">MITTERNACHTSWAHL</div>
 <script>
 try{
@@ -568,7 +609,7 @@ try{
   sessionStorage.setItem('mw-launch','1')
  }
 }catch{}
-</script><main><div class="top"><div class="brand"><span class="spark">✦</span> MITTERNACHTSWAHL</div><button id="globalGear" type="button" class="gear-btn" onclick="toggleGlobalSettings()" aria-label="Einstellungen öffnen" aria-expanded="false" title="Einstellungen">⚙️</button></div><div id="globalSettings" class="settings-drawer" hidden></div><div id="connection" class="connection" role="status">📶 Verbindung unterbrochen – Wiederverbinden läuft …</div><div id="app"></div><div id="error" class="alert"></div><div class="footer">Mitternachtswahl 4.0 · Mitmachen ist freiwillig<span class="author27">Entwickelt von Maximilian Mertens</span></div></main><script src="/socket.io/socket.io.js"></script><script src="/deck.js"></script><script src="/kit.js"></script><script>
+</script><main><div class="top"><div class="brand"><span class="spark">✦</span> MITTERNACHTSWAHL</div><button id="globalGear" type="button" class="gear-btn" onclick="toggleGlobalSettings()" aria-label="Einstellungen öffnen" aria-expanded="false" title="Einstellungen">⚙️</button></div><div id="globalSettings" class="settings-drawer" hidden></div><div id="connection" class="connection" role="status">📶 Verbindung unterbrochen – Wiederverbinden läuft …</div><div id="app"></div><div id="error" class="alert"></div><div class="footer">Mitternachtswahl 4.1 · Mitmachen ist freiwillig<span class="author27">Entwickelt von Maximilian Mertens</span></div></main><script src="/socket.io/socket.io.js"></script><script src="/deck.js"></script><script src="/kit.js"></script><script>
 const socket=typeof io==='function'?io({autoConnect:navigator.onLine!==false}):{connected:false,on(){},emit(){}};window.addEventListener('online',()=>{if(!socket.connected)socket.connect?.()});const app=document.querySelector('#app'),error=document.querySelector('#error');let me=JSON.parse(localStorage.getItem('mw-session')||'null'),state=null,menuOpen=false,settingsOpen=false,onlineEntryOpen=new URLSearchParams(location.search).has('room'),fateEditorOpen=false,fateDraft=null;const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Faces=(()=>{
 const styles=[

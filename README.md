@@ -1,11 +1,23 @@
-# Mitternachtswahl 2.27
+# Mitternachtswahl 2.33
 
 Entwickelt von Maximilian Mertens
+
+## Online-Kartenspiele
+Die Lobby bietet zwei separate Spiele außerhalb des Party-Mix. Alle erhalten ihre Hand über ihre eigene Verbindung. Farbchaos hat die Auswahl Standard, Alle Karten und Eigene Auswahl. Der Gastgeber wählt vor dem Austeilen 5, 7 (Standard), 10 oder 15 Startkarten pro Person. Bei Bedarf werden weitere vollständige Kartensätze hinzugemischt. Bei Farbchaos darf pro Zug nur eine Karte abgelegt werden. Arschloch nutzt automatisch 32 Karten bis vier oder 52 ab fünf Personen. Das Blatt lässt sich auch manuell wählen. Rangfolge und Tausch gelten ab der zweiten Partie in gleicher Besetzung. Bei Verbindungsverlust wartet der Tisch auf den Wiedereinstieg. Verlässt jemand am Tisch absichtlich den Raum, geht es zur Lobby zurück. Der Gastgeber kann eine Partie über Spiel wechseln abbrechen.
+
+## Wiedereinstieg
+Bei Online-Ergebnissen öffnet „QR-Code zum Beitreten“ die Einladung. Neue Gäste spielen ab dem nächsten Rundenwechsel mit. Ein Durchgang oder eine einzelne Frage kann Teil einer längeren Runde sein. Für den Wiedereinstieg braucht ihr dieselbe Browsersitzung und einen offenen Raum.
+
+## Einladungen
+QR-Code und Link mit ?room= führen direkt zu Name und Figur. Über das Zahnrad und „Zurück zum Hauptmenü“ lässt sich die Einladung nach Bestätigung verlassen.
+
+## Startseite
+2.078 Spielkarten ergeben sich aus 1.395 unterschiedlichen Texten im allgemeinen Katalog (Decks.catalog in deck.js, inklusive Aussagen, Aufgaben und Radfeldern) und 683 unterschiedlichen Ratebegriffen in tabu.html (633 CARDS und 50 WARM26). Mehrfach verwendete Texte, private Eingaben und verbotene Hinweiswörter zählen nicht zusätzlich.
 
 ## Web-App installieren
 
 1. Alle 15 Dateien aus der ZIP gemeinsam im Hauptverzeichnis hochladen. Der Server muss auch die fünf neuen Dateien app.webmanifest, pwa.js, icon-180.png, icon-192.png und icon-512.png ausliefern. Auf Render wie bisher npm install und npm start verwenden.
-2. Nach dem Deployment die Hauptadresse in Safari öffnen. Unten muss Version 2.27 stehen. Bei alter Anzeige alle offenen Spieltabs schließen und online neu öffnen.
+2. Nach dem Deployment die Hauptadresse in Safari öffnen. Unten muss Version 2.33 stehen. Bei alter Anzeige alle offenen Spieltabs schließen und online neu öffnen.
 3. Am iPhone in Safari „Teilen“ und „Zu Home-Bildschirm hinzufügen“ wählen. Falls angeboten „Als Web-App öffnen“ aktivieren. Dann „Hinzufügen“ antippen. Unter Android in Chrome die Installation über das Menü starten.
 4. Über das neue Symbol einmal mit Internet öffnen. Auf „Offline bereit“ warten, dann im Flugmodus „Ein Handy / Offline“ testen. Online-Räume brauchen eine Verbindung. Die Web-App nutzt den eigenständigen Anzeigemodus. Systemleisten können sichtbar bleiben.
 5. Die Startseite und die App-Info melden Updates. Mit „Neue Version laden“ lässt sich ein bereitstehendes Update übernehmen. Die App lädt laufende Spiele nicht von selbst neu. Ein Server-Neustart beim Deployment kann laufende Online-Räume beenden.
@@ -35,7 +47,7 @@ Unter den Aufgaben sind 30 Sportduelle. Bei einer solchen Karte zeigt das Spiel 
 Die Einsteigerstapel sind separat. Eigene Eingaben bleiben eure Verantwortung. Es gibt keine zusätzlichen Übungsrunden.
 
 
-## Neu in 2.27
+## Neu in 2.33
 
 - „Ich hab noch nie“ hat 25 lockere und 25 Flirt-Aussagen ab 16 sowie 50 Aussagen ab 18. Eigene Eingaben und Vorschläge funktionieren wie bei „Wer würde eher?“. Eine Person gibt jeweils eine Aussage ein, freie Plätze werden aufgefüllt. Ihr könnt passen. Die Auswertung zeigt Namen oder nur Anzahlen. Bei kleinen Gruppen kann man Antworten trotzdem erschließen. Wer „Schon gemacht“ wählt, kann einen Schluck nehmen oder die gemeinsame Aufgabe machen.
 - Unter „Spieloptionen“ lassen sich Überraschungen und Bonusduelle einzeln aktivieren. Beide sind anfangs aus. Pro geeignetem Zug gilt für jeden Schalter eine eigene Chance von 15 %. Alle sehen die ausgeloste Person und die Regel. Bei „Wer würde eher?“ zählt ihre Stimme doppelt oder eine Stimme gegen sie verfällt. Die übrigen Spiele nutzen freiwillige Sonderregeln, die ihr selbst umsetzt.
@@ -79,7 +91,7 @@ Bei „Wer würde eher?“ zeigt die Treppe, wer die meisten Stimmen hat. Diese 
 1. ZIP in der Dateien-App antippen. Den entpackten Ordner öffnen.
 2. Alle 15 Dateien zusammen im Hauptverzeichnis des bisherigen GitHub-Projekts hochladen. Gleichnamige Dateien ersetzen. Keine ZIP und keinen Unterordner hochladen.
 3. Änderungen auf main speichern. Auf Render die Bereitstellung prüfen, bei Bedarf Manual Deploy → Deploy latest commit. Build mit npm install, Start mit npm start. Eine Serverinstanz verwenden. Laufende Online-Räume gehen bei einem Neustart verloren.
-4. Die bisherige Adresse mit Internet aufrufen und nach dem Laden erneut öffnen. Die Sammlung zeigt 2.27 an. Vor der Party die Offline-Seite im Flugmodus testen. Browserdaten behalten.
+4. Die bisherige Adresse mit Internet aufrufen und nach dem Laden erneut öffnen. Die Sammlung zeigt 2.33 an. Vor der Party die Offline-Seite im Flugmodus testen. Browserdaten behalten.
 
 ## Wahrheit oder Pflicht
 

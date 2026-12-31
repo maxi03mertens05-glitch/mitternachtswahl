@@ -308,6 +308,30 @@ body h2,.code,.pill,.person-name{font-family:system-ui,sans-serif}
 #mwInstall .mwBy,#mwNote{font-size:14px;color:#d1c7de;line-height:1.55;margin:10px 0}
 #mwInstall [data-ready]{font:600 14px system-ui}
 .footer .author27{display:block;color:#b5aac8;margin-top:6px;line-height:1.6}
+ 
+.home19 .cast19{margin-bottom:0}
+.count28{position:relative;z-index:2;margin:-2px auto 20px;max-width:480px;padding:12px 4px 13px;border:1px solid #94729488;border-radius:22px;background:linear-gradient(112deg,#362042,#202346);box-shadow:0 10px 24px #07071340;color:#fff4ea;font-size:clamp(20px,5vw,25px);font-weight:750;line-height:1.15}
+.count28 strong{font-size:1.55em;letter-spacing:-.04em;color:#ffda8b;vertical-align:-.05em}
+.split28{display:grid;grid-template-columns:55% 45%;margin-top:8px;align-items:center;color:#e3ddf1;font-weight:500;line-height:1.3;font-size:clamp(13px,3.55vw,15px)}
+.split28 span{padding:0 4px;align-self:stretch}
+.split28 span+span{border-left:1px solid #ffffff36}
+.split28 b{display:block;color:#ffa5ce;font-size:1.38em;font-weight:800}
+.split28 span+span b{color:#7ce6dd}
+.home19 .choice-hero{margin-bottom:7px}
+.home19 .choice-grid{margin-top:16px}
+@media(max-height:770px){.home19 .cast19{max-width:250px;margin-top:0}.count28{margin-bottom:14px;padding-block:8px}.home19 .mode-card{min-height:84px;padding:12px}}
+.join30{margin:12px 0;text-align:center;border:1px solid #776294;border-radius:17px;background:#28213d;padding:0 12px 10px}.join30 summary{cursor:pointer;color:#ffe09e;font-weight:700;line-height:1.45;padding:12px 0}.join30:not([open]){padding-bottom:0}.wait30{padding:10px;background:#21394a;border-radius:14px;text-align:center;color:#a6f1e4}
+.opts31,.hand31,.people31,.top31{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px auto}
+.opts31 button,.people31 span{background:#332c4b;border:1px solid #73648a;border-radius:13px;font:inherit;color:white;padding:10px 5px;font-weight:650;font-size:14px;overflow-wrap:anywhere;flex:1 1 43%}
+.opts31 [aria-pressed=true],.people31 .lit31{background:#453853;color:#ffdd97;border-color:#ffdd97}
+.people31 span{display:flex;align-items:center;font-size:13px;padding:4px 8px;gap:3px;flex:auto;max-width:100%}.people31 .av{flex:none}
+.rules31{margin-top:16px;text-align:left;line-height:1.55}.rules31 summary{cursor:pointer;color:#ffe09e;padding:9px}
+.board31{text-align:center;padding:clamp(10px,4vw,25px)}
+.piece31{position:relative;display:flex;flex:none;flex-direction:column;justify-content:center;align-items:center;width:clamp(60px,17vw,80px);height:auto;aspect-ratio:0.71;background:linear-gradient(135deg,#ffffff42,transparent 58%),var(--cc);border:2px solid #ffffff99;box-shadow:0 4px 8px #0004;border-radius:11px;color:#22142f;padding:0;line-height:1;letter-spacing:0;font:700 15px "DM Sans",sans-serif}
+button.piece31{cursor:pointer}.piece31 strong{font-size:clamp(24px,7vw,34px);line-height:1.1}.piece31 small{font-size:clamp(9px,2.4vw,12px);letter-spacing:-.25px}.piece31 i{position:absolute;top:3px;left:5px;font-style:normal}.piece31[aria-pressed=true]{transform:translateY(-5px);outline:3px solid #ffe391}
+.cc0{--cc:#b795ff}.cc1{--cc:#ffab62}.cc2{--cc:#5ae7d3}.cc3{--cc:#ff83bd}.cc-1{--cc:#392853;color:white;border-color:#ffe097}
+.rank31{--cc:#fff6e8}.rank31.cc1,.rank31.cc2{color:#bd1947}.rank31 small{font-size:17px}
+.spy31{background:#241c39;color:white;width:min(94vw,540px);max-height:88dvh;border:1px solid #ad8fe1;border-radius:24px}.spy31::backdrop{background:#09051dd9}
 </style></head><body><div id="mwLaunch" hidden aria-hidden="true"><img src="/icon-192.png" width="136" height="136" alt="">MITTERNACHTSWAHL</div>
 <script>
 try{
@@ -316,8 +340,8 @@ try{
   sessionStorage.setItem('mw-launch','1')
  }
 }catch{}
-</script><main><div class="top"><div class="brand"><span class="spark">✦</span> MITTERNACHTSWAHL</div><button id="globalGear" type="button" class="gear-btn" onclick="toggleGlobalSettings()" aria-label="Einstellungen öffnen" aria-expanded="false" title="Einstellungen">⚙️</button></div><div id="globalSettings" class="settings-drawer" hidden></div><div id="connection" class="connection" role="status">📶 Verbindung unterbrochen – Wiederverbinden läuft …</div><div id="app"></div><div id="error" class="alert"></div><div class="footer">Mitternachtswahl 2.27 · Mitmachen ist freiwillig<span class="author27">Entwickelt von Maximilian Mertens</span></div></main><script src="/socket.io/socket.io.js"></script><script src="/deck.js"></script><script src="/kit.js"></script><script>
-const socket=typeof io==='function'?io({autoConnect:navigator.onLine!==false}):{connected:false,on(){},emit(){}};window.addEventListener('online',()=>{if(!socket.connected)socket.connect?.()});const app=document.querySelector('#app'),error=document.querySelector('#error');let me=JSON.parse(localStorage.getItem('mw-session')||'null'),state=null,menuOpen=false,settingsOpen=false,onlineEntryOpen=Boolean(new URLSearchParams(location.search).get('room')),fateEditorOpen=false,fateDraft=null;const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+</script><main><div class="top"><div class="brand"><span class="spark">✦</span> MITTERNACHTSWAHL</div><button id="globalGear" type="button" class="gear-btn" onclick="toggleGlobalSettings()" aria-label="Einstellungen öffnen" aria-expanded="false" title="Einstellungen">⚙️</button></div><div id="globalSettings" class="settings-drawer" hidden></div><div id="connection" class="connection" role="status">📶 Verbindung unterbrochen – Wiederverbinden läuft …</div><div id="app"></div><div id="error" class="alert"></div><div class="footer">Mitternachtswahl 2.33 · Mitmachen ist freiwillig<span class="author27">Entwickelt von Maximilian Mertens</span></div></main><script src="/socket.io/socket.io.js"></script><script src="/deck.js"></script><script src="/kit.js"></script><script>
+const socket=typeof io==='function'?io({autoConnect:navigator.onLine!==false}):{connected:false,on(){},emit(){}};window.addEventListener('online',()=>{if(!socket.connected)socket.connect?.()});const app=document.querySelector('#app'),error=document.querySelector('#error');let me=JSON.parse(localStorage.getItem('mw-session')||'null'),state=null,menuOpen=false,settingsOpen=false,onlineEntryOpen=new URLSearchParams(location.search).has('room'),fateEditorOpen=false,fateDraft=null;const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Faces=(()=>{
 const styles=[
  ['Haut',['#ffddbd','#f9bf8e','#df9368','#b96e4a','#874931','#592f27']],
@@ -451,7 +475,7 @@ function send(event,data={}){if(event==='start')data={...data,stars:Kit.starPayl
 function resetSession(){Faces.reset();me=null;state=null;menuOpen=false;settingsOpen=false;onlineEntryOpen=false;localStorage.removeItem('mw-session');history.replaceState(null,'',location.pathname);render()}
 function toggleMenu(){menuOpen=!menuOpen;document.querySelector('#roomMenu')?.classList.toggle('hidden',!menuOpen)}
 function leaveRoom(){
-  const hint=state?.host?'Du gibst die Gastgeberrolle an eine andere Person weiter (falls jemand im Raum bleibt).':'Du kannst danach einem Raum neu beitreten.';
+  const hint=state?.table?.seats.includes(me?.id)?'Die Kartenpartie endet für alle. Ihr kehrt zur Lobby zurück.':state?.host?'Du gibst die Gastgeberrolle an eine andere Person weiter (falls jemand im Raum bleibt).':'Du kannst danach einem Raum neu beitreten.';
   if(!confirm('Willst du diesen Raum wirklich verlassen?\n\n'+hint))return;
   socket.emit('leave',{},r=>{if(r?.error)return notice(r.error);resetSession();notice('Du hast den Raum verlassen.')});
 }
@@ -459,14 +483,49 @@ function closeRoom(){
   if(!confirm('Raum für ALLE schließen? Alle Spieler gelangen zurück zum Startbildschirm.'))return;
   socket.emit('closeRoom',{},r=>{if(r?.error)notice(r.error)});
 }
-let joining=false;function join(create){if(joining||state)return;let name=document.querySelector('#name')?.value.trim(),code=document.querySelector('#roomcode')?.value.trim();if(!socket.connected)return notice('Keine Internetverbindung. Bitte erneut versuchen.');if(!name)return notice('Bitte gib einen Spielernamen ein.');if(!create&&!/^\d{6}$/.test(code))return notice('Gib den sechsstelligen Raumcode ein.')
+
+function invitation29(){return new URLSearchParams(location.search).get('room')}
+function exit29(){
+ if(joining||state)return
+ if(confirm('Einladung wirklich verlassen? Du kehrst zum Hauptmenü zurück.'))resetSession()
+}
+function check29(){
+ const el=document.querySelector('#info29'),btn=document.querySelector('#join29'),code=invitation29()
+ if(!el||!btn||state||joining)return
+ function show(text,enabled=false){
+  if(el.textContent!==text)el.textContent=text
+  btn.disabled=!enabled
+ }
+ if(!/^\d{6}$/.test(code))return show('Ungültiger Link. Bitte lass dir eine neue Einladung schicken.')
+ if(!socket.connected)return show('Verbindung zur Lobby wird aufgebaut …')
+ socket.timeout(4000).emit('inviteInfo',code,(err,r)=>{
+  if(!el.isConnected||joining||state)return
+  if(err||!socket.connected)return show('Verbindung unterbrochen. Wir versuchen es erneut …')
+  if(r.closed)return show('Diese Lobby ist geschlossen oder existiert nicht mehr. Bitte frag nach einem neuen Link.')
+  const full=r.count>=10
+  show('👑 '+r.host+'  ·  '+r.count+'/10 Personen'+(full?' · Lobby voll':r.running?' · Du spielst ab der nächsten Runde mit.':''),!full)
+ })
+}
+setInterval(()=>{if(!document.hidden&&document.getElementById('info29'))check29()},5000)
+function invitePage29(code){
+ return `<div style="text-align:center;margin:26px auto 16px">
+ <div class="eyebrow">EINLADUNG ${/^\d{6}$/.test(code)?'· RAUM '+code:''}</div>
+ <h1 class="hero choice-hero">Du bist <span class="grad">eingeladen!</span></h1>
+ <div id="info29" role="status" style="color:#ffe09e;overflow-wrap:anywhere;line-height:1.55"></div></div>
+ <div class="card"><label class="tiny" for="name">DEIN SPIELERNAME</label>
+ <input id="name" class="field" maxlength="24" autocomplete="nickname" placeholder="Dein Name" value="${esc(me?.code===code?me.name:'')}">
+ <div style="margin:18px 0">${Faces.start()}</div>
+ <button type="button" class="btn" id="join29" disabled onclick="join(false)">Lobby beitreten →</button></div>`
+}
+let joining=false;function join(create){if(joining||state)return;const fixed=invitation29();if(fixed!==null&&(create||!document.querySelector('#join29:enabled')))return;let name=document.querySelector('#name')?.value.trim(),code=fixed??document.querySelector('#roomcode')?.value.trim();if(!socket.connected)return notice('Keine Internetverbindung. Bitte erneut versuchen.');if(!name)return notice('Bitte gib einen Spielernamen ein.');if(!create&&!/^\d{6}$/.test(code))return notice('Gib den sechsstelligen Raumcode ein.')
  joining=true;socket.emit('join',{name,code,create,avatar:Faces.avatar()},r=>{joining=false;if(r.error)return notice(r.error);Faces.reset();me=r;localStorage.setItem('mw-session',JSON.stringify(r));history.replaceState(null,'',`?room=${r.code}`);render();})}
 function invite(){let url=location.origin+location.pathname+'?room='+state.code;if(navigator.clipboard?.writeText){navigator.clipboard.writeText(url).then(()=>notice('Einladungslink kopiert!')).catch(()=>prompt('Link kopieren:',url))}else prompt('Link kopieren:',url)}
 function chooseOnline(){if(!navigator.onLine)return notice('Ohne Internet bitte „Ein Handy / Offline“ wählen.');onlineEntryOpen=true;settingsOpen=false;render();document.querySelector('#name')?.focus()}
 function backToModeChoice(){onlineEntryOpen=false;settingsOpen=false;history.replaceState(null,'',location.pathname);render()}
 function welcome(){
- const code=new URLSearchParams(location.search).get('room')||'';
- if(!onlineEntryOpen)return `<div class="home19"><div class="cast19" aria-hidden="true">${Faces.art([3,2,0,0,3,0,1,0,3,2])}${Faces.art([1,1,5,3,0,0,0,3,1,1])}${Faces.art([4,3,0,0,1,0,4,1,2,4])}</div><div class="eyebrow">MITTERNACHTSWAHL · PARTY EDITION</div><h1 class="hero choice-hero">Wie wollt ihr <span class="grad">spielen?</span></h1><p class="sub">Acht Spiele und Party-Mix · zwei Extras am gemeinsamen Handy</p><div class="choice-grid"><button type="button" class="mode-card online" onclick="chooseOnline()"><span class="mode-icon">🌐</span><span class="mode-detail"><strong>Online spielen</strong><small>Jeder mit eigenem Handy · 2–10 Personen · Raumcode</small></span><span class="mode-arrow">›</span></button><a class="mode-card" href="/offline.html"><span class="mode-icon">📱</span><span class="mode-detail"><strong>Ein Handy / Offline</strong><small>Handy weitergeben · 1–10 Personen · kein Raumcode</small></span><span class="mode-arrow">›</span></a></div><div id="mwHome"><span data-ready role="status">Offline-Speicher wird geprüft …</span><button type="button" data-install>App installieren</button><button type="button" id="mwUpdate" hidden>Neue Version laden ↻</button></div></div>`;
+ const code=invitation29();if(code!==null)return invitePage29(code);
+ if(!onlineEntryOpen)return `<div class="home19"><div class="cast19" aria-hidden="true">${Faces.art([3,2,0,0,3,0,1,0,3,2])}${Faces.art([1,1,5,3,0,0,0,3,1,1])}${Faces.art([4,3,0,0,1,0,4,1,2,4])}</div><div class="count28"><div><strong>2.078</strong> Spielkarten</div>
+    <div class="split28"><span><b>1.395</b> Fragen, Aussagen<br> &amp; Aufgaben</span><span><b>683</b> Tabu-Begriffe</span></div></div><h1 class="hero choice-hero">Wie wollt ihr <span class="grad">spielen?</span></h1><p class="sub">8 Spiele · Party-Mix · 2 Online-Kartenspiele · 2 Offline-Extras</p><div class="choice-grid"><button type="button" class="mode-card online" onclick="chooseOnline()"><span class="mode-icon">🌐</span><span class="mode-detail"><strong>Online spielen</strong><small>Jeder mit eigenem Handy · 2–10 Personen · Raumcode</small></span><span class="mode-arrow">›</span></button><a class="mode-card" href="/offline.html"><span class="mode-icon">📱</span><span class="mode-detail"><strong>Ein Handy / Offline</strong><small>Handy weitergeben · 1–10 Personen · kein Raumcode</small></span><span class="mode-arrow">›</span></a></div><div id="mwHome"><span data-ready role="status">Offline-Speicher wird geprüft …</span><button type="button" data-install>App installieren</button><button type="button" id="mwUpdate" hidden>Neue Version laden ↻</button></div></div>`;
  return `<button type="button" class="back-link" onclick="backToModeChoice()">← Spielart auswählen</button><div class="eyebrow">🌐 Online mit mehreren Handys</div><h1 class="hero">Zusammen <span class="grad">spielen.</span></h1><div class="card"><label class="tiny" for="name">DEIN SPIELERNAME</label><input id="name" class="field" maxlength="24" placeholder="Dein Name" value="${esc(me?.name||'')}"><div style="margin-top:12px">${Faces.start()}</div><p class="tiny">Dein Name und deine Figur bleiben für alle Spiele im Raum.</p>${code?'<p class="eyebrow">DEINE EINLADUNG</p>':'<button class="btn" onclick="join(true)">✨ Raum erstellen</button><p class="tiny" style="text-align:center;margin:15px 0 7px">ODER EINEM RAUM BEITRETEN</p>'}<input id="roomcode" aria-label="Sechsstelliger Raumcode" class="field" maxlength="6" inputmode="numeric" placeholder="6-stelliger Raumcode" value="${esc(code)}"><button class="btn ${code?'':'secondary'}" onclick="join(false)">${code?'Raum beitreten':'Mit Code beitreten'} →</button></div><p class="choice-caption">Für das Online-Spiel brauchst du Internet.</p>`;
 }
 function toggleGlobalSettings(){settingsOpen=!settingsOpen;refreshGlobalSettings()}
@@ -502,17 +561,117 @@ function refreshGlobalSettings(){
  btn.classList.toggle('active',settingsOpen);btn.setAttribute('aria-expanded',String(settingsOpen));panel.hidden=!settingsOpen;
  if(!settingsOpen)return;
  let content=`<div class="drawer-heading"><h2>⚙️ Einstellungen</h2><button class="menu-button" onclick="toggleGlobalSettings()" aria-label="Einstellungen schließen">✕</button></div><button class="btn secondary" onclick="Kit.catalogue()">📚 Allgemeine Sammlung</button><button type="button" data-install>App installieren</button><button class="btn secondary" onclick="Kit.open()">🔒 Meine Sammlung</button>${Kit.fxControls()}<h3>Ton auf diesem Handy</h3>${Kit.mixer()}`;
- if(state?.host){
+ if(state?.host&&!Tisch.active()){
   content+=`<div class="settings-divider"></div>${state.phase==='lobby'?'':'<button class="btn" onclick="switchGame()">Zur Spielauswahl</button>'}
   <h3>⏱️ Zeit für Abstimmungen</h3><div class="setting">${[15,30,45,60,90].map(t=>`<button class="btn secondary ${state.settings.seconds===t?'selected':''}" onclick="send('settings',{seconds:${t}})">${t}s</button>`).join('')}</div>
   <h3>✊ Stein, Schere, Papier</h3><div class="setting">${[10,15,20,30].map(t=>`<button class="btn secondary ${state.settings.rpsSeconds===t?'selected':''}" onclick="send('settings',{rpsSeconds:${t}})">${t}s</button>`).join('')}</div>
 <p class="tiny">Neue Zeiten gelten ab der nächsten jeweiligen Spielphase. Das Spiel wechselt ihr über die Lobby.</p><div class="settings-divider"></div><h3>🎡 Schicksalsrad: Felder</h3>${fateEditorHTML()}`;
- }else if(state){content+='<p class="tiny">Der Gastgeber wählt das Spiel in der Lobby.</p>'}
+ }else if(state&&!Tisch.active()){content+='<p class="tiny">Der Gastgeber wählt das Spiel in der Lobby.</p>'}
+ if(!state&&invitation29()!==null)content=content.split('</div>')[0]+'</div>'+Kit.fxControls()+'<h3>Ton auf diesem Handy</h3>'+Kit.mixer()+'<div class="settings-divider"></div><button class="btn secondary" onclick="exit29()">Zurück zum Hauptmenü</button>'
  panel.innerHTML=content;
 }
 function playerList(){return `<div class="avatars">${state.players.map(p=>`<div class="person ${p.id===me?.id?'mine':''} ${p.online?'':'off'}">${Faces.by(p.id,68)}<span class="dot"></span>${esc(p.name)}${p.id===me?.id?' · Du':''}${p.active?' ✓':''}</div>`).join('')}</div>`}
 function qrCard(){return `<div class="qr-wrap"><div class="qr-frame"><img src="/qr/${state.code}.svg" alt="QR-Code zum Beitreten" loading="lazy"></div><p class="helper">📱 Freunde scannen den Code mit ihrer Handykamera und treten bei.</p></div>`}
-function modeName(mode){if(mode==='never')return '🙋 Ich hab noch nie';if(mode==='duel')return '⚔️ Duell';return mode==='mix'?'🔀 Party-Mix':mode==='tod'?'💬 Wahrheit oder Pflicht':mode==='majority'?'⚖️ Mehrheit oder Minderheit':mode==='chaos'?'⏱️ Countdown-Chaos':mode==='roulette'?'🎲 Risiko-Roulette':mode==='fate'?'🎡 Schicksalsrad':'👥 Wer würde eher?'}
+const Tisch=(()=>{
+ const labels={two:'+2',four:'+4',wild:'Farbwahl',reverse:'Wechsel',skip:'Aussetzen',shield:'Schutzschild',swap:'Handtausch',storm:'Tornado',mirror:'Spiegel',spy:'Spion'}
+ const signs={two:'+2',four:'+4',wild:'✦',reverse:'⇄',skip:'⊘',shield:'⬟',swap:'⇆',storm:'◎',mirror:'◈',spy:'◉'}
+ const colors=['Lila','Orange','Türkis','Pink'],icons=['☾','✹','ϟ','♥'],suits=['♠','♥','♦','♣'],values={11:'B',12:'D',13:'K',14:'A'}
+ const standard=Object.keys(labels).slice(0,5)
+ const active=()=>['farben','rang'].includes(state?.mode)
+ const rank=()=>state.mode==='rang'
+ const who=id=>esc(state.players.find(p=>p.id===id)?.name)
+ const size=()=>state.settings.size31||(state.players.filter(p=>p.online).length<=4?32:52)
+ const config=()=>state.settings.colors31||{preset:'standard',cards:standard}
+ function rules(){
+  return '<details class="fold rules31"><summary>So spielt ihr</summary><p class="tiny">'+(rank()?
+  '2 ist am niedrigsten, Ass am höchsten. Beim Skatblatt beginnt die Reihe mit 7. Lege eine bis vier gleiche Karten. Danach gilt dieselbe Anzahl und ein höherer Wert. Nur das Arschloch darf gleich hoch legen. Wer passt, setzt bis zum nächsten Stich aus.<br><br>Im Uhrzeigersinn geht es weiter. Wer keine Karten mehr hat, ist platziert. Wenn niemand erhöht, eröffnet die letzte erfolgreiche Person oder die nächste mit Karten.<br><br>Ab Runde zwei gibt das Arschloch seine zwei höchsten Karten ab. Der Präsident wählt zwei aus. Ab fünf Personen tauschen die Vizerollen eine Karte. Bei neuer Besetzung werden die Rollen neu ausgespielt.':
+  'Lege eine passende Farbe, Zahl oder Aktion. Pro Zug darfst du nur eine Karte ablegen. Ziehen beendet deinen Zug. Wer zuerst die Hand leert, gewinnt. +4 darf nie die letzte Karte sein.<br><br>+2 und +4 lassen die nächste Person ziehen und aussetzen. +4 und ✦ erlauben freie Farbwahl. ⇄ wechselt die Richtung, ⊘ überspringt eine Person.<br><br>⬟ wehrt die Ziehstrafe ab. ◈ schickt sie zurück und dreht die Richtung um. Beide erlauben auch ohne Strafe Farbwahl. ⇆ tauscht die Hand mit einer Person, ◎ gibt alle Hände im Uhrzeigersinn weiter. ◉ zeigt dir fünf Sekunden eine andere Hand. Beim Ablegen der letzten Karte endet das Spiel sofort.')+'</p></details>'
+ }
+ function settings(){
+  const cfg=config(),lock=state.host?'':'disabled'
+  const controls=rank()?`<p>Blatt · ${size()} Karten</p><select aria-label="Kartendeck" class="mwPick" ${lock} onchange="send('cardsConfig',{size:+this.value})">${[0,32,52].map(x=>`<option value="${x}" ${(state.settings.size31||0)===x?'selected':''}>${x===0?'Automatisch nach Spielerzahl':x===32?'Skat · 32 Karten':'Poker · 52 Karten'}</option>`).join('')}</select><p class="tiny">3–10 Personen · Automatisch bis 4 mit Skatblatt, ab 5 mit Pokerblatt. Pik, Herz, Karo und Kreuz.</p>`:
+  `<label class="tiny" for="startCards">Startkarten pro Person</label>
+  <select id="startCards" class="mwPick" ${lock} onchange="send('cardsConfig',{startCards:Number(this.value)})">
+  ${[[5,'Kurz'],[7,'Standard'],[10,'Lang'],[15,'XXL']].map(([n,label])=>`<option value="${n}" ${(state.settings.startCards??7)===n?'selected':''}>${n} Karten · ${label}</option>`).join('')}</select>
+  <label class="tiny" for="pack33">Kartenauswahl</label>
+  <select id="pack33" aria-label="Kartenauswahl" class="mwPick" ${lock} onchange="Tisch.configure(this.value)">${[['standard','Standard'],['all','Alle Karten'],['custom','Eigene Auswahl']].map(([k,v])=>`<option value="${k}" ${cfg.preset===k?'selected':''}>${v}</option>`).join('')}</select>
+  <p class="tiny">2–10 Personen · Zahlen 0–9 in vier Farben sind immer dabei.</p><div class="opts31">${Object.entries(labels).map(([k,v])=>`<button ${lock} onclick="Tisch.configure('custom','${k}')" aria-pressed="${cfg.cards.includes(k)}">${cfg.cards.includes(k)?'✓':'＋'} ${v}</button>`).join('')}</div>`
+  return `<section class="card"><div class="eyebrow">Eigenes Kartenspiel</div>${controls}${rules()}</section>`
+ }
+ function configure(preset,k){
+  let cards=config().cards
+  if(k)cards=cards.includes(k)?cards.filter(x=>x!==k):[...cards,k]
+  send('cardsConfig',{preset,cards})
+ }
+ let selected=[],revision='',color=null,target=null
+ function card(x,button=false){
+  const r=rank(),c=x.c,v=x.v,on=selected.includes(x.i)
+  const symbol=r?suits[c]:icons[c]||'✧',text=r?values[v]||v:signs[v]||v
+  const tag=button?'button':'div'
+  return `<${tag} class="piece31 ${r?'rank31 ':''}cc${c}" ${button?`aria-pressed="${on}" onclick="Tisch.pick(${x.i})"`:''} aria-label="${r?symbol:colors[c]||'Frei'} ${r?text:labels[v]||v}"><i>${symbol}</i><strong>${text}</strong><small>${r?symbol:labels[v]||colors[c]}</small></${tag}>`
+ }
+ function pick(i){
+  if(selected.includes(i))selected=selected.filter(k=>k!==i)
+  else{
+   const t=state.table,a=t.hand.find(x=>x.i===i),b=t.hand.find(x=>x.i===selected[0])
+   if(!t.trade.length&&b&&(!rank()||a.v!==b.v))selected=[]
+   selected.push(i)
+  }
+  color=target=null;paint()
+ }
+ function paint(){
+  const el=document.querySelector('#hand31')
+  if(el)el.innerHTML=hand()
+ }
+ function hand(){
+  const t=state.table,id=me.id,r=rank(),trade=t.trade.find(x=>x.a===id),playing=t.trade.length?!!trade:t.turn===id
+  const a=selected.map(i=>t.hand.find(x=>x.i===i)),x=a[0]
+  const wild=x?.c===-1,choose=!r&&['swap','spy'].includes(x?.v)
+  let valid=!!x,tip=''
+  if(trade){valid=a.length===trade.n;tip='Wähle '+trade.n+' für '+who(trade.z)+'. Du bekommst die höchsten Karten.'}
+  else if(r){
+   valid=valid&&a.length<=4&&(!t.top.length||a.length===t.top.length&&(x.v>t.top[0].v||x.v===t.top[0].v&&t.roles[id]==='Arschloch'))
+   tip=t.top.length?t.top.length+' × '+(t.roles[id]==='Arschloch'?'gleich oder höher':'höher'):'1–4 Karten mit gleichem Wert'
+  }else{
+   if(t.debt)valid=valid&&['mirror','shield'].includes(x.v)
+   else valid=valid&&(wild||x.c===t.color||x.v===t.top[0].v)
+   tip=t.debt?'Jetzt ziehen oder mit Schild oder Spiegel abwehren.':'Passende Farbe oder passenden Wert wählen.'
+   if(x?.v==='four'&&t.hand.length===1){valid=false;tip='+4 darf nicht die letzte Karte sein.'}
+   if(wild&&color===null||choose&&!target)valid=false
+  }
+  const sorted=[...t.hand].sort((a,b)=>r?a.v-b.v||a.c-b.c:a.c-b.c||String(a.v).localeCompare(String(b.v)))
+  return `<div class="eyebrow">Deine Hand · ${t.hand.length}</div><div class="hand31">${sorted.map(x=>card(x,playing)).join('')}</div>`+(playing?`
+  <p class="tiny">${tip}</p>
+  ${wild?'<div class="opts31">'+colors.map((v,i)=>`<button aria-pressed="${color===i}" onclick="Tisch.color(${i})">${icons[i]} ${v}</button>`).join('')+'</div>':''}
+  ${choose?'<div class="opts31">'+t.seats.filter(p=>p!==id).map(p=>`<button aria-pressed="${target===p}" onclick="Tisch.target('${p}')">${who(p)}</button>`).join('')+'</div>':''}
+  <button class="btn" ${valid?'':'disabled'} onclick="Tisch.act('${trade?'give':'play'}')">${trade?'Karten abgeben':'Ausspielen'}</button>
+  ${trade?'':r?!t.top.length?'':'<button class="btn secondary" onclick="Tisch.act(\'pass\')">Passen</button>':`<button class="btn secondary" onclick="Tisch.act('draw')">${t.debt||1} ziehen</button>`}`:'')
+ }
+ function act(cmd){send('cardMove',{cmd,rev:revision,ids:selected,color,target})}
+ function table(){
+  const t=state.table,id=me.id
+  if(revision!==t.rev){selected=[];color=target=null;revision=t.rev}
+  const end=state.phase==='cardsEnd',r=rank()
+  const peoples=t.seats.map(p=>`<span class="${p===t.turn&&!t.trade.length?'lit31':''}">${Faces.by(p,34)}${who(p)} · ${t.counts[p]}${t.roles[p]?' · '+t.roles[p]:''}${t.passed.includes(p)?' · passt':''}${state.players.find(x=>x.id===p)?.online?'':' · offline'}</span>`).join('')
+  if(end)return header()+`<div class="card"><div class="eyebrow">Runde ${state.round} · Ergebnis</div><h1 class="hero"><span class="grad">${who(t.places[0])}</span> gewinnt!</h1>${t.places.map((p,i)=>`<div class="row">${Faces.by(p,48)}<b>${i+1}. ${who(p)}</b> ${r?(i===0?'Präsident':i===t.places.length-1?'Arschloch':t.places.length>=5&&i===1?'Vizepräsident':t.places.length>=5&&i===t.places.length-2?'Vize-Arschloch':'Bürger'):''}</div>`).join('')}<div class="people31">${peoples}</div>${state.host?'<button class="btn" onclick="Tisch.act(\'again\')">Nächste Runde →</button>':'Die nächste Runde startet der Gastgeber.'}</div>`
+  return header()+`<div class="card board31"><div class="eyebrow">${modeName(state.mode)} · ${t.dir===1?'↻':'↺'} ${r?t.size+' Karten':icons[t.color]+' '+colors[t.color]}</div>
+  <div class="people31">${peoples}</div><h2>${t.trade.length?'Kartentausch':t.turn===id?'Du bist dran':who(t.turn)+' ist dran'}</h2>
+  <div class="top31">${t.top.map(x=>card(x)).join('')}</div>
+  <p class="tiny" role="status">${esc(t.note)}${t.debt?' · +'+t.debt:''}</p>
+  ${t.trade.length?'<p class="tiny">Warte auf die Auswahl von '+t.trade.map(p=>who(p.a)).join(', ')+'. Die höchsten Karten werden automatisch abgegeben.</p>':''}
+  ${t.seats.includes(id)?'<div id="hand31">'+hand()+'</div>':''}
+  ${rules()}</div>`
+ }
+ socket.on('spy31',data=>{
+  const d=document.createElement('dialog');d.className='spy31'
+  d.innerHTML='<h2>'+esc(data.name)+' · 5 Sekunden</h2><div class="hand31">'+data.cards.map(x=>card(x)).join('')+'</div><button class="btn">Schließen</button>'
+  document.body.append(d);d.querySelector('button').onclick=()=>d.close()
+  d.onclose=()=>d.remove();d.showModal();setTimeout(()=>{d.close();d.remove()},5000)
+ })
+ return {table,active,settings,configure,pick,color:i=>{color=i;paint()},target:p=>{target=p;paint()},act,min:()=>rank()?3:2}
+})()
+
+function modeName(mode){if(mode==='farben')return '🌈 Farbchaos';if(mode==='rang')return '♠ Arschloch';if(mode==='never')return '🙋 Ich hab noch nie';if(mode==='duel')return '⚔️ Duell';return mode==='mix'?'🔀 Party-Mix':mode==='tod'?'💬 Wahrheit oder Pflicht':mode==='majority'?'⚖️ Mehrheit oder Minderheit':mode==='chaos'?'⏱️ Countdown-Chaos':mode==='roulette'?'🎲 Risiko-Roulette':mode==='fate'?'🎡 Schicksalsrad':'👥 Wer würde eher?'}
 function modeSelector(){return `<div class="mode-toggle">${[...(state.phase==='lobby'?[['mix','🔀','Party-Mix']]:[]),['who','👥','Wer würde eher?'],['majority','⚖️','Mehrheit oder Minderheit'],['chaos','🎡','Countdown-Chaos'],['roulette','🎲','Risiko-Roulette'],['fate','🎡','Schicksalsrad'],['tod','💬','Wahrheit oder Pflicht']].map(([mode,icon,name])=>`<button class="mode-btn ${mode==='chaos'?'chaos-mode':mode==='fate'?'fate-mode':''} ${(state.nextMode||state.mode)===mode?'selected':''}" onclick="send('mode',{mode:'${mode}'})"><span>${icon}</span>${name}</button>`).join('')}</div><p class="tiny">${state.nextMode!==state.mode?'⏭️ Der neue Modus beginnt ab der nächsten Runde.':state.phase==='lobby'||(state.phase==='submit'&&state.submitted===0)?'Diese Auswahl gilt sofort für die nächste Eingabe.':'Du kannst den Modus für die nächste Runde auswählen.'}</p>`}
 function modeBadge(){if(state.mode==="never")return `<div class="mode-banner">Ich hab noch nie · ${state.settings.anonymous?"Nur Anzahl":"Mit Namen"}</div>`;return `<div class="mode-banner"><strong>${modeName(state.mode)}</strong> · ${state.mode==='fate'?'Ein eigenes Glücksrad ohne Fragen oder Countdown. Der Gastgeber dreht, und ihr seht das Ergebnis gemeinsam.':state.mode==='roulette'?'Alle reichen eine anonyme Challenge ein. Ihr öffnet nacheinander Felder – eine Niete. Wer die Niete erwischt, bekommt eine zufällig gedrehte Challenge.':state.mode==='chaos'?'Alle reichen anonym eine Challenge ein. Danach läuft ein versteckter Countdown; das Glücksrad wählt die Aufgabe für den Verlierer.':state.mode==='majority'?'Alle reichen anonym zwei Alternativen ein. Danach stimmen alle für A oder B.':'Alle reichen anonym eine Frage ein. Danach stimmt ihr für die Person ab, auf die sie am ehesten zutrifft.'}${state.nextMode!==state.mode?`<p class="tiny">Nächste Runde: ${modeName(state.nextMode)}</p>`:''}</div>`}
 function switchGame(){
@@ -520,19 +679,30 @@ function switchGame(){
  if(!confirm('Zur Spielauswahl für alle? Die laufende Runde endet. Namen, Figuren, Raumcode und bisherige Statistik bleiben erhalten.'))return
  send('lobby')
 }
-function header(){return `${Kit.banner(state)}<div class="row"><span class="pill">${state.phase==='lobby'?(state.host?'Gastgeber':'Lobby'):'Runde '+state.round+' · '+state.players.filter(p=>p.online).length+'/10'}</span><button class="menu-button" aria-label="Party-Statistik" onclick="Kit.stats(state.stats,state.players)">🏆</button><button class="menu-button" onclick="toggleMenu()">☰ Raum</button></div>${state.host&&state.phase!=='lobby'?`<div class="bar19"><span>${modeName(state.mode)}</span><button onclick="switchGame()">Spiel wechseln</button></div>`:''}<div id="roomMenu"  class="card room-menu ${menuOpen?'':'hidden'}"><div class="row"><h2>Raumverwaltung</h2><button class="menu-button" onclick="toggleMenu()">✕</button></div><p class="tiny">Raumcode: ${state.code}</p><button class="btn secondary" onclick="invite()">🔗 Einladung kopieren</button><details class="fold"><summary>📷 QR-Code anzeigen</summary>${qrCard()}</details><button class="btn secondary" onclick="leaveRoom()">🚪 Raum verlassen</button>${state.host?`<button class="btn danger-btn" onclick="closeRoom()">🛑 Raum für alle schließen</button>`:''}</div>`}
+function resultInvite30(){
+ const s=state
+ const result=['cardsEnd','result','rpsresult','resolved','chaosPrize','fateResult','chaosReveal'].includes(s.phase)
+   || (s.phase==='battle'&&(s.duel?.loser||s.duel?.tie)) || (s.phase==='tod'&&s.tod?.card)
+ const waiting=!['lobby','waiting','submit'].includes(s.phase)&&s.players.some(p=>p.id===me?.id&&!p.active)
+ return (waiting?'<p class="tiny wait30">Du schaust zu · Ab Runde '+(s.round+1)+' spielst du mit.</p>':'')+
+ (result?`<details class="fold join30" id="inviteQR"><summary>QR-Code zum Beitreten</summary>
+ ${qrCard()}<p class="tiny">Raum ${s.code} · Neue Gäste spielen ab der nächsten Runde mit. Öffne den Link für den Wiedereinstieg im selben Browser.</p>
+ <button class="btn secondary" onclick="invite()">Einladungslink kopieren</button></details>`:'')
+}
+function header(){return `${Kit.banner(state)}<div class="row"><span class="pill">${state.phase==='lobby'?(state.host?'Gastgeber':'Lobby'):'Runde '+state.round+' · '+state.players.filter(p=>p.online).length+'/10'}</span><button class="menu-button" aria-label="Party-Statistik" onclick="Kit.stats(state.stats,state.players)">🏆</button><button class="menu-button" onclick="toggleMenu()">☰ Raum</button></div>${state.host&&state.phase!=='lobby'?`<div class="bar19"><span>${modeName(state.mode)}</span><button onclick="switchGame()">Spiel wechseln</button></div>`:''}${resultInvite30()}<div id="roomMenu"  class="card room-menu ${menuOpen?'':'hidden'}"><div class="row"><h2>Raumverwaltung</h2><button class="menu-button" onclick="toggleMenu()">✕</button></div><p class="tiny">Raumcode: ${state.code}</p><button class="btn secondary" onclick="invite()">🔗 Einladung kopieren</button><details class="fold"><summary>📷 QR-Code anzeigen</summary>${qrCard()}</details><button class="btn secondary" onclick="leaveRoom()">🚪 Raum verlassen</button>${state.host?`<button class="btn danger-btn" onclick="closeRoom()">🛑 Raum für alle schließen</button>`:''}</div>`}
 function lobby(){
  const n=state.players.filter(p=>p.online).length
- const games=['mix',...Party.modes]
+ const games=['mix',...Party.modes],cards=Tisch.active()
  return `${header()}<div class="lob19">
  <div class="card lobby-summary"><div class="row"><div><div class="eyebrow">RAUMCODE</div><div class="code">${state.code}</div></div><button class="menu-button" onclick="invite()">Link kopieren</button></div>
  <details class="fold" id="inviteQR"><summary>QR-Code anzeigen</summary>${qrCard()}</details></div>
  <div class="card lobby-summary"><div class="row"><h2>${n} von 10 online</h2><button class="avEdit" onclick="Faces.edit()">Figur ändern</button></div>${playerList()}
  ${state.host&&state.players.some(p=>!p.online)?`<button class="btn secondary" onclick="send('removeOffline')">Getrennte Spieler entfernen</button>`:''}</div>
- <div class="card lobby-summary"><div class="row"><h2>Spiel</h2>${state.host?'<button class="menu-button" onclick="openGameSettings()">Einstellungen</button>':''}</div>
- ${state.host?`<select class="mwPick" aria-label="Spiel auswählen" onchange="send('mode',{mode:this.value})">${games.map(m=>`<option value="${m}" ${m===state.mode?'selected':''}>${modeName(m)}</option>`).join('')}</select>`:`<p>${modeName(state.mode)}</p>`}</div>
- ${Kit.source(state.mode,state.settings,state.host)}
- <div class="action19">${state.host?`<button class="btn" onclick="Kit.tutorial(state.mode,()=>send('start'))" ${n<2?'disabled':''}>${n<2?'Warte auf Mitspieler …':'Runde starten →'}</button>`:'<p class="tiny">Der Gastgeber startet die Runde.</p>'}</div></div>`
+ <div class="card lobby-summary"><div class="row"><h2>Spiel</h2>${state.host&&!cards?'<button class="menu-button" onclick="openGameSettings()">Einstellungen</button>':''}</div>
+ ${state.host?`<select class="mwPick" aria-label="Spiel auswählen" onchange="send('mode',{mode:this.value})">${games.map(m=>`<option value="${m}" ${m===state.mode?'selected':''}>${modeName(m)}</option>`).join('')}<optgroup label="Kartenspiele · separat"><option value="farben" ${state.mode==='farben'?'selected':''}>🌈 Farbchaos</option><option value="rang" ${state.mode==='rang'?'selected':''}>♠ Arschloch</option></optgroup></select>`:`<p>${modeName(state.mode)}</p>`}</div>
+ ${cards?Tisch.settings():Kit.source(state.mode,state.settings,state.host)}
+ ${cards?`<div class="action19">${state.host?`<button class="btn" onclick="send('start')" ${n<Tisch.min()?'disabled':''}>${n<Tisch.min()?'Mindestens '+Tisch.min()+' Personen':'Karten austeilen →'}</button>`:'Der Gastgeber teilt die Karten aus.'}</div></div>`:
+ `<div class="action19">${state.host?`<button class="btn" onclick="Kit.tutorial(state.mode,()=>send('start'))" ${n<2?'disabled':''}>${n<2?'Warte auf Mitspieler …':'Runde starten →'}</button>`:'<p class="tiny">Der Gastgeber startet die Runde.</p>'}</div></div>`}`
 }
 function waiting(){return `${header()}<div class="card"><span class="eyebrow">RUNDE ${state.round}</span><h1 class="hero">Gleich geht's <span class="grad">weiter!</span></h1><p class="sub">Für die nächste Runde brauchen wir mindestens zwei verbundene Personen. Sobald genügend Leute online sind, beginnt der nächste Spielabschnitt automatisch.</p><div class="row"><span class="pill">${state.players.filter(p=>p.online).length} online</span></div>${playerList()}${qrCard()}<button class="btn secondary" onclick="invite()">🔗 Einladungslink kopieren</button></div>`}
 function submit(){
@@ -698,6 +868,7 @@ function soundForTransition(old,s){
   return;
  }
  if(s.players.length>old.players.length){cue('join');return}
+ if(s.table&&s.table.rev!==old.table?.rev)cue(s.phase==='cardsEnd'?'prize':'turn');
  if(s.tod&&s.tod.turn!==old.tod?.turn)cue('turn');
  if(s.round>old.round){cue('newround');return}
  if(old.phase!==s.phase){
@@ -733,8 +904,8 @@ function render(){
   const draftA=document.querySelector('#optionA')?.value;
   const draftB=document.querySelector('#optionB')?.value;
   cancelAnimationFrame(wheelFrame);
-  if(!state){Kit.effects(null);app.innerHTML=welcome();window.mwPaint?.();connectionStatus(!navigator.onLine);refreshGlobalSettings();return}
-  Kit.remember(state);app.innerHTML=({battle:()=>header()+Kit.battle(state),ballot:()=>header()+Kit.ballot(state),tod:todView,fateReady,fateSpin,fateResult,lobby,waiting,submit,vote:voting,tievote:voting,result:results,rps,rpsresult,resolved,roulettePick,rouletteSafe,chaosAnnounce,chaosPlay,chaosReveal,chaosWheel,chaosPrize}[state.phase]||lobby)();
+  if(!state){Kit.effects(null);app.innerHTML=welcome();check29();window.mwPaint?.();connectionStatus(!navigator.onLine);refreshGlobalSettings();return}
+  Kit.remember(state);app.innerHTML=({cards:Tisch.table,cardsEnd:Tisch.table,battle:()=>header()+Kit.battle(state),ballot:()=>header()+Kit.ballot(state),tod:todView,fateReady,fateSpin,fateResult,lobby,waiting,submit,vote:voting,tievote:voting,result:results,rps,rpsresult,resolved,roulettePick,rouletteSafe,chaosAnnounce,chaosPlay,chaosReveal,chaosWheel,chaosPrize}[state.phase]||lobby)();
   if(state.phase==='submit'&&!state.hasSubmitted){
     if(previousKeep!==undefined&&document.querySelector('#mwKeep'))document.querySelector('#mwKeep').checked=previousKeep;
     if(draft!==undefined&&document.querySelector('#question'))document.querySelector('#question').value=draft;
@@ -764,8 +935,8 @@ socket.on('state',s=>{const before=state;state=s;
  }
  if(s.phase!=='lobby')document.querySelector('.avBox')?.close();if(s.host&&(!before?.host||before.code!==s.code))send('starPrefs',Kit.starPayload());render();soundForTransition(before,s)});
 socket.on('roomClosed',()=>{resetSession();notice('Der Gastgeber hat den Raum geschlossen.')});
-socket.on('disconnect',()=>{joining=false;connectionStatus(true)});
-socket.on('connect',()=>{connectionStatus(false);const invited=new URLSearchParams(location.search).get('room');if(invited&&me?.code&&invited!==me.code){me=null;state=null;localStorage.removeItem('mw-session');render();return;}if(me?.token)socket.emit('join',{code:me.code,token:me.token,name:me.name},r=>{if(r?.error){me=null;state=null;localStorage.removeItem('mw-session');render();notice('Der vorherige Raum ist nicht mehr verfügbar.')}})});socket.on('connect_error',()=>connectionStatus(true));
+socket.on('disconnect',()=>{joining=false;connectionStatus(true);check29()});
+socket.on('connect',()=>{connectionStatus(false);check29();const invited=new URLSearchParams(location.search).get('room');if(invited!==null&&me?.code&&invited!==me.code){me=null;state=null;localStorage.removeItem('mw-session');render();return;}if(me?.token)socket.emit('join',{code:me.code,token:me.token,name:me.name},r=>{if(r?.error){resetSession();notice('Der vorherige Raum ist nicht mehr verfügbar.')}})});socket.on('connect_error',()=>connectionStatus(true));
 render();
 
 </script></body></html>

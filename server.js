@@ -65,6 +65,199 @@ import { Server } from 'socket.io';
 import { randomInt, randomUUID } from 'node:crypto';
 import QRCode from 'qrcode';
 
+const Cards31=(()=>{
+const standard=['two','four','wild','reverse','skip']
+const all=[...standard,'shield','swap','storm','mirror','spy']
+const cardMode=m=>m==='farben'||m==='rang'
+function check(v,msg='Dieser Zug ist nicht möglich.'){if(!v)throw Error(msg)}
+function configure(g,id,d){
+ check(g.phase==='lobby'&&g.host===id&&cardMode(g.mode))
+ if(g.mode==='farben'){
+  if(d&&Object.hasOwn(d,'startCards')){
+   check([5,7,10,15].includes(d.startCards),'Wähle 5, 7, 10 oder 15 Startkarten.')
+   g.settings.startCards=d.startCards
+   return
+  }
+  check(['standard','all','custom'].includes(d.preset))
+  if(d.preset==='custom')check(Array.isArray(d.cards)&&d.cards.length<=all.length&&d.cards.every(k=>all.includes(k)))
+  g.settings.colors31={preset:d.preset,cards:d.preset==='custom'?[...new Set(d.cards)]:d.preset==='all'?all:standard}
+ }else{
+  check([0,32,52].includes(d.size))
+  g.settings.size31=d.size
+ }
+}
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){let j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]]}
+ return a
+}
+const ids=g=>[...g.players.values()].filter(p=>p.online).map(p=>p.id)
+function next(t,id){return t.seats[(t.seats.indexOf(id)+t.dir+t.seats.length)%t.seats.length]}
+function order(t,id){let p=id;return t.seats.map(()=>p=next(t,p))}
+const name=(g,id)=>g.players.get(id).name
+function strongest(a,n){return [...a].sort((a,b)=>b.v-a.v).slice(0,n)}
+function dealCards(g,previous=[]){
+ const seats=ids(g),n=seats.length,rank=g.mode==='rang'
+ check(n>=(rank?3:2),'Noch zu wenige Personen online.')
+ const t={seats,dir:1,turn:seats[randomInt(n)],hands:Object.fromEntries(seats.map(i=>[i,[]])),deck:[],pile:[],passed:[],places:[],roles:{},trade:[],debt:0,rev:randomUUID(),note:'Die Karten sind verteilt.'}
+ let serial=0
+ function add(c,v){t.deck.push({c,v,i:serial++})}
+ if(rank){
+  t.size=g.settings.size31|| (n<=4?32:52)
+  for(let c=0;c<4;c++)for(let v=t.size===32?7:2;v<=14;v++)add(c,v)
+  shuffle(t.deck)
+  let at=randomInt(n)
+  while(t.deck.length)t.hands[seats[at++%n]].push(t.deck.pop())
+  if(previous.length===n&&previous.every(p=>seats.includes(p))){
+   const a=previous[0],z=previous.at(-1)
+   t.turn=z;t.roles[a]='Präsident';t.roles[z]='Arschloch'
+   t.trade.push({a,z,n:2})
+   if(n>=5){
+    const b=previous[1],y=previous.at(-2)
+    t.roles[b]='Vizepräsident';t.roles[y]='Vize-Arschloch'
+    t.trade.push({a:b,z:y,n:1})
+   }
+   t.note='Kartentausch vor dem ersten Stich'
+  }else if(previous.length)t.note='Neue Besetzung · Wir starten ohne Rollen.'
+ }else{
+  const actions=g.settings.colors31?.cards||standard
+  for(let c=0;c<4;c++){
+   for(let v=0;v<=9;v++){add(c,v);add(c,v)}
+   for(const k of actions){
+    add(['wild','four','shield','mirror'].includes(k)?-1:c,k)
+    if(['skip','two','reverse'].includes(k))add(c,k)
+   }
+  }
+  const handSize=g.settings.startCards??7
+  // Ganze Sätze erhalten die Häufigkeit der gewählten Aktionen.
+  const pack=t.deck.slice()
+  while(t.deck.length<n*handSize+1+Math.max(12,2*n)){
+   for(const {c,v} of pack)add(c,v)
+  }
+  shuffle(t.deck)
+  t.pile=t.deck.splice(t.deck.findIndex(x=>typeof x.v==='number'),1)
+  t.color=t.pile[0].c
+  for(const p of seats)t.hands[p]=t.deck.splice(0,handSize)
+ }
+ g.active=seats.slice();g.phase='cards';g.table=t
+}
+function view(g,id){
+ const t=g.table
+ if(!t)return null
+ const {seats,dir,turn,passed,places,roles,debt,color,rev,note,size}=t
+ return {seats,dir,turn,passed,places,roles,debt,color,rev,note,size,
+  counts:Object.fromEntries(seats.map(i=>[i,t.hands[i].length])),
+  hand:t.hands[id]||[],top:g.mode==='rang'?t.pile:t.pile.slice(-1),
+  trade:t.trade.map(({a,z,n})=>({a,z,n}))}
+}
+function end(g){g.phase='cardsEnd';g.table.turn=null;g.table.debt=0}
+function take(t,i,n){
+ let got=0
+ while(got<n){
+  if(!t.deck.length)t.deck=shuffle(t.pile.splice(0,t.pile.length-1))
+  if(!t.deck.length)break
+  t.hands[i].push(t.deck.pop());got++
+ }
+ return got
+}
+function picked(h,d){
+ check(Array.isArray(d.ids)&&d.ids.length>=1&&d.ids.length<=4)
+ const a=h.filter(x=>d.ids.includes(x.i))
+ check(a.length===d.ids.length)
+ return a
+}
+const without=(h,a)=>h.filter(x=>!a.includes(x))
+function ranks(g,t,id,d){
+ const h=t.hands[id],who=name(g,id)
+ if(t.trade.length){
+  const pair=t.trade.find(p=>p.a===id)
+  check(pair&&d.cmd==='give')
+  const a=picked(h,d),z=t.hands[pair.z],b=strongest(z,pair.n)
+  check(a.length===pair.n)
+  t.hands[id]=without(h,a).concat(b);t.hands[pair.z]=without(z,b).concat(a)
+  t.trade=t.trade.filter(x=>x!==pair)
+  if(!t.trade.length)t.note='Karten getauscht. Das Arschloch beginnt.'
+  return
+ }
+ check(t.turn===id)
+ if(d.cmd==='pass'){
+  check(t.pile.length);t.passed.push(id);t.note=who+' passt.'
+ }else{
+  check(d.cmd==='play')
+  const a=picked(h,d),v=a[0].v
+  check(a.every(c=>c.v===v),'Wähle nur Karten mit demselben Wert.')
+  if(t.pile.length){
+   check(a.length===t.pile.length,'Die Anzahl muss übereinstimmen.')
+   check(v>t.pile[0].v||(v===t.pile[0].v&&t.roles[id]==='Arschloch'),'Du musst höher legen.')
+  }
+  t.hands[id]=without(h,a);t.pile=a;t.lead=id;t.note=who+' legt '+a.length+' Karte(n).'
+  if(!t.hands[id].length)t.places.push(id)
+  if(t.places.length===t.seats.length-1){
+   t.places.push(t.seats.find(p=>t.hands[p].length));end(g);return
+  }
+ }
+ const alive=p=>t.hands[p].length>0
+ t.turn=order(t,id).find(p=>alive(p)&&!t.passed.includes(p)&&p!==t.lead)
+ if(t.turn==null){
+  t.turn=alive(t.lead)?t.lead:order(t,t.lead).find(alive)
+  t.passed=[];t.pile=[];t.note+=' Neuer Stich für '+name(g,t.turn)+'.'
+ }
+}
+function colors(g,t,id,d){
+ check(t.turn===id)
+ const h=t.hands[id],who=name(g,id),to=next(t,id)
+ if(d.cmd==='draw'){
+  const n=take(t,id,t.debt||1)
+  t.note=who+(n?' zieht '+n+'.':' setzt aus. Der Stapel ist leer.')
+  t.debt=0;t.turn=to
+  t.empty=n?0:(t.empty||0)+1
+  if(t.empty>=t.seats.length){t.note='Stapel leer · Die kleinste Hand gewinnt.';t.places=[...t.seats].sort((a,b)=>t.hands[a].length-t.hands[b].length);end(g)}
+  return
+ }
+ check(d.cmd==='play')
+ const a=picked(h,d),x=a[0],k=x.v,def=['shield','mirror'].includes(k)
+ if(t.debt)check(def&&a.length===1,'Nur Schild oder Spiegel können das Ziehen abwehren.')
+ else check(x.c===-1||x.c===t.color||k===t.pile.at(-1).v,'Farbe oder Wert muss passen.')
+ check(a.length===1,'Pro Zug ist nur eine Karte erlaubt.')
+ check(k!=='four'||h.length>1,'Eine +4 darf nicht deine letzte Karte sein.')
+ if(x.c===-1)check([0,1,2,3].includes(d.color),'Wähle eine Farbe.')
+ if(['spy','swap'].includes(k))check(t.seats.includes(d.target)&&d.target!==id,'Wähle eine andere Person.')
+ t.empty=0;t.hands[id]=without(h,a);t.pile.push(...a)
+ t.color=x.c===-1?d.color:a.at(-1).c
+ t.note=who+' spielt aus.'
+ t.turn=to
+ if(!t.hands[id].length){t.places=[id];end(g);return}
+ if(k==='shield'){t.debt=0;t.note=who+' spielt Schutzschild.'}
+ if(k==='mirror'){t.dir*=-1;t.turn=next(t,id);t.note=who+' spiegelt die Richtung.'}
+ if(k==='two'||k==='four')t.debt=k==='two'?2:4
+ if(k==='skip'){t.turn=next(t,to);t.note=name(g,to)+' setzt aus.'}
+ if(k==='reverse'){t.dir*=-1;t.turn=next(t,id)}
+ if(k==='swap'){
+  ;[t.hands[id],t.hands[d.target]]=[t.hands[d.target],t.hands[id]]
+  t.note=who+' tauscht mit '+name(g,d.target)+'.'
+ }
+ if(k==='storm'){
+  const old=t.hands;t.hands={}
+  for(let i=0;i<t.seats.length;i++)t.hands[t.seats[(i+1)%t.seats.length]]=old[t.seats[i]]
+  t.note='Tornado · Alle Hände wandern im Uhrzeigersinn.'
+ }
+ if(k==='spy'){
+  t.note=who+' spielt Spion.'
+  return {name:name(g,d.target),cards:t.hands[d.target]}
+ }
+}
+function move(g,id,d){
+ const t=g.table
+ check(t&&d&&t.rev===d.rev,'Dieser Zug ist schon vorbei.')
+ if(g.phase==='cardsEnd'&&d.cmd==='again'){
+  check(g.host===id);dealCards(g,t.places);g.round++;return
+ }
+ check(g.phase==='cards'&&t.seats.includes(id))
+ const peek=g.mode==='rang'?ranks(g,t,id,d):colors(g,t,id,d)
+ t.rev=randomUUID()
+ return peek
+}
+
+return {cardMode,configure,view,dealCards,move}})()
 const app = express();
 app.set('trust proxy', 1);
 // QR-Code enthält denselben Beitrittslink wie der Kopieren-Button.
@@ -104,7 +297,7 @@ const FATE_FIELDS = Object.freeze([
 
 function state(room, id) {
   return {
-    match26:['tod','chaosPrize','fateResult'].includes(room.phase)?room.match26:null,
+    table:Cards31.view(room,id),match26:['tod','chaosPrize','fateResult'].includes(room.phase)?room.match26:null,
     effect:room.effect,neverResult:room.phase==='result'?room.neverResult:null,
     ballot:room.phase==='ballot'?{options:room.mixQueue,voted:room.poll.has(id),count:room.poll.size}:null,
     duel:room.phase==='battle'?publicDuel(room,id):null,
@@ -577,6 +770,7 @@ function prepareRound(room, increment = true, elected=false) {
   startForConnected(room)
 }
 function resetRound(room){
+  room.table=null;
   room.duel=null;room.resume25=null;room.effect=null;room.neverResult=null;
   room.drinkFields=null
   room.tod=null;room.todQueue=[];room.drawnTasks=[];room.loserID=null;room.chaosAutoPass=false
@@ -746,6 +940,7 @@ function removePlayer(socket, room, id) {
     return;
   }
   if (!wasActive) { broadcast(room); return; }
+  if(room.table){stop(room);resetRound(room);room.phase='lobby';room.round=1;broadcast(room);return}
   if(room.phase==='ballot')room.poll.delete(id)
   if(room.phase==='battle'&&room.duel.pair.some(p=>p.id===id)&&room.active.length>=2)return afterFight(room)
   if(room.phase==='tod'&&room.active.length>=2){
@@ -797,6 +992,12 @@ function removePlayer(socket, room, id) {
 }
 
 io.on('connection', socket => {
+  socket.on('inviteInfo',(code,reply)=>{
+    if(typeof reply!=='function')return
+    const room=typeof code==='string' && /^\d{6}$/.test(code) && rooms.get(code)
+    if(!room)return reply({closed:true})
+    reply({host:room.players.get(room.host)?.name||'–',count:room.players.size,running:!['lobby','waiting'].includes(room.phase)})
+  })
   socket.on('join', (data = {}, callback) => {
     if(rooms.get(socket.data.room)?.players.get(socket.data.id)?.socket===socket.id)
       return fail(callback,'Du bist bereits in einem Raum.')
@@ -899,9 +1100,15 @@ io.on('connection', socket => {
     if(room.phase!=='lobby')throw Error('Figuren können nur in der Lobby geändert werden.')
     room.players.get(id).avatar=avatarOf(data.avatar)
   })
+  action('cardsConfig',Cards31.configure)
+  action('cardMove',(room,id,data)=>{
+    const peek=Cards31.move(room,id,data)
+    if(peek)socket.emit('spy31',peek)
+  })
   action('mode', (room, id, data) => {
     if (room.host !== id) throw Error('Nur der Gastgeber kann den Spielmodus wechseln.');
-    if (!['duel','never','who', 'majority', 'chaos', 'roulette', 'fate','tod','mix'].includes(data.mode)) throw Error('Ungültiger Spielmodus.');
+    if(room.phase!=='lobby'&&(Cards31.cardMode(data.mode)||Cards31.cardMode(room.mode)))throw Error('Bitte zuerst zurück in die Lobby.')
+    if (!['farben','rang','duel','never','who', 'majority', 'chaos', 'roulette', 'fate','tod','mix'].includes(data.mode)) throw Error('Ungültiger Spielmodus.');
     if(data.mode==='mix'&&room.phase!=='lobby')throw Error('Party-Mix bitte in der Lobby auswählen.')
     room.mixing=false;room.mixQueue=[]
     if(room.nextMode!==data.mode&&room.phase==='lobby')room.settings.cat='mix'
@@ -980,6 +1187,7 @@ io.on('connection', socket => {
   action('start', (room, id, data) => {
     if (id !== room.host) throw Error('Nur der Gastgeber kann starten.');
     if (room.phase !== 'lobby') throw Error('Runde läuft bereits.');
+    if(Cards31.cardMode(room.mode))return Cards31.dealCards(room)
     if(data.stars)room.starPrefs=Decks.preferences(data.stars);
     room.active = [...room.players.values()].filter(p => p.online).map(p => p.id);
     if (room.active.length < 2) throw Error('Mindestens zwei verbundene Spieler nötig.');
